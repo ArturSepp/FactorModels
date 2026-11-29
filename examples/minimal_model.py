@@ -9,7 +9,7 @@ Covariances are annualised asset log-return covariances, including factor risk
 and the explicitly selected orthogonal (diagonal) residual covariance.
 """
 
-from enum import IntEnum
+from enum import Enum
 import numpy as np
 import pandas as pd
 import qis
@@ -28,16 +28,16 @@ class MinimalFactors(RiskFactors):
     RATES = "Rates"
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
+def run_local(local: Locals | int = Locals.SYNTHETIC):
     """Return the definition, rolling fit and selected-date asset covariance."""
-    case = LocalTests(case)
-    if case != 1:
+    local = Locals(local)
+    if local != Locals.SYNTHETIC:
         raise ValueError("The minimal model example supports only case 1.")
 
     # 1. Define each factor as a single-source basket, without volatility targeting.
@@ -102,4 +102,4 @@ def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
 
 
 if __name__ == "__main__":
-    run_local_test(case=LocalTests.SYNTHETIC)
+    run_local(local=Locals.SYNTHETIC)

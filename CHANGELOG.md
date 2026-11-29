@@ -6,6 +6,29 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
+## [0.7.0] - 2026-11-28
+
+Monthly fund track records can now be compared across benchmarks on the same
+observations and shared as a single offline HTML factsheet. Repository examples
+rename their entry point from `run_local_test(case)` to `run_local(local=...)`.
+
+### Added
+
+- Prepare fund, cash and factor returns with explicit units, currency and vintage.
+  Compare annual arithmetic alpha and pointwise Newey-West intervals for the
+  published US Fama–French specifications or caller-defined benchmarks.
+- Attribute realised returns using trailing regressions or supplied snapshots
+  selected by publication time. Monthly results retain opening betas, factor
+  contributions, unexplained return and coverage reasons.
+- Render both results with `render_track_record_factsheet`. The
+  [fund track-record example](examples/fund_track_record.py) accepts synthetic data or a local CSV.
+
+### Changed
+
+- Examples expose `Locals` and `run_local(local=...)` in place of `LocalTests` and
+  `run_local_test(case)`, matching QIS and StochVolModels. Integer selections such as
+  `run_local(1)` remain accepted.
+
 ## [0.6.1] - 2026-11-21
 
 `read_model_archive` accepts archive schemas 1 and 2. Existing calls to

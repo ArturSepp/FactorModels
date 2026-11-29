@@ -578,6 +578,9 @@ Runnable examples in [`examples/`](examples/), all offline:
 
 - [`minimal_model.py`](examples/minimal_model.py): start here for factor definition,
   rolling estimation and covariance retrieval by date, using synthetic monthly inputs.
+- [Fund track-record factsheet](examples/fund_track_record.py) compares same-sample benchmark alphas
+  and attributes monthly returns from synthetic or local CSV inputs. See the
+  [public workflow and data conventions](docs/api.md#monthly-fund-track-records).
 - [`reference_workflows.py`](examples/reference_workflows.py): synthetic DataFrames,
   caller-supplied price CSVs and public-ETF proxy construction, with the fitted model
   connected to GLS premia and the CMA audit, and table export on request.
@@ -644,7 +647,7 @@ the model and its applications, and the estimator it builds on:
   author  = {Sepp, Artur},
   title   = {factormodels: Factor construction, GLS premia, capital market assumptions and factor covariance estimation},
   year    = {2026},
-  version = {0.6.1},
+  version = {0.7.0},
   url     = {https://github.com/ArturSepp/FactorModels},
 }
 

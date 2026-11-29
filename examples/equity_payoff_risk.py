@@ -1,6 +1,6 @@
 """Offline SIMPLE equity payoff covariance; no provider, NAV simulation or production activation."""
 
-from enum import IntEnum
+from enum import Enum
 
 import numpy as np
 import pandas as pd
@@ -15,16 +15,16 @@ from factormodels import (
 )
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
+def run_local(local: Locals | int = Locals.SYNTHETIC):
     """Fit arithmetic basket loadings and check full covariance against independent USD cash flows."""
-    case = LocalTests(case)
-    if case != 1:
+    local = Locals(local)
+    if local != Locals.SYNTHETIC:
         raise ValueError("Only case 1 is defined")
     rng = np.random.default_rng(20261108)
     dates = pd.date_range("2018-01-31", periods=81, freq="ME")
@@ -85,4 +85,4 @@ def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
 
 
 if __name__ == "__main__":
-    run_local_test(case=LocalTests.SYNTHETIC)
+    run_local(local=Locals.SYNTHETIC)

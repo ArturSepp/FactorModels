@@ -7,7 +7,7 @@ No acquisition, fitting on load, or persistence occurs implicitly.
 """
 from __future__ import annotations
 
-from enum import IntEnum
+from enum import Enum
 
 import argparse
 import json
@@ -254,19 +254,19 @@ def public_proxy_prices(prices: pd.DataFrame | None = None) -> tuple[pd.DataFram
     return levels, assets
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
     OFFLINE_PROXY = 2
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC) -> dict:
+def run_local(local: Locals | int = Locals.SYNTHETIC) -> dict:
     """Run synthetic fit (1) or offline proxy construction/fit (2), returning objects."""
-    case = LocalTests(case)
-    if case not in (1, 2):
-        raise ValueError("case must be 1 (synthetic) or 2 (synthetic ETF proxy)")
-    result = inspect_fit(*(synthetic_prices() if case == 1 else public_proxy_prices()))
+    local = Locals(local)
+    if local not in (Locals.SYNTHETIC, Locals.OFFLINE_PROXY):
+        raise ValueError("local must be Locals.SYNTHETIC (1) or Locals.OFFLINE_PROXY (2)")
+    result = inspect_fit(*(synthetic_prices() if local == Locals.SYNTHETIC else public_proxy_prices()))
     print(result["snapshot"].asset_covariance)
     return result
 

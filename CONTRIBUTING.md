@@ -140,6 +140,23 @@ Confirm `factormodels.__file__` resolves inside the installed environment.
 The wheel job in [.github/workflows/ci.yml](.github/workflows/ci.yml) records the
 installed execution contract.
 
+To qualify the fund factsheet, use the **same wheel** in two clean environments.
+For the locked runtime, use `uv export --locked --no-default-groups --no-emit-project`
+and install the resulting requirements. For the runtime floors, use
+`uv pip compile pyproject.toml --resolution lowest-direct --python <floor-python>`
+with constraints pinning the declared QIS and FactorLasso minima. Record the
+resolved versions because the compatible numerical-library floors depend on the
+interpreter and platform. Install each requirements file with `uv pip install
+--python <python> -r <requirements>`, then install the candidate wheel with
+`uv pip install --python <python> --no-deps <wheel>` and run `uv pip check --python <python>`.
+
+From an external directory, run each interpreter with
+`-I <source>/examples/fund_track_record.py --output <external-path>/fund.html`.
+The example imports the package's public API. Verify that `factormodels.__file__`
+lies under the candidate environment and compare both reports' numerical tables,
+coverage and embedded chart. The deterministic example supplies 96 requested
+months, 95 common benchmark months and 59 attributable months.
+
 ## Reviewed consumer releases
 
 When releasing FM, review `OP_SOURCE_SHA` in `.github/workflows/downstream.yml`
@@ -189,5 +206,5 @@ prerequisites for the direct contributor commands above.
 New research APIs should begin in their owning subpackage. Promote a name to the root only
 when its stability, documentation, testing and support commitment justify the public contract;
 a production caller is useful evidence, not the sole admission criterion. Existing root exports
-remain supported. Offline examples use their local `LocalTests` enum; integer case values remain
-accepted for existing callers.
+remain supported. Offline examples use their local `Locals` enum and
+`run_local(local=...)`; integer values remain accepted.

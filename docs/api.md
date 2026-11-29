@@ -30,6 +30,74 @@ guarantee. This guide includes the equity/FX and SIMPLE payoff research addition
 series can require migration, as the [changelog](https://github.com/ArturSepp/FactorModels/blob/main/CHANGELOG.md)
 and [migration guide](migration.md) record.
 
+## Monthly fund track records
+
+FactorModels 0.7.0 compares the annual alpha of a fund across benchmarks on
+identical months. It also shows how much of each monthly return the exposures
+known at the opening could explain. Import the following names from `factormodels`.
+
+| Operation | Inputs and result |
+|---|---|
+| `prepare_track_record_inputs` | Accepts `MonthlyReturns` for the fund, cash and named factors, a benchmark mapping, and optional `SnapshotHistory`. Returns a `PreparedTrackRecord` with the monthly calendar, source definitions and inclusion ledger. |
+| `french_benchmarks` | Returns the ordered US CAPM, FF3, FF5 and FF5+Mom definitions. Each factor refers to a (panel, column) pair. FF3 and FF5 use the size series from their respective source files. Custom named benchmarks use the same mapping. |
+| `fit_track_record_benchmarks` | Takes the prepared inputs and returns a `TrackRecordComparison` with annual alpha and its pointwise interval, adjusted R², residual volatility, factor coefficients, covariance matrices and the common sample. |
+| `attribute_track_record` | Takes the same inputs and returns a `TrackRecordAttribution` with opening betas, monthly contributions, unexplained excess returns and dated coverage reasons. |
+| `render_track_record_factsheet` | Writes the two completed results to a self-contained HTML file and returns its absolute path. Relative output filenames resolve under the configured output directory. |
+
+### From monthly returns to a factsheet
+
+For a market-only example, supply a CSV with `month,fund,cash,FF3.Mkt-RF`.
+The following example assumes one USD share class, net fund returns, monthly
+percentage inputs (1.0 means 1%) and a source file dated 14 February 2025.
+Set the currency, units, fee basis and vintage to those of the actual file.
+
+```python
+import pandas as pd
+import factormodels as fm
+
+frame = pd.read_csv("monthly.csv", index_col="month", parse_dates=["month"])
+
+def history(column, definition):
+    return fm.MonthlyReturns(frame[column], currency="USD", unit="percent",
+                             definition=definition, source="monthly.csv", vintage="2025-02-14")
+
+data = fm.prepare_track_record_inputs(
+    fund=history("fund", "total_return"), cash=history("cash", "cash_return"),
+    share_class="Fund I", fee_basis="net",
+    factors={("FF3", "Mkt-RF"): history("FF3.Mkt-RF", "excess_return")},
+    benchmarks={"CAPM": fm.french_benchmarks()["CAPM"]}, attribution_benchmark="CAPM",
+)
+comparison = fm.fit_track_record_benchmarks(data)
+attribution = fm.attribute_track_record(data)
+output = fm.render_track_record_factsheet(comparison, attribution, "fund.html")
+```
+
+The response is the arithmetic fund total return less same-currency cash.
+Each regression uses the intersection of all required inputs. Missing months
+retain their calendar positions for Newey–West heteroskedasticity and
+autocorrelation consistent (HAC) inference. The default minimum is 36 usable
+months. Annual alpha is 12 times the monthly intercept. Its pointwise 95%
+interval describes uncertainty for that benchmark.
+
+Attribution uses the designated benchmark's own inputs. By default it fits
+ordinary least squares over the preceding 60 calendar months, requiring 36
+complete observations. Pass `training_vintages` as a mapping from release
+timestamps to complete as-published prepared histories for a point-in-time fit.
+With final histories alone, the report labels the estimate a *lagged historical
+reconstruction*. For externally fitted exposures, pass `snapshots=SnapshotHistory(...)`
+when preparing the inputs. Each snapshot needs its actual release time, matching
+factor order and an arithmetic excess-return response.
+
+The decision is inclusive at the prior calendar month-end. Its default clock is
+midnight, configurable with `close_time`. A March fit published on 10 April first
+applies to May. On each eligible month the fund return equals cash plus the sum
+of factor contributions plus unexplained excess return. The annualised mean of
+that unexplained return uses only eligible attribution months. The factsheet
+shows both coverage counts and preserves gaps in its chart.
+
+The [runnable example](https://github.com/ArturSepp/FactorModels/blob/main/examples/fund_track_record.py)
+also generates a deterministic four-benchmark report without a CSV or network access.
+
 ## `factormodels.analytics.definitions`
 
 - `RiskFactors`

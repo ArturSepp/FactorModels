@@ -4,23 +4,23 @@ Install OP >=9.0.1 alongside FM >=0.3.0 for this example. Neither package
 imports the other in its library. All data and forecasts here are synthetic.
 """
 
-from enum import IntEnum
+from enum import Enum
 import numpy as np
 import pandas as pd
 
-from reference_workflows import run_local_test as fit_example
+from reference_workflows import run_local as fit_example
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC) -> dict:
+def run_local(local: Locals | int = Locals.SYNTHETIC) -> dict:
     """Inspect a supplied-input optimum and its QIS tracking error without refitting."""
-    case = LocalTests(case)
-    if case != 1:
+    local = Locals(local)
+    if local != Locals.SYNTHETIC:
         raise ValueError("Only the synthetic composed case 1 is available")
     from optimalportfolios.optimization.opportunity import OpportunityModel, solve_opportunity
     from optimalportfolios.optimization.portfolio_result import PortfolioOptimisationResult
@@ -47,4 +47,4 @@ def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC) -> dict:
 
 
 if __name__ == "__main__":
-    run_local_test()
+    run_local()

@@ -102,6 +102,13 @@ from factormodels.analytics.construction import (
 from factormodels.analytics.beta_constraints import (
     compute_beta_loading_signs,
 )
+from factormodels.analytics._track_record_inputs import (
+    MonthlyReturns, SnapshotHistory, PreparedTrackRecord, french_benchmarks, prepare_track_record_inputs,
+)
+from factormodels.analytics._track_record_results import TrackRecordComparison, TrackRecordAttribution
+from factormodels.estimation._track_record_comparison import fit_track_record_benchmarks
+from factormodels.estimation._track_record_attribution import attribute_track_record
+from factormodels.reports._track_record_factsheet import render_track_record_factsheet
 
 from factormodels.gls_diagnostic import (
     FactorOpportunityModel,
@@ -141,6 +148,9 @@ from factormodels.estimation.equity_payoff import (
 
 
 __all__ = [
+    "MonthlyReturns", "SnapshotHistory", "PreparedTrackRecord", "TrackRecordComparison", "TrackRecordAttribution",
+    "french_benchmarks", "prepare_track_record_inputs", "fit_track_record_benchmarks", "attribute_track_record",
+    "render_track_record_factsheet",
     "EquityPayoffRiskSpec", "EquityPayoffRiskSnapshot", "build_funded_currency_exposure",
     "compute_payoff_factor_returns", "assemble_equity_payoff_risk",
     'EquityFxRiskSpec', 'EquityFxRiskSnapshot', 'build_currency_exposure', 'augment_equity_fx_model',

@@ -5,7 +5,7 @@ uses weekly log returns, annualised decimal volatility and quarterly decisions;
 QIS holds units between decisions. These are teaching recipes, not market evidence.
 """
 
-from enum import IntEnum
+from enum import Enum
 
 import numpy as np
 import pandas as pd
@@ -28,16 +28,16 @@ class TeachingFactors(RiskFactors):
     SPREAD = "Spread basket"
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
+def run_local(local: Locals | int = Locals.SYNTHETIC):
     """Return a complete definition, NAV panel and aligned loading constraints."""
-    case = LocalTests(case)
-    if case != 1:
+    local = Locals(local)
+    if local != Locals.SYNTHETIC:
         raise ValueError("The construction example supports only case 1.")
     dates = pd.bdate_range("2023-01-02", periods=520)
     step = np.arange(len(dates), dtype=float)
@@ -75,4 +75,4 @@ def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
 
 
 if __name__ == "__main__":
-    run_local_test(case=LocalTests.SYNTHETIC)
+    run_local(local=Locals.SYNTHETIC)

@@ -8,7 +8,7 @@ accuracy or self-financed accounting. No provider, price index for zero-cost
 payoffs, or application package is required.
 """
 
-from enum import IntEnum
+from enum import Enum
 
 import numpy as np
 import pandas as pd
@@ -23,16 +23,16 @@ from factormodels import (
 )
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
+def run_local(local: Locals | int = Locals.SYNTHETIC):
     """Return a native fitted local model and augmented covariance with measurable FX dependence."""
-    case = LocalTests(case)
-    if case != 1:
+    local = Locals(local)
+    if local != Locals.SYNTHETIC:
         raise ValueError("The equity FX example supports only case 1")
     rng = np.random.default_rng(711)
     dates = pd.date_range("2015-12-31", periods=85, freq="ME")
@@ -101,4 +101,4 @@ def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
 
 
 if __name__ == "__main__":
-    run_local_test(case=LocalTests.SYNTHETIC)
+    run_local(local=Locals.SYNTHETIC)

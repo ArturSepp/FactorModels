@@ -16,7 +16,7 @@ def test_completed_model_can_be_inspected_without_rerunning_producer(monkeypatch
     """Result tables, authoritative covariance and QIS views remain usable after fit."""
     from factormodels import FactorCovarEstimator
     namespace = runpy.run_path(str(ROOT / "examples" / "reference_workflows.py"))
-    result = namespace["run_local_test"]()
+    result = namespace["run_local"]()
     snapshot = result["snapshot"]
     def forbidden(*args, **kwargs):
         raise AssertionError("completed output inspection must not refit")

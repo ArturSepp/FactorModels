@@ -2,6 +2,7 @@ include AGENTS.md CLAUDE.md CONTRIBUTING.md CITATION.cff CHANGELOG.md uv.lock
 recursive-include docs *.md *.py
 recursive-include examples *.py
 recursive-include tests *.py *.json
+include tests/track_record_browser.cjs
 recursive-include tools *.py
 include tools/navigation_refs.json
 include tools/architecture_debt.json

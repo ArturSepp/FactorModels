@@ -5,7 +5,7 @@ The small example teaches the two stages; it does not substitute for MATF produc
 price preparation, expert priors, horizons or data. No files or network access.
 """
 
-from enum import IntEnum
+from enum import Enum
 
 import numpy as np
 import pandas as pd
@@ -67,19 +67,19 @@ def main():
     return result
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
+def run_local(local: Locals | int = Locals.SYNTHETIC):
     """Run the deterministic GLS example for the single supported case."""
-    case = LocalTests(case)
-    if case != 1:
-        raise ValueError('Only case=1 is supported')
+    local = Locals(local)
+    if local != Locals.SYNTHETIC:
+        raise ValueError('Only local=1 is supported')
     return main()
 
 
 if __name__ == "__main__":
-    run_local_test()
+    run_local()

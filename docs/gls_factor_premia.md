@@ -295,7 +295,7 @@ The following is an excerpt inside `arithmetic_example()`; the script supplies
 
 The script independently checks estimates and intervals using weighted QR and verifies that
 the change from zero to full alpha credit equals the mimicking portfolio's exposure to alpha.
-`run_local_test(LocalTests.SYNTHETIC)` preserves the full-alpha `GlsPremiaResult` interface.
+`run_local(Locals.SYNTHETIC)` preserves the full-alpha `GlsPremiaResult` interface.
 `arithmetic_example()` additionally returns the three GLS views, their inputs,
 forecasts, annual covariance and a completed CMA audit. Nothing is saved or rendered
 while computing these objects.

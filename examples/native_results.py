@@ -10,15 +10,15 @@ from factormodels import (
 )
 
 
-class LocalTests(Enum):
+class Locals(Enum):
     """Run the supplied-moment native result example."""
 
     NATIVE_RESULTS = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.NATIVE_RESULTS) -> None:
+def run_local(local: Locals | int = Locals.NATIVE_RESULTS) -> None:
     """Verify exact selection/reload and independent cross-block covariance."""
-    LocalTests(case)
+    Locals(local)
     date = pd.Timestamp("2024-03-31")
     factors = pd.Index(["equity", "rates"], name="factor")
     covariance = pd.DataFrame([[.04, .01], [.01, .09]], index=factors, columns=factors)
@@ -47,4 +47,4 @@ def run_local_test(case: LocalTests | int = LocalTests.NATIVE_RESULTS) -> None:
 
 
 if __name__ == "__main__":
-    run_local_test(case=LocalTests.NATIVE_RESULTS)
+    run_local(local=Locals.NATIVE_RESULTS)

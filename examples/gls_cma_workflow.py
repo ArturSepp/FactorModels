@@ -6,7 +6,7 @@ price preparation, expert priors, horizons or data. No network access. Persisten
 requires an explicit --output directory; the log-return example is not converted.
 """
 
-from enum import IntEnum
+from enum import Enum
 
 import argparse
 import json
@@ -149,16 +149,16 @@ def persist_example(result: dict, directory: Path) -> Path:
     return directory
 
 
-class LocalTests(IntEnum):
+class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
 
 
-def run_local_test(case: LocalTests | int = LocalTests.SYNTHETIC):
+def run_local(local: Locals | int = Locals.SYNTHETIC):
     """Run the offline arithmetic demonstration, preserving the GLS result interface."""
-    case = LocalTests(case)
-    if case != 1:
+    local = Locals(local)
+    if local != Locals.SYNTHETIC:
         raise ValueError('The synthetic GLS example supports only case 1.')
     completed = arithmetic_example()
     print(pd.DataFrame({f"alpha_{w:g}": value.premia for w, value in completed["views"].items()}))
