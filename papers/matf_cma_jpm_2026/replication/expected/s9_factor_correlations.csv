@@ -1,0 +1,122 @@
+panel,row,column,value
+matrix,Equity,Equity,0.15864202826071727
+matrix,Equity,Rates,0.10974602266723493
+matrix,Equity,Credit IG,0.7897999367905199
+matrix,Equity,Credit HY,0.8284763541632448
+matrix,Equity,Credit EM,0.5969477466927501
+matrix,Equity,Carry FX,0.3297001239371788
+matrix,Equity,Inflation,0.33920866295301677
+matrix,Equity,Commodities,0.43102031351718034
+matrix,Equity,Private Equity,0.19245285474208979
+matrix,Equity,Rates Vol,-0.3689218701861952
+matrix,Equity,FX,-0.3851661688865411
+matrix,Rates,Equity,0.10974602266723493
+matrix,Rates,Rates,0.059718876306933656
+matrix,Rates,Credit IG,0.02258237079121083
+matrix,Rates,Credit HY,0.024739200155468242
+matrix,Rates,Credit EM,0.07691602781773277
+matrix,Rates,Carry FX,-0.28368865059386505
+matrix,Rates,Inflation,-0.3748086206446859
+matrix,Rates,Commodities,-0.10438950053268788
+matrix,Rates,Private Equity,-0.04412458594904486
+matrix,Rates,Rates Vol,-0.06626316423773614
+matrix,Rates,FX,-0.3538768156074173
+matrix,Credit IG,Equity,0.7897999367905199
+matrix,Credit IG,Rates,0.02258237079121083
+matrix,Credit IG,Credit IG,0.05166647598222129
+matrix,Credit IG,Credit HY,0.8997796635223991
+matrix,Credit IG,Credit EM,0.648079728302008
+matrix,Credit IG,Carry FX,0.33375183788508417
+matrix,Credit IG,Inflation,0.3728439785303913
+matrix,Credit IG,Commodities,0.37153769287753974
+matrix,Credit IG,Private Equity,0.2316898725183131
+matrix,Credit IG,Rates Vol,-0.3232197825886318
+matrix,Credit IG,FX,-0.22010528911582677
+matrix,Credit HY,Equity,0.8284763541632448
+matrix,Credit HY,Rates,0.024739200155468242
+matrix,Credit HY,Credit IG,0.8997796635223991
+matrix,Credit HY,Credit HY,0.04968179538564172
+matrix,Credit HY,Credit EM,0.6225084128388925
+matrix,Credit HY,Carry FX,0.3501510513663184
+matrix,Credit HY,Inflation,0.3610296193582766
+matrix,Credit HY,Commodities,0.35991366699483074
+matrix,Credit HY,Private Equity,0.30659984765535775
+matrix,Credit HY,Rates Vol,-0.36153047240767733
+matrix,Credit HY,FX,-0.27929541264974517
+matrix,Credit EM,Equity,0.5969477466927501
+matrix,Credit EM,Rates,0.07691602781773277
+matrix,Credit EM,Credit IG,0.648079728302008
+matrix,Credit EM,Credit HY,0.6225084128388925
+matrix,Credit EM,Credit EM,0.07228508417849074
+matrix,Credit EM,Carry FX,0.3039728450490161
+matrix,Credit EM,Inflation,0.23590837804309664
+matrix,Credit EM,Commodities,0.3010881656682705
+matrix,Credit EM,Private Equity,0.3441018215982854
+matrix,Credit EM,Rates Vol,-0.2412652449808219
+matrix,Credit EM,FX,-0.31264602105327105
+matrix,Carry FX,Equity,0.3297001239371788
+matrix,Carry FX,Rates,-0.28368865059386505
+matrix,Carry FX,Credit IG,0.33375183788508417
+matrix,Carry FX,Credit HY,0.3501510513663184
+matrix,Carry FX,Credit EM,0.3039728450490161
+matrix,Carry FX,Carry FX,0.03754297114182744
+matrix,Carry FX,Inflation,0.3923209604168123
+matrix,Carry FX,Commodities,0.30536071757320765
+matrix,Carry FX,Private Equity,0.06950453189979275
+matrix,Carry FX,Rates Vol,-0.1483448910503219
+matrix,Carry FX,FX,0.21714456408902974
+matrix,Inflation,Equity,0.33920866295301677
+matrix,Inflation,Rates,-0.3748086206446859
+matrix,Inflation,Credit IG,0.3728439785303913
+matrix,Inflation,Credit HY,0.3610296193582766
+matrix,Inflation,Credit EM,0.23590837804309664
+matrix,Inflation,Carry FX,0.3923209604168123
+matrix,Inflation,Inflation,0.04931648924772013
+matrix,Inflation,Commodities,0.5561426096519902
+matrix,Inflation,Private Equity,0.13619471276667344
+matrix,Inflation,Rates Vol,-0.10302580593344358
+matrix,Inflation,FX,0.012366937518540122
+matrix,Commodities,Equity,0.43102031351718034
+matrix,Commodities,Rates,-0.10438950053268788
+matrix,Commodities,Credit IG,0.37153769287753974
+matrix,Commodities,Credit HY,0.35991366699483074
+matrix,Commodities,Credit EM,0.3010881656682705
+matrix,Commodities,Carry FX,0.30536071757320765
+matrix,Commodities,Inflation,0.5561426096519902
+matrix,Commodities,Commodities,0.16098271647435872
+matrix,Commodities,Private Equity,0.05656974911357207
+matrix,Commodities,Rates Vol,-0.13553949309926402
+matrix,Commodities,FX,-0.2423961380994463
+matrix,Private Equity,Equity,0.19245285474208979
+matrix,Private Equity,Rates,-0.04412458594904486
+matrix,Private Equity,Credit IG,0.2316898725183131
+matrix,Private Equity,Credit HY,0.30659984765535775
+matrix,Private Equity,Credit EM,0.3441018215982854
+matrix,Private Equity,Carry FX,0.06950453189979275
+matrix,Private Equity,Inflation,0.13619471276667344
+matrix,Private Equity,Commodities,0.05656974911357207
+matrix,Private Equity,Private Equity,0.07081348036520921
+matrix,Private Equity,Rates Vol,-0.026161112502681865
+matrix,Private Equity,FX,-0.0003720957616706026
+matrix,Rates Vol,Equity,-0.3689218701861952
+matrix,Rates Vol,Rates,-0.06626316423773614
+matrix,Rates Vol,Credit IG,-0.3232197825886318
+matrix,Rates Vol,Credit HY,-0.36153047240767733
+matrix,Rates Vol,Credit EM,-0.2412652449808219
+matrix,Rates Vol,Carry FX,-0.1483448910503219
+matrix,Rates Vol,Inflation,-0.10302580593344358
+matrix,Rates Vol,Commodities,-0.13553949309926402
+matrix,Rates Vol,Private Equity,-0.026161112502681865
+matrix,Rates Vol,Rates Vol,0.054041782300544336
+matrix,Rates Vol,FX,0.1204894052830884
+matrix,FX,Equity,-0.3851661688865411
+matrix,FX,Rates,-0.3538768156074173
+matrix,FX,Credit IG,-0.22010528911582677
+matrix,FX,Credit HY,-0.27929541264974517
+matrix,FX,Credit EM,-0.31264602105327105
+matrix,FX,Carry FX,0.21714456408902974
+matrix,FX,Inflation,0.012366937518540122
+matrix,FX,Commodities,-0.2423961380994463
+matrix,FX,Private Equity,-0.0003720957616706026
+matrix,FX,Rates Vol,0.1204894052830884
+matrix,FX,FX,0.06946898651707047

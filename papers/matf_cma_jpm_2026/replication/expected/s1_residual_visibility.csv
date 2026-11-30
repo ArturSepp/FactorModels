@@ -1,0 +1,86 @@
+panel,row,column,value
+sleeves,LGTRTRUH Index,sleeve,Global Government
+sleeves,LGTRTRUH Index,asset_class,Bonds
+sleeves,LGTRTRUH Index,visibility,0.10713696967641717
+sleeves,LGTRTRUH Index,expected_share,0.017856161612736194
+sleeves,LGTRTRUH Index,share_MATF,0.009043452708601562
+sleeves,LGCPTRUH Index,sleeve,Global IG Bonds
+sleeves,LGCPTRUH Index,asset_class,Bonds
+sleeves,LGCPTRUH Index,visibility,0.016823370062527654
+sleeves,LGCPTRUH Index,expected_share,0.0028038950104212756
+sleeves,LGCPTRUH Index,share_MATF,0.0038146811311785553
+sleeves,H23059US Index,sleeve,Global HY Bonds
+sleeves,H23059US Index,asset_class,Bonds
+sleeves,H23059US Index,visibility,2.9683066397279134e-05
+sleeves,H23059US Index,expected_share,4.947177732879855e-06
+sleeves,H23059US Index,share_MATF,7.275644706355666e-07
+sleeves,H04386US Index,sleeve,EM HC Bonds
+sleeves,H04386US Index,asset_class,Bonds
+sleeves,H04386US Index,visibility,0.010558691726520908
+sleeves,H04386US Index,expected_share,0.0017597819544201514
+sleeves,H04386US Index,share_MATF,0.0003038676108431291
+sleeves,LF94TRUH Index,sleeve,Global Inflation-Linked
+sleeves,LF94TRUH Index,asset_class,Bonds
+sleeves,LF94TRUH Index,visibility,0.17229531531971298
+sleeves,LF94TRUH Index,expected_share,0.02871588588661883
+sleeves,LF94TRUH Index,share_MATF,0.04111855946925461
+sleeves,NDDUUS Index,sleeve,US
+sleeves,NDDUUS Index,asset_class,Equities
+sleeves,NDDUUS Index,visibility,0.1584054724761209
+sleeves,NDDUUS Index,expected_share,0.026400912079353484
+sleeves,NDDUUS Index,share_MATF,0.08570014017334979
+sleeves,MSDEXKSN Index,sleeve,Europe ex-UK
+sleeves,MSDEXKSN Index,asset_class,Equities
+sleeves,MSDEXKSN Index,visibility,0.43398189909789764
+sleeves,MSDEXKSN Index,expected_share,0.07233031651631627
+sleeves,MSDEXKSN Index,share_MATF,0.07930715776824626
+sleeves,NDDLUK Index,sleeve,UK
+sleeves,NDDLUK Index,asset_class,Equities
+sleeves,NDDLUK Index,visibility,0.7917855778193634
+sleeves,NDDLUK Index,expected_share,0.13196426296989391
+sleeves,NDDLUK Index,share_MATF,0.07172647295386525
+sleeves,NDDLSZ Index,sleeve,Switzerland
+sleeves,NDDLSZ Index,asset_class,Equities
+sleeves,NDDLSZ Index,visibility,0.6794023598231581
+sleeves,NDDLSZ Index,expected_share,0.11323372663719301
+sleeves,NDDLSZ Index,share_MATF,0.002083905487960375
+sleeves,NDDLJN Index,sleeve,Japan
+sleeves,NDDLJN Index,asset_class,Equities
+sleeves,NDDLJN Index,visibility,0.44947963690447024
+sleeves,NDDLJN Index,expected_share,0.07491327281741171
+sleeves,NDDLJN Index,share_MATF,0.15504501220587016
+sleeves,M1APJ Index,sleeve,Asia ex-Japan
+sleeves,M1APJ Index,asset_class,Equities
+sleeves,M1APJ Index,visibility,0.649931229480585
+sleeves,M1APJ Index,expected_share,0.1083218715800975
+sleeves,M1APJ Index,share_MATF,0.0014336066842669346
+sleeves,M1EFZ Index,sleeve,EM ex-Asia
+sleeves,M1EFZ Index,asset_class,Equities
+sleeves,M1EFZ Index,visibility,0.20562101651282172
+sleeves,M1EFZ Index,expected_share,0.03427016941880362
+sleeves,M1EFZ Index,share_MATF,0.07390460255299365
+sleeves,MP503001 Index,sleeve,Private Equity
+sleeves,MP503001 Index,asset_class,Alternatives
+sleeves,MP503001 Index,visibility,0.07668294553062471
+sleeves,MP503001 Index,expected_share,0.012780490921770785
+sleeves,MP503001 Index,share_MATF,0.008351707204307762
+sleeves,MP503008 Index,sleeve,Private Credit
+sleeves,MP503008 Index,asset_class,Alternatives
+sleeves,MP503008 Index,visibility,0.7237885521421945
+sleeves,MP503008 Index,expected_share,0.12063142535703242
+sleeves,MP503008 Index,share_MATF,0.03571810242820344
+sleeves,MP503009 Index,sleeve,Real Estate
+sleeves,MP503009 Index,asset_class,Alternatives
+sleeves,MP503009 Index,visibility,0.7317381196692463
+sleeves,MP503009 Index,expected_share,0.12195635327820771
+sleeves,MP503009 Index,share_MATF,0.0979701787380194
+sleeves,HFRIFWI Index,sleeve,Hedge Funds
+sleeves,HFRIFWI Index,asset_class,Alternatives
+sleeves,HFRIFWI Index,visibility,0.5389169619976608
+sleeves,HFRIFWI Index,expected_share,0.0898194936662768
+sleeves,HFRIFWI Index,share_MATF,0.32521246070821536
+sleeves,BCOMGCTR Index,sleeve,Gold
+sleeves,BCOMGCTR Index,asset_class,Alternatives
+sleeves,BCOMGCTR Index,visibility,0.2534221986942832
+sleeves,BCOMGCTR Index,expected_share,0.04223703311571386
+sleeves,BCOMGCTR Index,share_MATF,0.009265364610353146

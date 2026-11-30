@@ -1,0 +1,95 @@
+panel,row,column,value
+admissions,LGTRTRUH Index,Production,0.0
+admissions,LGTRTRUH Index,Illustrative compliant,0.0
+admissions,LGCPTRUH Index,Production,0.0
+admissions,LGCPTRUH Index,Illustrative compliant,0.0
+admissions,H23059US Index,Production,0.0
+admissions,H23059US Index,Illustrative compliant,0.0
+admissions,H04386US Index,Production,0.0
+admissions,H04386US Index,Illustrative compliant,0.0
+admissions,LF94TRUH Index,Production,0.0
+admissions,LF94TRUH Index,Illustrative compliant,0.0
+admissions,NDDUUS Index,Production,0.0
+admissions,NDDUUS Index,Illustrative compliant,0.0
+admissions,MSDEXKSN Index,Production,0.0
+admissions,MSDEXKSN Index,Illustrative compliant,0.0
+admissions,NDDLUK Index,Production,0.0
+admissions,NDDLUK Index,Illustrative compliant,0.0
+admissions,NDDLSZ Index,Production,0.0
+admissions,NDDLSZ Index,Illustrative compliant,0.0
+admissions,NDDLJN Index,Production,0.0
+admissions,NDDLJN Index,Illustrative compliant,0.0
+admissions,M1APJ Index,Production,0.0
+admissions,M1APJ Index,Illustrative compliant,0.0
+admissions,M1EFZ Index,Production,0.0
+admissions,M1EFZ Index,Illustrative compliant,0.0
+admissions,MP503001 Index,Production,0.0
+admissions,MP503001 Index,Illustrative compliant,0.0
+admissions,MP503008 Index,Production,0.5
+admissions,MP503008 Index,Illustrative compliant,0.4009611433683746
+admissions,MP503009 Index,Production,0.0
+admissions,MP503009 Index,Illustrative compliant,0.0
+admissions,EHFI804 Index,Production,0.5
+admissions,EHFI804 Index,Illustrative compliant,0.08635981342788117
+admissions,HFRIFWI Index,Production,1.0
+admissions,HFRIFWI Index,Illustrative compliant,0.8019222867367491
+admissions,BCOMGCTR Index,Production,0.25
+admissions,BCOMGCTR Index,Illustrative compliant,0.10144445471675678
+statistics,excess_return,Production,0.04444797055125399
+statistics,excess_return,Illustrative compliant,0.04331938998842158
+statistics,total_return,Production,0.08698847055125397
+statistics,total_return,Illustrative compliant,0.08585988998842156
+statistics,vol,Production,0.11221920437644059
+statistics,vol,Illustrative compliant,0.11252562194236067
+statistics,excess_sharpe,Production,0.39608167602180433
+statistics,excess_sharpe,Illustrative compliant,0.3849735663812745
+statistics,bonds,Production,0.1813764772649872
+statistics,bonds,Illustrative compliant,0.21615576049685573
+statistics,equities,Production,0.4157304029937711
+statistics,equities,Illustrative compliant,0.4185354495401976
+statistics,alternatives,Production,0.4028931197412417
+statistics,alternatives,Illustrative compliant,0.3653087899629468
+statistics,tracking_error,Production,0.015000000236536264
+statistics,tracking_error,Illustrative compliant,0.0150000000480648
+statistics,stress_total,Production,0.052091460681699495
+statistics,stress_total,Illustrative compliant,0.05062362442116593
+statistics,floor_total,Production,-0.022172383845798893
+statistics,floor_total,Illustrative compliant,-0.022172383845798893
+statistics,floor_headroom,Production,0.07426384452749839
+statistics,floor_headroom,Illustrative compliant,0.07279600826696482
+weights,LGTRTRUH Index,Production,0.0760200017639897
+weights,LGTRTRUH Index,Illustrative compliant,0.07602000036372504
+weights,LGCPTRUH Index,Production,0.06622174225660002
+weights,LGCPTRUH Index,Illustrative compliant,0.09869576510019103
+weights,H23059US Index,Production,0.016799996446482186
+weights,H23059US Index,Illustrative compliant,0.016799999376268644
+weights,H04386US Index,Production,0.014494731500409874
+weights,H04386US Index,Illustrative compliant,0.016799993671129054
+weights,LF94TRUH Index,Production,0.007840005297505444
+weights,LF94TRUH Index,Illustrative compliant,0.00784000198554196
+weights,NDDUUS Index,Production,0.30286175560832773
+weights,NDDUUS Index,Illustrative compliant,0.30369439184344843
+weights,MSDEXKSN Index,Production,0.02503550384461984
+weights,MSDEXKSN Index,Illustrative compliant,0.026188719261677682
+weights,NDDLUK Index,Production,0.019844999167109554
+weights,NDDLUK Index,Illustrative compliant,0.019844999841675367
+weights,NDDLSZ Index,Production,0.004200003588822379
+weights,NDDLSZ Index,Illustrative compliant,0.0042000007543472224
+weights,NDDLJN Index,Production,0.010206000890360424
+weights,NDDLJN Index,Illustrative compliant,0.010206000166812126
+weights,M1APJ Index,Production,0.04035214177879476
+weights,M1APJ Index,Illustrative compliant,0.041171338016560304
+weights,M1EFZ Index,Production,0.013229998115736427
+weights,M1EFZ Index,Illustrative compliant,0.013229999655676462
+weights,MP503001 Index,Production,0.22499998675762306
+weights,MP503001 Index,Illustrative compliant,0.2241224883494394
+weights,MP503008 Index,Production,0.02977543635395736
+weights,MP503008 Index,Illustrative compliant,0.03341560558199183
+weights,MP503009 Index,Production,0.02758635397957639
+weights,MP503009 Index,Illustrative compliant,0.028663840641661536
+weights,EHFI804 Index,Production,0.030531364541226427
+weights,EHFI804 Index,Illustrative compliant,0.015000000247382395
+weights,HFRIFWI Index,Production,0.04499997896482973
+weights,HFRIFWI Index,Illustrative compliant,0.027220832767894894
+weights,BCOMGCTR Index,Production,0.04499999914402874
+weights,BCOMGCTR Index,Illustrative compliant,0.036886022374576735

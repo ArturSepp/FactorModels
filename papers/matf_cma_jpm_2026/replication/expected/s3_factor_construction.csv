@@ -1,0 +1,45 @@
+panel,row,column,value
+factors,Equity,constituents,MSCI World net total return (NDDUWI)
+factors,Equity,net_weight,1.0
+factors,Equity,vol_target,0.15
+factors,Equity,long_run_input,Sharpe 0.40
+factors,Rates,constituents,"10-year government bond futures: 0.60 US (TY1), 0.10 Germany (RX1), 0.10 UK (G~1), 0.10 Japan (JB1), 0.05 Canada (CN1), 0.05 Australia (XM1)"
+factors,Rates,net_weight,1.0
+factors,Rates,vol_target,0.06
+factors,Rates,long_run_input,Sharpe 0.25
+factors,Credit IG,constituents,UBS CDX IG 5Y excess-return tracker (UISYMI5S)
+factors,Credit IG,net_weight,1.0
+factors,Credit IG,vol_target,0.05
+factors,Credit IG,long_run_input,Spread 65 bp
+factors,Credit HY,constituents,UBS CDX HY 5Y excess-return tracker (UISYMH5S)
+factors,Credit HY,net_weight,1.0
+factors,Credit HY,vol_target,0.05
+factors,Credit HY,long_run_input,Spread 375 bp
+factors,Credit EM,constituents,1.00 J.P.\ Morgan EM credit replication tracker (JCRECCEU) $-$ 1.00 US (TY1)
+factors,Credit EM,net_weight,0.0
+factors,Credit EM,vol_target,
+factors,Credit EM,long_run_input,Spread 350 bp
+factors,Carry FX,constituents,0.50 constructed G10 carry factor (BSLFXC10) $+$ 0.50 constructed EM carry factor (BSLFXCEM)
+factors,Carry FX,net_weight,1.0
+factors,Carry FX,vol_target,
+factors,Carry FX,long_run_input,Sharpe 0.25
+factors,Inflation,constituents,"10-year zero-coupon inflation-swap trackers: 0.50 USD (BSWIZU10), 0.50 EUR (BSWIZE10)"
+factors,Inflation,net_weight,1.0
+factors,Inflation,vol_target,0.05
+factors,Inflation,long_run_input,Sharpe 0.15
+factors,Commodities,constituents,Bloomberg Commodity index (BCOM)
+factors,Commodities,net_weight,1.0
+factors,Commodities,vol_target,0.15
+factors,Commodities,long_run_input,Sharpe 0.15
+factors,Private Equity,constituents,0.50 Nasdaq-100 future (NQ1) $+$ 0.50 Russell 2000 (RTY) $+$ 0.50 UBS CDX HY 5Y excess-return tracker (UISYMH5S) $-$ 1.00 MSCI World net total return (NDDUWI)
+factors,Private Equity,net_weight,0.5
+factors,Private Equity,vol_target,0.07
+factors,Private Equity,long_run_input,Sharpe 0.60
+factors,Rates Vol,constituents,Nomura long rates-volatility tracker (NMVVR1L)
+factors,Rates Vol,net_weight,1.0
+factors,Rates Vol,vol_target,0.05
+factors,Rates Vol,long_run_input,Sharpe 0.25
+factors,Fx,constituents,ICE US Dollar Index future (DX1)
+factors,Fx,net_weight,1.0
+factors,Fx,vol_target,0.07
+factors,Fx,long_run_input,Sharpe 0.00

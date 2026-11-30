@@ -1,0 +1,78 @@
+panel,row,column,value
+factors,Equity,source,P-CAEY earnings yield
+factors,Equity,anchor,Sharpe 0.40
+factors,Equity,premium_pct,3.3396097629746837
+factors,Equity,vol_pct,13.662453538947819
+factors,Equity,ratio,0.24443704444845094
+factors,Equity,current_premium_pct,1.2142381103702395
+factors,Equity,long_run_premium_pct,5.464981415579128
+factors,Rates,source,OIS curve proxy + roll-down
+factors,Rates,anchor,Sharpe 0.25
+factors,Rates,premium_pct,1.000268999996482
+factors,Rates,vol_pct,6.179027999971849
+factors,Rates,ratio,0.1618812861830435
+factors,Rates,current_premium_pct,0.45578100000000166
+factors,Rates,long_run_premium_pct,1.5447569999929622
+factors,Credit IG,source,IG spread net of default and migration
+factors,Credit IG,anchor,Spread 65 bp
+factors,Credit IG,premium_pct,2.027820895934411
+factors,Credit IG,vol_pct,3.781276622025308
+factors,Credit IG,ratio,0.5362794364534695
+factors,Credit IG,current_premium_pct,1.9055852977518277
+factors,Credit IG,long_run_premium_pct,2.150056494116994
+factors,Credit HY,source,HY spread net of expected loss
+factors,Credit HY,anchor,Spread 375 bp
+factors,Credit HY,premium_pct,2.593906616582821
+factors,Credit HY,vol_pct,4.536604521791616
+factors,Credit HY,ratio,0.5717727000718202
+factors,Credit HY,current_premium_pct,2.409304688068988
+factors,Credit HY,long_run_premium_pct,2.778508545096655
+factors,Credit EM,source,Sovereign spread net of expected loss
+factors,Credit EM,anchor,Spread 350 bp
+factors,Credit EM,premium_pct,2.6921
+factors,Credit EM,vol_pct,5.496722263551877
+factors,Credit EM,ratio,0.48976460350762135
+factors,Credit EM,current_premium_pct,2.0342
+factors,Credit EM,long_run_premium_pct,3.35
+factors,Carry FX,source,50/50 component equilibrium premia
+factors,Carry FX,anchor,Sharpe 0.25
+factors,Carry FX,premium_pct,1.1020900087170211
+factors,Carry FX,vol_pct,3.3181622585192616
+factors,Carry FX,ratio,0.3321386728112662
+factors,Carry FX,current_premium_pct,
+factors,Carry FX,long_run_premium_pct,1.1020900087170211
+factors,Inflation,source,Equilibrium Sharpe prior
+factors,Inflation,anchor,Sharpe 0.15
+factors,Inflation,premium_pct,0.6535928750719388
+factors,Inflation,vol_pct,4.357285833812926
+factors,Inflation,ratio,0.14999999999999997
+factors,Inflation,current_premium_pct,
+factors,Inflation,long_run_premium_pct,0.6535928750719388
+factors,Commodities,source,Equilibrium Sharpe prior
+factors,Commodities,anchor,Sharpe 0.15
+factors,Commodities,premium_pct,2.316494291718152
+factors,Commodities,vol_pct,15.443295278121019
+factors,Commodities,ratio,0.14999999999999994
+factors,Commodities,current_premium_pct,
+factors,Commodities,long_run_premium_pct,2.316494291718152
+factors,Private Equity,source,Equilibrium Sharpe prior
+factors,Private Equity,anchor,Sharpe 0.60
+factors,Private Equity,premium_pct,3.0089235798075027
+factors,Private Equity,vol_pct,5.014872633012505
+factors,Private Equity,ratio,0.6
+factors,Private Equity,current_premium_pct,
+factors,Private Equity,long_run_premium_pct,3.0089235798075027
+factors,Rates Vol,source,Equilibrium Sharpe prior
+factors,Rates Vol,anchor,Sharpe 0.25
+factors,Rates Vol,premium_pct,1.241103734235768
+factors,Rates Vol,vol_pct,4.96441493694307
+factors,Rates Vol,ratio,0.25000000000000006
+factors,Rates Vol,current_premium_pct,
+factors,Rates Vol,long_run_premium_pct,1.241103734235768
+factors,Fx,source,Zero premium (risk-only factor)
+factors,Fx,anchor,Sharpe 0.00
+factors,Fx,premium_pct,0.0
+factors,Fx,vol_pct,7.141652392472038
+factors,Fx,ratio,0.0
+factors,Fx,current_premium_pct,
+factors,Fx,long_run_premium_pct,0.0

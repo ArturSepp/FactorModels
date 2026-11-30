@@ -1,0 +1,71 @@
+panel,row,column,value
+weights,LGTRTRUH Index,Benchmark,0.15204000000000004
+weights,LGTRTRUH Index,MATF,0.0760200017639897
+weights,LGTRTRUH Index,Consensus,0.07602000006105367
+weights,LGCPTRUH Index,Benchmark,0.08988000000000002
+weights,LGCPTRUH Index,MATF,0.06622174225660002
+weights,LGCPTRUH Index,Consensus,0.044940000095980384
+weights,H23059US Index,Benchmark,0.011200000000000002
+weights,H23059US Index,MATF,0.016799996446482186
+weights,H23059US Index,Consensus,0.01611330877750204
+weights,H04386US Index,Benchmark,0.011200000000000002
+weights,H04386US Index,MATF,0.014494731500409874
+weights,H04386US Index,Consensus,0.005600000192882575
+weights,LF94TRUH Index,Benchmark,0.015680000000000003
+weights,LF94TRUH Index,MATF,0.007840005297505444
+weights,LF94TRUH Index,Consensus,0.00784000006367551
+weights,NDDUUS Index,Benchmark,0.286734
+weights,NDDUUS Index,MATF,0.30286175560832773
+weights,NDDUUS Index,Consensus,0.25389955135841574
+weights,MSDEXKSN Index,Benchmark,0.037211999999999995
+weights,MSDEXKSN Index,MATF,0.02503550384461984
+weights,MSDEXKSN Index,Consensus,0.031090454220552628
+weights,NDDLUK Index,Benchmark,0.01323
+weights,NDDLUK Index,MATF,0.019844999167109554
+weights,NDDLUK Index,Consensus,0.019844999831244752
+weights,NDDLSZ Index,Benchmark,0.0084
+weights,NDDLSZ Index,MATF,0.004200003588822379
+weights,NDDLSZ Index,Consensus,0.012599999953220099
+weights,NDDLJN Index,Benchmark,0.020412
+weights,NDDLJN Index,MATF,0.010206000890360424
+weights,NDDLJN Index,Consensus,0.030617999942303478
+weights,M1APJ Index,Benchmark,0.045191999999999996
+weights,M1APJ Index,MATF,0.04035214177879476
+weights,M1APJ Index,Consensus,0.0677879999446493
+weights,M1EFZ Index,Benchmark,0.00882
+weights,M1EFZ Index,MATF,0.013229998115736427
+weights,M1EFZ Index,Consensus,0.013229999911652447
+weights,MP503001 Index,Benchmark,0.15
+weights,MP503001 Index,MATF,0.22499998675762306
+weights,MP503001 Index,Consensus,0.21325707512032496
+weights,MP503008 Index,Benchmark,0.03
+weights,MP503008 Index,MATF,0.02977543635395736
+weights,MP503008 Index,Consensus,0.04499999887568225
+weights,MP503009 Index,Benchmark,0.03
+weights,MP503009 Index,MATF,0.02758635397957639
+weights,MP503009 Index,Consensus,0.03874380533894805
+weights,EHFI804 Index,Benchmark,0.03
+weights,EHFI804 Index,MATF,0.030531364541226427
+weights,EHFI804 Index,Consensus,0.04499999989400192
+weights,HFRIFWI Index,Benchmark,0.03
+weights,HFRIFWI Index,MATF,0.04499997896482973
+weights,HFRIFWI Index,Consensus,0.04499999753438721
+weights,BCOMGCTR Index,Benchmark,0.03
+weights,BCOMGCTR Index,MATF,0.04499999914402874
+weights,BCOMGCTR Index,Consensus,0.03341480888352295
+statistics,excess_return,MATF,0.04444797055125399
+statistics,excess_return,Consensus,0.03867808649665766
+statistics,total_return,MATF,0.08698847055125397
+statistics,total_return,Consensus,0.08121858649665764
+statistics,vol,MATF,0.11221920437644059
+statistics,vol,Consensus,0.11273114549742486
+statistics,excess_sharpe,MATF,0.39608167602180433
+statistics,excess_sharpe,Consensus,0.34310027034668245
+statistics,bonds,MATF,0.1813764772649872
+statistics,bonds,Consensus,0.15051330919109418
+statistics,equities,MATF,0.4157304029937711
+statistics,equities,Consensus,0.42907100516203844
+statistics,alternatives,MATF,0.4028931197412417
+statistics,alternatives,Consensus,0.4204156856468673
+statistics,tracking_error,MATF,0.015000000236536264
+statistics,tracking_error,Consensus,0.01500000000730586

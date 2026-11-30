@@ -1,0 +1,41 @@
+{
+  "snapshot": "matf_cma_2026",
+  "valuation_date": "2026-09-30",
+  "equilibrium_fundamentals": {
+    "Equity": {
+      "current_premium": 0.012142381103702395,
+      "equilibrium_vol": 0.1366245353894782
+    },
+    "Rates": {
+      "current_premium": 0.004557810000000016,
+      "equilibrium_vol": 0.06179027999971849
+    }
+  },
+  "credit": {
+    "IG": {
+      "current_spread_bps": 59.997,
+      "expected_loss_bps": 6.0
+    },
+    "HY": {
+      "current_spread_bps": 341.116,
+      "expected_loss_bps": 120.0
+    },
+    "EM": {
+      "current_spread_bps": 218.42,
+      "expected_loss_bps": 15.0
+    }
+  },
+  "monthly_ewma_vols": {
+    "Equity": 0.1366245353894782,
+    "Rates": 0.06179027999971849,
+    "Credit IG": 0.03781276622025308,
+    "Credit HY": 0.04536604521791616,
+    "Credit EM": 0.05496722263551877,
+    "Carry FX": 0.03318162258519262,
+    "Inflation": 0.04357285833812926,
+    "Commodities": 0.1544329527812102,
+    "Private Equity": 0.05014872633012505,
+    "Rates Vol": 0.04964414936943071,
+    "Fx": 0.07141652392472038
+  }
+}

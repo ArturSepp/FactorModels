@@ -1,0 +1,29 @@
+panel,row,column,value
+decomposition,MATF,lambda_Equity_bp,337.5895564595273
+decomposition,MATF,lambda_Rates_bp,103.61053689361495
+decomposition,MATF,lambda_Credit IG_bp,113.95278488561081
+decomposition,MATF,lambda_Credit HY_bp,164.49480007558302
+decomposition,MATF,lambda_Credit EM_bp,229.6835213324235
+decomposition,MATF,lambda_Carry FX_bp,50.7601632417445
+decomposition,MATF,lambda_Inflation_bp,24.954724396996294
+decomposition,MATF,lambda_Commodities_bp,1932.3589859165434
+decomposition,MATF,lambda_Private Equity_bp,323.9655204277008
+decomposition,MATF,lambda_Rates Vol_bp,-197.0626160021004
+decomposition,MATF,lambda_FX_bp,40.03366632514563
+decomposition,MATF,s2_h,0.0988252256675461
+decomposition,MATF,s2_K,0.46121194555817846
+decomposition,MATF,implied_tangency_sharpe,0.7483563130125412
+decomposition,Consensus,lambda_Equity_bp,336.83089663005074
+decomposition,Consensus,lambda_Rates_bp,-4.077610096578602
+decomposition,Consensus,lambda_Credit IG_bp,44.92876772638689
+decomposition,Consensus,lambda_Credit HY_bp,85.15518525168468
+decomposition,Consensus,lambda_Credit EM_bp,208.3662408590937
+decomposition,Consensus,lambda_Carry FX_bp,33.82934443407574
+decomposition,Consensus,lambda_Inflation_bp,58.868720997908916
+decomposition,Consensus,lambda_Commodities_bp,974.6181562089505
+decomposition,Consensus,lambda_Private Equity_bp,281.2753717796188
+decomposition,Consensus,lambda_Rates Vol_bp,-894.6203304361965
+decomposition,Consensus,lambda_FX_bp,-29.916480569740774
+decomposition,Consensus,s2_h,0.026299531032334324
+decomposition,Consensus,s2_K,0.22035644056748982
+decomposition,Consensus,implied_tangency_sharpe,0.49664471365335616

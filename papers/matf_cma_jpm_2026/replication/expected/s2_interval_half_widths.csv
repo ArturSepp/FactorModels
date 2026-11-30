@@ -1,0 +1,25 @@
+panel,row,column,value
+forecasts,MATF,residual_sharpe2,0.0988252256675461
+forecasts,MATF,Equity,0.014091707352910175
+forecasts,MATF,Rates,0.00571725218275273
+forecasts,MATF,Credit IG,0.015890854280705285
+forecasts,MATF,Credit HY,0.015708886592595794
+forecasts,MATF,Credit EM,0.010863999514121668
+forecasts,MATF,Carry FX,0.036622911005415267
+forecasts,MATF,Inflation,0.015303437104927077
+forecasts,MATF,Commodities,0.14669907125801174
+forecasts,MATF,Private Equity,0.01725490583247887
+forecasts,MATF,Rates Vol,0.14035953410787555
+forecasts,MATF,Fx,0.03102673206004497
+forecasts,Consensus,residual_sharpe2,0.026299531032334324
+forecasts,Consensus,Equity,0.007269486096458465
+forecasts,Consensus,Rates,0.002949357676228255
+forecasts,Consensus,Credit IG,0.008197611642181742
+forecasts,Consensus,Credit HY,0.00810374000934206
+forecasts,Consensus,Credit EM,0.005604409135244293
+forecasts,Consensus,Carry FX,0.01889265336685558
+forecasts,Consensus,Inflation,0.007894580867755484
+forecasts,Consensus,Commodities,0.07567761891203698
+forecasts,Consensus,Private Equity,0.008901284628154078
+forecasts,Consensus,Rates Vol,0.07240724322108995
+forecasts,Consensus,Fx,0.016005753716029265

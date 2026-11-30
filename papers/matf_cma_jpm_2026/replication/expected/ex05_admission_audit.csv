@@ -1,0 +1,67 @@
+panel,row,column,value
+sleeves,MP503001 Index,sleeve,Private Equity
+sleeves,MP503001 Index,excess_before_alpha_pct,8.369332661439701
+sleeves,MP503001 Index,w,0.0
+sleeves,MP503001 Index,alpha_pct,0.0654453236085227
+sleeves,MP503001 Index,admitted_pct,0.0
+sleeves,MP503001 Index,excess_cma_pct,8.369332661439701
+sleeves,MP503001 Index,share_pct,0.0
+sleeves,MP503001 Index,ir,0.0
+sleeves,MP503001 Index,cap1,pass
+sleeves,MP503001 Index,cap2,pass
+sleeves,MP503008 Index,sleeve,Private Credit
+sleeves,MP503008 Index,excess_before_alpha_pct,4.2328104506914395
+sleeves,MP503008 Index,w,0.5
+sleeves,MP503008 Index,alpha_pct,0.07751226250480928
+sleeves,MP503008 Index,admitted_pct,0.03875613125240464
+sleeves,MP503008 Index,excess_cma_pct,4.271566581943843
+sleeves,MP503008 Index,share_pct,0.9073048613178365
+sleeves,MP503008 Index,ir,0.005287826508154741
+sleeves,MP503008 Index,cap1,pass
+sleeves,MP503008 Index,cap2,pass
+sleeves,MP503009 Index,sleeve,Real Estate
+sleeves,MP503009 Index,excess_before_alpha_pct,3.4582965564246138
+sleeves,MP503009 Index,w,0.0
+sleeves,MP503009 Index,alpha_pct,-3.332045967213658
+sleeves,MP503009 Index,admitted_pct,0.0
+sleeves,MP503009 Index,excess_cma_pct,3.4582965564246138
+sleeves,MP503009 Index,share_pct,0.0
+sleeves,MP503009 Index,ir,0.0
+sleeves,MP503009 Index,cap1,pass
+sleeves,MP503009 Index,cap2,pass
+sleeves,EHFI804 Index,sleeve,Insurance-Linked
+sleeves,EHFI804 Index,excess_before_alpha_pct,0.2712801657573
+sleeves,EHFI804 Index,w,0.5
+sleeves,EHFI804 Index,alpha_pct,3.1412778118591618
+sleeves,EHFI804 Index,admitted_pct,1.5706389059295809
+sleeves,EHFI804 Index,excess_cma_pct,1.841919071686881
+sleeves,EHFI804 Index,share_pct,85.27187377951117
+sleeves,EHFI804 Index,ir,0.20568220243858848
+sleeves,EHFI804 Index,cap1,pass
+sleeves,EHFI804 Index,cap2,FAIL
+sleeves,HFRIFWI Index,sleeve,Hedge Funds
+sleeves,HFRIFWI Index,excess_before_alpha_pct,1.441768818580034
+sleeves,HFRIFWI Index,w,1.0
+sleeves,HFRIFWI Index,alpha_pct,1.267129176009203
+sleeves,HFRIFWI Index,admitted_pct,1.267129176009203
+sleeves,HFRIFWI Index,excess_cma_pct,2.708897994589237
+sleeves,HFRIFWI Index,share_pct,46.77655557869552
+sleeves,HFRIFWI Index,ir,0.4411641035817091
+sleeves,HFRIFWI Index,cap1,pass
+sleeves,HFRIFWI Index,cap2,pass
+sleeves,BCOMGCTR Index,sleeve,Gold
+sleeves,BCOMGCTR Index,excess_before_alpha_pct,1.24734486540625
+sleeves,BCOMGCTR Index,w,0.25
+sleeves,BCOMGCTR Index,alpha_pct,12.295840801638331
+sleeves,BCOMGCTR Index,admitted_pct,3.0739602004095827
+sleeves,BCOMGCTR Index,excess_cma_pct,4.3213050658158325
+sleeves,BCOMGCTR Index,share_pct,71.13499634002906
+sleeves,BCOMGCTR Index,ir,0.21974276614183746
+sleeves,BCOMGCTR Index,cap1,pass
+sleeves,BCOMGCTR Index,cap2,FAIL
+cap3,kappa,0,1.0
+cap3,raw_claim,0,0.2852457790698881
+cap3,attainable,0,0.3668713426510688
+cap3,budget,0,0.3668713426510688
+cap3,skill_share,0,0.4374149513466473
+cap3,verdict,0,pass

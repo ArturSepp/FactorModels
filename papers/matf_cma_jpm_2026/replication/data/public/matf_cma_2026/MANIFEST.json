@@ -1,0 +1,248 @@
+{
+  "tag": "matf_cma_2026",
+  "valuation_date": "2026-09-30",
+  "currency": "USD",
+  "units": "Annual arithmetic CMAs, annual covariance, economic native-frequency excess log returns",
+  "prod_config_snapshot": [
+    {
+      "Unnamed: 0": "basket.Equity",
+      "group": "factor_baskets",
+      "value": "NDDUWI:1.0 | vol_target=0.15 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Equity"
+    },
+    {
+      "Unnamed: 0": "basket.Rates",
+      "group": "factor_baskets",
+      "value": "TY1:0.6, RX1:0.1, G1:0.1, JB1:0.1, CN1:0.05, XM1:0.05 | vol_target=0.06 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Rates"
+    },
+    {
+      "Unnamed: 0": "basket.Credit IG",
+      "group": "factor_baskets",
+      "value": "Cr IG US:1.0 | vol_target=0.05 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Credit"
+    },
+    {
+      "Unnamed: 0": "basket.Credit HY",
+      "group": "factor_baskets",
+      "value": "Cr HY US:1.0 | vol_target=0.05 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Credit"
+    },
+    {
+      "Unnamed: 0": "basket.Credit EM",
+      "group": "factor_baskets",
+      "value": "EM credit tracker:1.0, TY1:-1.0 | vol_target=None | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Credit | vol_target_policy=none | initial_volatility=0.05 | require_all_constituents=True | backfill=[Cr EM:1.0, TY1:-1.0 | vol_target=None | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Credit | vol_target_policy=none | initial_volatility=0.05 | require_all_constituents=True]; splice=preserve_newer_nav"
+    },
+    {
+      "Unnamed: 0": "basket.Carry FX",
+      "group": "factor_baskets",
+      "value": "Carry G10:0.5, Carry EM:0.5 | vol_target=None | B | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Carry | vol_target_policy=none | initial_volatility=0.05 | require_all_constituents=True | components=[Carry G10: Cy G10:1.0 | vol_target=0.05 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Carry; Carry EM: Cy EM:1.0 | vol_target=0.05 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=+1.0 | family=Carry]"
+    },
+    {
+      "Unnamed: 0": "basket.Inflation",
+      "group": "factor_baskets",
+      "value": "In US:0.5, In EU:0.5 | vol_target=0.05 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | family=Inflation"
+    },
+    {
+      "Unnamed: 0": "basket.Commodities",
+      "group": "factor_baskets",
+      "value": "BCOM:1.0 | vol_target=0.15 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | family=Commodities"
+    },
+    {
+      "Unnamed: 0": "basket.Private Equity",
+      "group": "factor_baskets",
+      "value": "NQ1:0.5, RTY:0.5, CDX:0.5, NDDUWI:-1.0 | vol_target=0.07 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | gated | family=Private Equity"
+    },
+    {
+      "Unnamed: 0": "basket.Rates Vol",
+      "group": "factor_baskets",
+      "value": "LongRatesVol:1.0 | vol_target=0.05 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | sign=-1.0 | family=Rates Vol"
+    },
+    {
+      "Unnamed: 0": "basket.Fx",
+      "group": "factor_baskets",
+      "value": "DXY:1.0 | vol_target=0.07 | QE | span=156 | vol_warmup_period=13 | vol_init=warmup_sample_covariance | family=Fx"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Equity",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.4"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Rates",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.25"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Credit",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.4"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Carry",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.25"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Inflation",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.15"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Commodities",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.15"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Private Equity",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.6"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Rates Vol",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.25"
+    },
+    {
+      "Unnamed: 0": "family_sharpe_ratio.Fx",
+      "group": "matf_family_sharpe_ratios",
+      "value": "0.0"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Equity",
+      "group": "factor_vols",
+      "value": "0.15"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Rates",
+      "group": "factor_vols",
+      "value": "0.06"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Credit IG",
+      "group": "factor_vols",
+      "value": "0.05"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Credit HY",
+      "group": "factor_vols",
+      "value": "0.05"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Credit EM",
+      "group": "factor_vols",
+      "value": null
+    },
+    {
+      "Unnamed: 0": "factor_vol.Carry FX",
+      "group": "factor_vols",
+      "value": null
+    },
+    {
+      "Unnamed: 0": "factor_vol.Inflation",
+      "group": "factor_vols",
+      "value": "0.05"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Commodities",
+      "group": "factor_vols",
+      "value": "0.15"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Private Equity",
+      "group": "factor_vols",
+      "value": "0.07"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Rates Vol",
+      "group": "factor_vols",
+      "value": "0.05"
+    },
+    {
+      "Unnamed: 0": "factor_vol.Fx",
+      "group": "factor_vols",
+      "value": "0.07"
+    },
+    {
+      "Unnamed: 0": "blend_weight_current",
+      "group": "blending",
+      "value": "0.5"
+    },
+    {
+      "Unnamed: 0": "credit.IG.historical_spread_bps",
+      "group": "credit_calibration",
+      "value": "65.0"
+    },
+    {
+      "Unnamed: 0": "credit.IG.expected_loss_bps",
+      "group": "credit_calibration",
+      "value": "6.0"
+    },
+    {
+      "Unnamed: 0": "credit.IG.migration_allowance_bps",
+      "group": "credit_calibration",
+      "value": "15.0"
+    },
+    {
+      "Unnamed: 0": "credit.HY.historical_spread_bps",
+      "group": "credit_calibration",
+      "value": "375.0"
+    },
+    {
+      "Unnamed: 0": "credit.HY.expected_loss_bps",
+      "group": "credit_calibration",
+      "value": "120.0"
+    },
+    {
+      "Unnamed: 0": "credit.HY.migration_allowance_bps",
+      "group": "credit_calibration",
+      "value": "0.0"
+    },
+    {
+      "Unnamed: 0": "em_credit.historical_spread_bps",
+      "group": "em_credit",
+      "value": "350.0"
+    },
+    {
+      "Unnamed: 0": "credit_units.IG.matf_single_weight",
+      "group": "credit_units",
+      "value": 4.886492032084077
+    },
+    {
+      "Unnamed: 0": "credit_units.IG.tracker_notional_per_nav",
+      "group": "credit_units",
+      "value": 1
+    },
+    {
+      "Unnamed: 0": "credit_units.HY.matf_single_weight",
+      "group": "credit_units",
+      "value": 1.089611194155551
+    },
+    {
+      "Unnamed: 0": "credit_units.HY.tracker_notional_per_nav",
+      "group": "credit_units",
+      "value": 1
+    },
+    {
+      "Unnamed: 0": "credit_units.EM.matf_single_weight",
+      "group": "credit_units",
+      "value": 1
+    },
+    {
+      "Unnamed: 0": "credit_units.EM.tracker_notional_per_nav",
+      "group": "credit_units",
+      "value": 1
+    }
+  ],
+  "consensus_source": {
+    "file": "consensus_survey_lines.csv",
+    "source": "Horizon Actuarial Services, LLC, Survey of Capital Market Assumptions: 2026 Edition, August 2026, Exhibit 17, average assumptions of the advisors",
+    "advisors": "43",
+    "column": "arith_10y: 10-year arithmetic nominal total return for a USD investor, annual decimal, as printed",
+    "rows": "the survey lines mapped to the paper sleeves; a sleeve without a line is held at the MATF value"
+  },
+  "file_sha256": {
+    "assets.csv": "fb0e97adc5e0ac0c5ac7211e1f7346865259d3e9afd2d2ee96e0cf661595dfef",
+    "betas.csv": "c40b9da139c9811ee96dc725b831932dd2dee96c3ed1691296bf757d18f9e44a",
+    "factor_covar.csv": "9cac54601555cbd9b0b257a6d1b20339617b9858d2a83dc7f87b7729a4427cec",
+    "factor_premia.csv": "9a5c22f9e2b4e1493b7209712a89ce82d45f4b60270b8760ebf7d6c780a49993",
+    "factor_premium_component_inputs.json": "289bb32fbc6d108dc9fd718bd2c27efa88bfb108f9f3a933f8caaff048446995",
+    "consensus_survey_lines.csv": "0d7d7147215e7a026c65b6f7ed4f5466a7752b413b0766b67e2d9f52a58d738a"
+  }
+}

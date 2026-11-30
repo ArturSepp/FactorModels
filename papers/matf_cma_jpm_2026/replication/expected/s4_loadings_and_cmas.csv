@@ -1,0 +1,343 @@
+panel,row,column,value
+sleeves,Global Government,Ticker,LGTRTRUH
+sleeves,Global Government,Class,Bonds
+sleeves,Global Government,Eq,0.04
+sleeves,Global Government,Rt,0.55
+sleeves,Global Government,CrIG,
+sleeves,Global Government,CrHY,
+sleeves,Global Government,CrEM,
+sleeves,Global Government,CyFX,
+sleeves,Global Government,Inf,-0.01
+sleeves,Global Government,Cmd,
+sleeves,Global Government,PE,
+sleeves,Global Government,RVol,
+sleeves,Global Government,FX,0.02
+sleeves,Global Government,Base,4.9%
+sleeves,Global Government,Stress,2.7%
+sleeves,Global Government,Upside,5.1%
+sleeves,Global Government,R2,92%
+sleeves,Global Government,Alpha,-0.3%
+sleeves,Global Government,Vol,3.6%
+sleeves,Global IG Bonds,Ticker,LGCPTRUH
+sleeves,Global IG Bonds,Class,Bonds
+sleeves,Global IG Bonds,Eq,
+sleeves,Global IG Bonds,Rt,0.63
+sleeves,Global IG Bonds,CrIG,0.61
+sleeves,Global IG Bonds,CrHY,
+sleeves,Global IG Bonds,CrEM,
+sleeves,Global IG Bonds,CyFX,0.05
+sleeves,Global IG Bonds,Inf,
+sleeves,Global IG Bonds,Cmd,0.03
+sleeves,Global IG Bonds,PE,
+sleeves,Global IG Bonds,RVol,-0.03
+sleeves,Global IG Bonds,FX,-0.06
+sleeves,Global IG Bonds,Base,6.2%
+sleeves,Global IG Bonds,Stress,3.7%
+sleeves,Global IG Bonds,Upside,7.2%
+sleeves,Global IG Bonds,R2,83%
+sleeves,Global IG Bonds,Alpha,-1.0%
+sleeves,Global IG Bonds,Vol,5.8%
+sleeves,Global HY Bonds,Ticker,H23059US
+sleeves,Global HY Bonds,Class,Bonds
+sleeves,Global HY Bonds,Eq,
+sleeves,Global HY Bonds,Rt,0.29
+sleeves,Global HY Bonds,CrIG,
+sleeves,Global HY Bonds,CrHY,1.01
+sleeves,Global HY Bonds,CrEM,
+sleeves,Global HY Bonds,CyFX,0.10
+sleeves,Global HY Bonds,Inf,
+sleeves,Global HY Bonds,Cmd,0.05
+sleeves,Global HY Bonds,PE,
+sleeves,Global HY Bonds,RVol,-0.06
+sleeves,Global HY Bonds,FX,-0.07
+sleeves,Global HY Bonds,Base,7.3%
+sleeves,Global HY Bonds,Stress,6.1%
+sleeves,Global HY Bonds,Upside,8.8%
+sleeves,Global HY Bonds,R2,77%
+sleeves,Global HY Bonds,Alpha,-0.6%
+sleeves,Global HY Bonds,Vol,6.9%
+sleeves,EM HC Bonds,Ticker,H04386US
+sleeves,EM HC Bonds,Class,Bonds
+sleeves,EM HC Bonds,Eq,
+sleeves,EM HC Bonds,Rt,0.43
+sleeves,EM HC Bonds,CrIG,
+sleeves,EM HC Bonds,CrHY,0.04
+sleeves,EM HC Bonds,CrEM,0.83
+sleeves,EM HC Bonds,CyFX,
+sleeves,EM HC Bonds,Inf,
+sleeves,EM HC Bonds,Cmd,0.02
+sleeves,EM HC Bonds,PE,
+sleeves,EM HC Bonds,RVol,
+sleeves,EM HC Bonds,FX,-0.02
+sleeves,EM HC Bonds,Base,7.1%
+sleeves,EM HC Bonds,Stress,4.1%
+sleeves,EM HC Bonds,Upside,8.5%
+sleeves,EM HC Bonds,R2,86%
+sleeves,EM HC Bonds,Alpha,0.4%
+sleeves,EM HC Bonds,Vol,7.4%
+sleeves,Global Inflation-Linked,Ticker,LF94TRUH
+sleeves,Global Inflation-Linked,Class,Bonds
+sleeves,Global Inflation-Linked,Eq,0.05
+sleeves,Global Inflation-Linked,Rt,1.00
+sleeves,Global Inflation-Linked,CrIG,
+sleeves,Global Inflation-Linked,CrHY,
+sleeves,Global Inflation-Linked,CrEM,
+sleeves,Global Inflation-Linked,CyFX,
+sleeves,Global Inflation-Linked,Inf,0.55
+sleeves,Global Inflation-Linked,Cmd,
+sleeves,Global Inflation-Linked,PE,
+sleeves,Global Inflation-Linked,RVol,
+sleeves,Global Inflation-Linked,FX,0.07
+sleeves,Global Inflation-Linked,Base,5.8%
+sleeves,Global Inflation-Linked,Stress,2.8%
+sleeves,Global Inflation-Linked,Upside,5.8%
+sleeves,Global Inflation-Linked,R2,82%
+sleeves,Global Inflation-Linked,Alpha,0.1%
+sleeves,Global Inflation-Linked,Vol,6.1%
+sleeves,US,Ticker,NDDUUS
+sleeves,US,Class,Equities
+sleeves,US,Eq,0.96
+sleeves,US,Rt,0.27
+sleeves,US,CrIG,0.15
+sleeves,US,CrHY,
+sleeves,US,CrEM,
+sleeves,US,CyFX,
+sleeves,US,Inf,0.02
+sleeves,US,Cmd,0.03
+sleeves,US,PE,
+sleeves,US,RVol,
+sleeves,US,FX,0.10
+sleeves,US,Base,8.2%
+sleeves,US,Stress,3.9%
+sleeves,US,Upside,11.3%
+sleeves,US,R2,91%
+sleeves,US,Alpha,2.8%
+sleeves,US,Vol,16.6%
+sleeves,Europe ex-UK,Ticker,MSDEXKSN
+sleeves,Europe ex-UK,Class,Equities
+sleeves,Europe ex-UK,Eq,0.94
+sleeves,Europe ex-UK,Rt,0.19
+sleeves,Europe ex-UK,CrIG,
+sleeves,Europe ex-UK,CrHY,
+sleeves,Europe ex-UK,CrEM,
+sleeves,Europe ex-UK,CyFX,0.40
+sleeves,Europe ex-UK,Inf,
+sleeves,Europe ex-UK,Cmd,
+sleeves,Europe ex-UK,PE,
+sleeves,Europe ex-UK,RVol,-0.09
+sleeves,Europe ex-UK,FX,-0.84
+sleeves,Europe ex-UK,Base,8.4%
+sleeves,Europe ex-UK,Stress,4.9%
+sleeves,Europe ex-UK,Upside,11.2%
+sleeves,Europe ex-UK,R2,79%
+sleeves,Europe ex-UK,Alpha,-0.1%
+sleeves,Europe ex-UK,Vol,20.4%
+sleeves,UK,Ticker,NDDLUK
+sleeves,UK,Class,Equities
+sleeves,UK,Eq,0.72
+sleeves,UK,Rt,0.09
+sleeves,UK,CrIG,
+sleeves,UK,CrHY,
+sleeves,UK,CrEM,
+sleeves,UK,CyFX,0.43
+sleeves,UK,Inf,
+sleeves,UK,Cmd,0.12
+sleeves,UK,PE,
+sleeves,UK,RVol,-0.06
+sleeves,UK,FX,-0.64
+sleeves,UK,Base,9.8%
+sleeves,UK,Stress,8.2%
+sleeves,UK,Upside,11.3%
+sleeves,UK,R2,69%
+sleeves,UK,Alpha,0.7%
+sleeves,UK,Vol,17.4%
+sleeves,Switzerland,Ticker,NDDLSZ
+sleeves,Switzerland,Class,Equities
+sleeves,Switzerland,Eq,0.69
+sleeves,Switzerland,Rt,0.65
+sleeves,Switzerland,CrIG,
+sleeves,Switzerland,CrHY,
+sleeves,Switzerland,CrEM,
+sleeves,Switzerland,CyFX,0.07
+sleeves,Switzerland,Inf,
+sleeves,Switzerland,Cmd,
+sleeves,Switzerland,PE,
+sleeves,Switzerland,RVol,-0.08
+sleeves,Switzerland,FX,-0.58
+sleeves,Switzerland,Base,7.1%
+sleeves,Switzerland,Stress,3.9%
+sleeves,Switzerland,Upside,9.1%
+sleeves,Switzerland,R2,71%
+sleeves,Switzerland,Alpha,2.5%
+sleeves,Switzerland,Vol,16.6%
+sleeves,Japan,Ticker,NDDLJN
+sleeves,Japan,Class,Equities
+sleeves,Japan,Eq,0.72
+sleeves,Japan,Rt,0.28
+sleeves,Japan,CrIG,
+sleeves,Japan,CrHY,
+sleeves,Japan,CrEM,
+sleeves,Japan,CyFX,0.07
+sleeves,Japan,Inf,
+sleeves,Japan,Cmd,
+sleeves,Japan,PE,
+sleeves,Japan,RVol,-0.22
+sleeves,Japan,FX,-0.38
+sleeves,Japan,Base,6.2%
+sleeves,Japan,Stress,4.6%
+sleeves,Japan,Upside,8.7%
+sleeves,Japan,R2,63%
+sleeves,Japan,Alpha,4.0%
+sleeves,Japan,Vol,16.3%
+sleeves,Asia ex-Japan,Ticker,M1APJ
+sleeves,Asia ex-Japan,Class,Equities
+sleeves,Asia ex-Japan,Eq,0.86
+sleeves,Asia ex-Japan,Rt,0.22
+sleeves,Asia ex-Japan,CrIG,
+sleeves,Asia ex-Japan,CrHY,
+sleeves,Asia ex-Japan,CrEM,
+sleeves,Asia ex-Japan,CyFX,0.32
+sleeves,Asia ex-Japan,Inf,
+sleeves,Asia ex-Japan,Cmd,0.01
+sleeves,Asia ex-Japan,PE,
+sleeves,Asia ex-Japan,RVol,-0.22
+sleeves,Asia ex-Japan,FX,-0.61
+sleeves,Asia ex-Japan,Base,8.2%
+sleeves,Asia ex-Japan,Stress,2.7%
+sleeves,Asia ex-Japan,Upside,11.1%
+sleeves,Asia ex-Japan,R2,64%
+sleeves,Asia ex-Japan,Alpha,2.5%
+sleeves,Asia ex-Japan,Vol,20.1%
+sleeves,EM ex-Asia,Ticker,M1EFZ
+sleeves,EM ex-Asia,Class,Equities
+sleeves,EM ex-Asia,Eq,0.78
+sleeves,EM ex-Asia,Rt,0.03
+sleeves,EM ex-Asia,CrIG,
+sleeves,EM ex-Asia,CrHY,
+sleeves,EM ex-Asia,CrEM,
+sleeves,EM ex-Asia,CyFX,1.31
+sleeves,EM ex-Asia,Inf,
+sleeves,EM ex-Asia,Cmd,0.18
+sleeves,EM ex-Asia,PE,
+sleeves,EM ex-Asia,RVol,-0.01
+sleeves,EM ex-Asia,FX,-0.95
+sleeves,EM ex-Asia,Base,9.8%
+sleeves,EM ex-Asia,Stress,6.4%
+sleeves,EM ex-Asia,Upside,12.6%
+sleeves,EM ex-Asia,R2,68%
+sleeves,EM ex-Asia,Alpha,-5.4%
+sleeves,EM ex-Asia,Vol,21.9%
+sleeves,Private Equity,Ticker,MP503001
+sleeves,Private Equity,Class,Alts
+sleeves,Private Equity,Eq,0.06
+sleeves,Private Equity,Rt,0.26
+sleeves,Private Equity,CrIG,
+sleeves,Private Equity,CrHY,
+sleeves,Private Equity,CrEM,0.74
+sleeves,Private Equity,CyFX,0.05
+sleeves,Private Equity,Inf,0.50
+sleeves,Private Equity,Cmd,
+sleeves,Private Equity,PE,1.84
+sleeves,Private Equity,RVol,
+sleeves,Private Equity,FX,-0.40
+sleeves,Private Equity,Base,12.6%
+sleeves,Private Equity,Stress,8.2%
+sleeves,Private Equity,Upside,16.7%
+sleeves,Private Equity,R2,76%
+sleeves,Private Equity,Alpha,0.1%
+sleeves,Private Equity,Vol,19.4%
+sleeves,Private Credit,Ticker,MP503008
+sleeves,Private Credit,Class,Alts
+sleeves,Private Credit,Eq,
+sleeves,Private Credit,Rt,
+sleeves,Private Credit,CrIG,0.27
+sleeves,Private Credit,CrHY,
+sleeves,Private Credit,CrEM,0.46
+sleeves,Private Credit,CyFX,0.26
+sleeves,Private Credit,Inf,0.62
+sleeves,Private Credit,Cmd,0.07
+sleeves,Private Credit,PE,0.52
+sleeves,Private Credit,RVol,
+sleeves,Private Credit,FX,-0.24
+sleeves,Private Credit,Base,8.5%
+sleeves,Private Credit,Stress,8.2%
+sleeves,Private Credit,Upside,10.2%
+sleeves,Private Credit,R2,64%
+sleeves,Private Credit,Alpha,0.1%
+sleeves,Private Credit,Vol,11.9%
+sleeves,Real Estate,Ticker,MP503009
+sleeves,Real Estate,Class,Alts
+sleeves,Real Estate,Eq,0.30
+sleeves,Real Estate,Rt,0.75
+sleeves,Real Estate,CrIG,
+sleeves,Real Estate,CrHY,
+sleeves,Real Estate,CrEM,
+sleeves,Real Estate,CyFX,0.03
+sleeves,Real Estate,Inf,1.20
+sleeves,Real Estate,Cmd,0.09
+sleeves,Real Estate,PE,0.22
+sleeves,Real Estate,RVol,
+sleeves,Real Estate,FX,-0.20
+sleeves,Real Estate,Base,7.7%
+sleeves,Real Estate,Stress,5.2%
+sleeves,Real Estate,Upside,8.5%
+sleeves,Real Estate,R2,48%
+sleeves,Real Estate,Alpha,-3.3%
+sleeves,Real Estate,Vol,15.6%
+sleeves,Insurance-Linked,Ticker,EHFI804
+sleeves,Insurance-Linked,Class,Alts
+sleeves,Insurance-Linked,Eq,0.10
+sleeves,Insurance-Linked,Rt,0.01
+sleeves,Insurance-Linked,CrIG,
+sleeves,Insurance-Linked,CrHY,
+sleeves,Insurance-Linked,CrEM,
+sleeves,Insurance-Linked,CyFX,
+sleeves,Insurance-Linked,Inf,
+sleeves,Insurance-Linked,Cmd,
+sleeves,Insurance-Linked,PE,
+sleeves,Insurance-Linked,RVol,-0.05
+sleeves,Insurance-Linked,FX,-0.02
+sleeves,Insurance-Linked,Base,6.1%
+sleeves,Insurance-Linked,Stress,5.6%
+sleeves,Insurance-Linked,Upside,6.4%
+sleeves,Insurance-Linked,R2,2%
+sleeves,Insurance-Linked,Alpha,3.1%
+sleeves,Insurance-Linked,Vol,7.8%
+sleeves,Hedge Funds,Ticker,HFRIFWI
+sleeves,Hedge Funds,Class,Alts
+sleeves,Hedge Funds,Eq,0.34
+sleeves,Hedge Funds,Rt,0.01
+sleeves,Hedge Funds,CrIG,
+sleeves,Hedge Funds,CrHY,
+sleeves,Hedge Funds,CrEM,0.05
+sleeves,Hedge Funds,CyFX,0.07
+sleeves,Hedge Funds,Inf,
+sleeves,Hedge Funds,Cmd,0.04
+sleeves,Hedge Funds,PE,
+sleeves,Hedge Funds,RVol,-0.02
+sleeves,Hedge Funds,FX,-0.01
+sleeves,Hedge Funds,Base,7.0%
+sleeves,Hedge Funds,Stress,5.7%
+sleeves,Hedge Funds,Upside,8.1%
+sleeves,Hedge Funds,R2,77%
+sleeves,Hedge Funds,Alpha,1.3%
+sleeves,Hedge Funds,Vol,6.8%
+sleeves,Gold,Ticker,BCOMGCTR
+sleeves,Gold,Class,Alts
+sleeves,Gold,Eq,
+sleeves,Gold,Rt,0.72
+sleeves,Gold,CrIG,
+sleeves,Gold,CrHY,
+sleeves,Gold,CrEM,
+sleeves,Gold,CyFX,
+sleeves,Gold,Inf,
+sleeves,Gold,Cmd,0.23
+sleeves,Gold,PE,
+sleeves,Gold,RVol,
+sleeves,Gold,FX,-0.96
+sleeves,Gold,Base,8.6%
+sleeves,Gold,Stress,4.2%
+sleeves,Gold,Upside,8.3%
+sleeves,Gold,R2,31%
+sleeves,Gold,Alpha,12.3%
+sleeves,Gold,Vol,17.3%
