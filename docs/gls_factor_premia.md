@@ -399,7 +399,10 @@ compare 10-year and 20-year forecasts at weights 0, 0.5 and 1. JPM examples add
 universe and proxy exclusions. Those mappings, model definitions, source vintages
 and licensed data belong to the consuming workflow; neither provider is hard-coded
 in the inference package. Save full-precision tables and input/source hashes beside
-the report. The public script above uses synthetic data only.
+the report. The public script above uses synthetic data only. The
+[replication of the MATF-CMA paper](https://github.com/ArturSepp/FactorModels/tree/main/papers/matf_cma_jpm_2026/replication)
+is such a consuming workflow: it runs the paper's configuration-tier exhibits on a
+public snapshot of the 2026 calibration and states which exhibits need licensed data.
 
 ## Interpretation and limitations
 
@@ -423,6 +426,7 @@ where the supplied factor span cannot identify one.
 
 - [CMA diagnostics and reports](cma_diagnostics.md)
 - [Factor covariance estimation](factor_covariance_hcgl.md)
+- [MATF-CMA paper replication](https://github.com/ArturSepp/FactorModels/tree/main/papers/matf_cma_jpm_2026/replication)
 - [Return and risk conventions](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/conventions.md)
 
 ## References
