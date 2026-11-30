@@ -35,6 +35,7 @@ papers/matf_cma_jpm_2026/replication/run_bootstrap_common_horizon.py
 papers/matf_cma_jpm_2026/replication/run_bootstrap_policy_precision.py
 papers/matf_cma_jpm_2026/replication/run_compliant_policy.py
 papers/matf_cma_jpm_2026/replication/run_consensus_decomposition_example.py
+papers/matf_cma_jpm_2026/replication/run_currency_conversion_exhibit.py
 papers/matf_cma_jpm_2026/replication/run_factor_history_exhibits.py
 papers/matf_cma_jpm_2026/replication/run_optimisation.py
 papers/matf_cma_jpm_2026/replication/run_provider_exhibits.py
@@ -42,8 +43,9 @@ papers/matf_cma_jpm_2026/replication/run_snapshot_tables.py
 papers/matf_cma_jpm_2026/replication/run_supplement_audit_exhibits.py
 papers/matf_cma_jpm_2026/replication/run_universe_exhibits.py
 
-# Public snapshot (written by the exporter) and the expected tables.
+# Public snapshot (written by the exporter), the stored conversion terms of Exhibit S10 and the expected tables.
 papers/matf_cma_jpm_2026/replication/data/public/README.md
+papers/matf_cma_jpm_2026/replication/data/public/currency_conversion_2026.csv
 papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/MANIFEST.json
 papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/assets.csv
 papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/betas.csv
@@ -63,6 +65,7 @@ papers/matf_cma_jpm_2026/replication/expected/s2_interval_half_widths.csv
 papers/matf_cma_jpm_2026/replication/expected/s3_factor_construction.csv
 papers/matf_cma_jpm_2026/replication/expected/s4_loadings_and_cmas.csv
 papers/matf_cma_jpm_2026/replication/expected/s9_factor_correlations.csv
+papers/matf_cma_jpm_2026/replication/expected/s10_currency_conversion.csv
 
 # Public tests of the replication.
 papers/matf_cma_jpm_2026/replication/tests/gls_cache_export_test.py

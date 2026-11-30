@@ -42,3 +42,24 @@ One survey line covers the four developed ex-US equity sleeves, and one covers t
 The implied premia and their 95% bands agree with the stored audit of the paper to 1e-16, and with the printed exhibits at their rounding.
 
 The snapshot holds no forecast of Providers A to D, no return panel and no factor history. The rows of Providers A to D, the bootstrap exhibit and the factor histories need those licensed inputs.
+
+## Currency conversion inputs of Exhibit S10
+
+`currency_conversion_2026.csv` holds the stored conversion terms of the same calibration for the six rows of Exhibit S10 of the Online Supplement: the four non-USD equity sleeves in the USD book, and MSCI USA with its share class hedged to CHF in the CHF book. `run_currency_conversion_exhibit.py` reads it. Values are annual decimals, and `monthly_covariance` is in monthly decimal units. Every value equals the calibration of the paper; nothing was rounded or recomputed.
+
+| Column | Content |
+|---|---|
+| `ticker` | Row of the exhibit |
+| `reference`, `currency` | Reference currency of the book, and the currency of the parent index |
+| `parent`, `parent_book` | Ticker of the parent index, and the reference currency of the book that supplies its forecast |
+| `hedge_ratio` | Share of opening principal hedged, 0 or 1 |
+| `parent_cma` | Total CMA of the parent in its own currency |
+| `local_cash`, `reference_cash` | Cash anchors of the two currencies |
+| `retained_share` | Share of the cash differential that the unhedged investor retains |
+| `monthly_covariance`, `covariance_span_months`, `observations` | Covariance of the parent return with the currency return, its span and the matched months |
+| `mean_multiplier` | One plus the expected monthly appreciation, the scale of the pricing loadings |
+| `spot`, `carry`, `interaction` | The three conversion terms |
+| `total_cma` | Total CMA in the reference currency |
+| `window_sensitivity` | Total CMA under a full-history covariance less `total_cma` |
+
+The pricing loadings of the four non-USD sleeves are not part of the public files.

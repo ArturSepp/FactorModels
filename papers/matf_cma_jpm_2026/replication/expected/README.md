@@ -15,6 +15,7 @@ One CSV per exhibit that the public snapshot reproduces, written by `export_expe
 | `s3_factor_construction.csv` | Exhibit S3: baskets, volatility targets and long-run inputs, without the empirical Sharpe column |
 | `s4_loadings_and_cmas.csv` | Exhibit S4: loadings, total CMAs, R², alpha and volatility per sleeve |
 | `s9_factor_correlations.csv` | Exhibit S9: correlations and volatilities of the factor covariance |
+| `s10_currency_conversion.csv` | Exhibit S10: the conversion terms of both panels, from `data/public/currency_conversion_2026.csv` |
 
 ## How to compare
 

@@ -51,6 +51,7 @@ docs/_build/
 !/papers/matf_cma_jpm_2026/replication/data/public/
 /papers/matf_cma_jpm_2026/replication/data/public/*
 !/papers/matf_cma_jpm_2026/replication/data/public/README.md
+!/papers/matf_cma_jpm_2026/replication/data/public/currency_conversion_2026.csv
 !/papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/
 /papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/*
 !/papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/MANIFEST.json
@@ -70,6 +71,7 @@ docs/_build/
 !/papers/matf_cma_jpm_2026/replication/expected/ex04_construction_waterfall.csv
 !/papers/matf_cma_jpm_2026/replication/expected/ex05_admission_audit.csv
 !/papers/matf_cma_jpm_2026/replication/expected/ex06_budgeted_policy.csv
+!/papers/matf_cma_jpm_2026/replication/expected/s10_currency_conversion.csv
 !/papers/matf_cma_jpm_2026/replication/expected/s1_residual_visibility.csv
 !/papers/matf_cma_jpm_2026/replication/expected/s2_interval_half_widths.csv
 !/papers/matf_cma_jpm_2026/replication/expected/s3_factor_construction.csv
@@ -85,6 +87,7 @@ docs/_build/
 !/papers/matf_cma_jpm_2026/replication/run_bootstrap_policy_precision.py
 !/papers/matf_cma_jpm_2026/replication/run_compliant_policy.py
 !/papers/matf_cma_jpm_2026/replication/run_consensus_decomposition_example.py
+!/papers/matf_cma_jpm_2026/replication/run_currency_conversion_exhibit.py
 !/papers/matf_cma_jpm_2026/replication/run_factor_history_exhibits.py
 !/papers/matf_cma_jpm_2026/replication/run_optimisation.py
 !/papers/matf_cma_jpm_2026/replication/run_provider_exhibits.py

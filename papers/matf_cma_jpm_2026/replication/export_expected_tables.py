@@ -13,10 +13,12 @@ One CSV per exhibit in expected/, in long format (panel, row, column, value), MA
   s3_factor_construction        baskets, volatility targets and long-run inputs, without the empirical Sharpe
   s4_loadings_and_cmas          loadings, total CMAs, R-squared, alpha and volatility per sleeve
   s9_factor_correlations        correlations and volatilities of the frozen factor covariance
+  s10_currency_conversion       conversion terms of the non-USD equity sleeves and of the hedged share class
 Every value comes from the builders the exhibit scripts call; nothing is computed here. Numbers keep
 full precision. Exhibits 1 and 6 and the panels they share go through the optimiser and are compared
 within OPTIMISER_TOLERANCE; every other number within DETERMINISTIC_TOLERANCE.
 S1 and S2 read the folder written by audit_current_gls.py, given by --evidence.
+S10 reads its own input file in data/public.
 Entry point: run_local(local=...) under __main__.
 """
 # packages
@@ -36,6 +38,7 @@ from run_universe_exhibits import build_channels, build_cma_snapshot
 from run_compliant_policy import build_compliant_policy_example
 from run_factor_history_exhibits import build_production_correlation_matrix
 from run_supplement_audit_exhibits import load_residual_visibility, load_interval_half_widths
+from run_currency_conversion_exhibit import build_panel, load_conversion_inputs
 
 EXPECTED_DIR = Path(__file__).resolve().parent / 'expected'
 DETERMINISTIC_TOLERANCE = 1e-12   # absolute, annual decimals or ratios
@@ -69,6 +72,7 @@ def build_expected_tables(evidence_dir: Path) -> Dict[str, pd.DataFrame]:
     compliant = build_compliant_policy_example(inputs)
     visibility = load_residual_visibility(evidence_dir=evidence_dir)
     construction = build_factor_construction(inputs=inputs, empirical_sr=None).drop(columns=['empirical_sr'])
+    conversion = load_conversion_inputs()
     return {
         'ex01_provider_saa': long_format({'weights': consensus['weights'], 'statistics': consensus['stats']}),
         'ex02_provider_decomposition': long_format({'decomposition': decomposition.loc[PUBLIC_FORECASTS]}),
@@ -87,6 +91,8 @@ def build_expected_tables(evidence_dir: Path) -> Dict[str, pd.DataFrame]:
         's3_factor_construction': long_format({'factors': construction}),
         's4_loadings_and_cmas': long_format({'sleeves': build_cma_snapshot(inputs=inputs)}),
         's9_factor_correlations': long_format({'matrix': build_production_correlation_matrix(inputs)}),
+        's10_currency_conversion': long_format({'usd_book': build_panel(inputs=conversion, reference='USD'),
+                                                'chf_book': build_panel(inputs=conversion, reference='CHF')}),
     }
 
 
