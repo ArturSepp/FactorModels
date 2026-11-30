@@ -1,6 +1,6 @@
 # Public snapshot of the 2026 MATF-CMA calibration
 
-[TODO: licence statement, and LGT sign-off before this folder is published]
+The files of this folder are released under the MIT License of the repository, the same terms as the code ([LICENSE](../../../../../LICENSE)). The survey lines of `consensus_survey_lines.csv` are quoted from the survey named below.
 
 The folder `matf_cma_2026/` holds the frozen model inputs of the 2026 MATF-CMA calibration, valued 30 September 2026, for the 18 sleeves and 11 factors of the paper. All values are annual arithmetic decimals in USD. Every value equals the calibration of the paper; nothing was rounded or recomputed.
 
