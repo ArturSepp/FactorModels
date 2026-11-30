@@ -1,0 +1,73 @@
+# Public paths under papers/: one file per line, relative to the repository root.
+# Every other path under papers/ is private and stays ignored. This list drives the
+# generated block of .gitignore (python tools/paper_public_paths.py --write), the
+# allow-list and import checks of tests/test_paper_protection.py, and the public
+# snapshot exporter of the MATF-CMA replication. Add a file here, never a folder.
+
+papers/AGENTS.md
+papers/README.md
+papers/public_paths.txt
+
+# Shared data layer: the loader modules only. Snapshots and panels stay private.
+papers/cma_data/__init__.py
+papers/cma_data/benchmarks.py
+papers/cma_data/consensus.py
+papers/cma_data/loaders.py
+papers/cma_data/local_path.py
+papers/cma_data/universe.py
+papers/cma_data/tests/test_cma_data.py
+
+# MATF-CMA replication: configuration tier.
+papers/matf_cma_jpm_2026/replication/README.md
+papers/matf_cma_jpm_2026/replication/audit_current_gls.py
+papers/matf_cma_jpm_2026/replication/bootstrap_common_horizon.py
+papers/matf_cma_jpm_2026/replication/bootstrap_estimators.py
+papers/matf_cma_jpm_2026/replication/conftest.py
+papers/matf_cma_jpm_2026/replication/consensus_decomposition.py
+papers/matf_cma_jpm_2026/replication/exhibit_style.py
+papers/matf_cma_jpm_2026/replication/export_expected_tables.py
+papers/matf_cma_jpm_2026/replication/governed_cma_projection.py
+papers/matf_cma_jpm_2026/replication/horizon_consensus_2026.py
+papers/matf_cma_jpm_2026/replication/local_path.py
+papers/matf_cma_jpm_2026/replication/production_channels.py
+papers/matf_cma_jpm_2026/replication/run_admission_exhibits.py
+papers/matf_cma_jpm_2026/replication/run_bootstrap_common_horizon.py
+papers/matf_cma_jpm_2026/replication/run_bootstrap_policy_precision.py
+papers/matf_cma_jpm_2026/replication/run_compliant_policy.py
+papers/matf_cma_jpm_2026/replication/run_consensus_decomposition_example.py
+papers/matf_cma_jpm_2026/replication/run_factor_history_exhibits.py
+papers/matf_cma_jpm_2026/replication/run_optimisation.py
+papers/matf_cma_jpm_2026/replication/run_provider_exhibits.py
+papers/matf_cma_jpm_2026/replication/run_snapshot_tables.py
+papers/matf_cma_jpm_2026/replication/run_supplement_audit_exhibits.py
+papers/matf_cma_jpm_2026/replication/run_universe_exhibits.py
+
+# Public snapshot (written by the exporter) and the expected tables.
+papers/matf_cma_jpm_2026/replication/data/public/README.md
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/MANIFEST.json
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/assets.csv
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/betas.csv
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/consensus_survey_lines.csv
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/factor_covar.csv
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/factor_premia.csv
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/factor_premium_component_inputs.json
+papers/matf_cma_jpm_2026/replication/expected/README.md
+papers/matf_cma_jpm_2026/replication/expected/ex01_provider_saa.csv
+papers/matf_cma_jpm_2026/replication/expected/ex02_provider_decomposition.csv
+papers/matf_cma_jpm_2026/replication/expected/ex03_factor_premia.csv
+papers/matf_cma_jpm_2026/replication/expected/ex04_construction_waterfall.csv
+papers/matf_cma_jpm_2026/replication/expected/ex05_admission_audit.csv
+papers/matf_cma_jpm_2026/replication/expected/ex06_budgeted_policy.csv
+papers/matf_cma_jpm_2026/replication/expected/s1_residual_visibility.csv
+papers/matf_cma_jpm_2026/replication/expected/s2_interval_half_widths.csv
+papers/matf_cma_jpm_2026/replication/expected/s3_factor_construction.csv
+papers/matf_cma_jpm_2026/replication/expected/s4_loadings_and_cmas.csv
+papers/matf_cma_jpm_2026/replication/expected/s9_factor_correlations.csv
+
+# Public tests of the replication.
+papers/matf_cma_jpm_2026/replication/tests/gls_cache_export_test.py
+papers/matf_cma_jpm_2026/replication/tests/test_bootstrap_common_horizon.py
+papers/matf_cma_jpm_2026/replication/tests/test_bootstrap_estimators.py
+papers/matf_cma_jpm_2026/replication/tests/test_bootstrap_frontier.py
+papers/matf_cma_jpm_2026/replication/tests/test_bootstrap_policy_precision.py
+papers/matf_cma_jpm_2026/replication/tests/test_publication_prior.py

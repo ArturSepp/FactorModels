@@ -1,10 +1,14 @@
-# Private paper workspaces
+# Paper workspaces
 
 The repository instructions control package ownership and external environments.
-MATF-CMA (`matf_cma_jpm_2026`) and FAJ (`achievable_sharpe_faj_2026`) are entirely
-local, ignored research workspaces. Neither manuscript, replication code, licensed
-input, presentation nor private correspondence is approved for redistribution.
-Never force-add them. Both workspaces are excluded from wheels and source archives.
+MATF-CMA (`matf_cma_jpm_2026`) and FAJ (`achievable_sharpe_faj_2026`) are local research
+workspaces. Only the files of public_paths.txt are public: the MATF-CMA replication of the
+configuration tier and the loader modules of cma_data. No manuscript, evidence, licensed
+input, presentation, private correspondence or FAJ file is approved for redistribution.
+Never force-add a file. A new public file needs the owner's approval; then add it to
+public_paths.txt, run `python tools/paper_public_paths.py --write`, and keep
+tests/test_paper_protection.py passing. A public file imports only released packages and
+other listed files. Both workspaces are excluded from wheels and source archives.
 
 Preserve the existing paper, drafts, presentations, private, replication and agents
 sections, including historical layouts and immutable evidence. Existing paper-specific
@@ -15,10 +19,11 @@ Shared `cma_data` now resides under FactorModels/papers/cma_data, following the
 25 October 2026 authorised private relocation and model-CMA refresh. Both papers
 use their ignored settings.yaml CMA_DATA_PATH. Keep immutable historical cuts
 unchanged; new calibrations receive new tags. Do not duplicate the shared source
-inside either paper. MATF-CMA uses the latest Q3 model cut without House View;
-FAJ retains its existing numerical cut until its separately requested refresh.
-Optimisation calls remain in OptimalPortfolios. Paper workflows may consume OP and
-ROSAA; FactorModels library code must not import those consumers or paper modules.
+inside either paper. MATF-CMA uses the latest Q3 model cut, model CMAs only with no
+discretionary overlay; FAJ retains its existing numerical cut until its separately
+requested refresh. Optimisation calls remain in OptimalPortfolios. Paper workflows may
+consume OptimalPortfolios and private downstream packages; FactorModels library code
+must not import those consumers or paper modules.
 
 Run the two replication suites in separate processes from C-local source exports.
 The approved composed interpreter for this relocation is

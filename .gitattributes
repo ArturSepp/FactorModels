@@ -5,3 +5,8 @@
 *.yml text eol=lf
 *.yaml text eol=lf
 *.json text eol=lf
+
+# The public paper snapshot is verified against the SHA-256 of its manifest, and the expected tables are
+# compared with a fresh run: Git must keep their bytes, so no line-ending conversion applies to them.
+papers/matf_cma_jpm_2026/replication/data/public/matf_cma_2026/** -text
+papers/matf_cma_jpm_2026/replication/expected/*.csv -text
