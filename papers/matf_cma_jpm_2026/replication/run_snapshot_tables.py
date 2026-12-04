@@ -307,22 +307,27 @@ def write_admission_audit_tex(table: pd.DataFrame,
              '% alpha_i is the EWMA residual mean of the model returns spec, not a',
              '% full-sample Jensen mean.',
              '% Extends the table with the portfolio claim line and the Cap 3 audit row.',
-             '% Columns: excess CMA before alpha, alpha_i, w_i, w_i alpha_i, excess CMA, share, IR, Cap 1, Cap 2.',
+             '% Columns: excess CMA before alpha, alpha_i, w_i, w_i alpha_i, excess CMA, share, IR, cap failed.',
              '']
     for _, row in table.iterrows():
         alpha = (f"${row['alpha_pct']:.2f}$" if row['alpha_pct'] >= 0.0
                  else f"$-{abs(row['alpha_pct']):.2f}$")
+        failed = [label for label, column in (('Cap~1', 'cap1'), ('Cap~2', 'cap2'))
+                  if row[column] == 'FAIL']
+        cap_cell = ' and '.join(failed) if failed else r'\textemdash'
         lines.append(f"\t\t\t\t{es.tex_escape(row['sleeve']):<17s} & "
                      f"{row['excess_before_alpha_pct']:.2f} & {alpha:>9s} & {row['w']:.2f} & "
                      f"{row['admitted_pct']:.2f} & {row['excess_cma_pct']:.2f} & "
-                     f"{row['share_pct']:.2f} & {row['ir']:.2f} & {row['cap1']} & {row['cap2']} \\\\")
+                     f"{row['share_pct']:.2f} & {row['ir']:.2f} & {cap_cell} \\\\")
     lines.append(r"				\midrule")
     ratio = float(cap3['raw_claim']) / float(cap3['attainable'])
-    lines.append(r'\multicolumn{10}{l}{Admission score $A_{adm}=\sum_i '
+    lines.append(r'\multicolumn{9}{l}{Admission score $A_{adm}=\sum_i '
                  r'(w_i\alpha_i/\sigma_{\varepsilon,i})^2 = '
                  + f"{cap3['raw_claim']:.2f}$; \\quad achievable "
                  + f"$S^2_{{sys}}(\\boldsymbol\\lambda) = {cap3['attainable']:.2f}$; \\quad "
-                 + f"ratio ${ratio:.2f}$; \\quad Cap~3 "
+                 + f"ratio ${ratio:.2f}$." + r'} \\')
+    # a second line: one line is wider than the nine columns and makes adjustbox shrink the table
+    lines.append(r'\multicolumn{9}{l}{Cap~3 '
                  + ('passes' if ratio <= 1.0 else 'fails') + r' at $\kappa=1$ and '
                  + ('passes' if ratio <= 0.5 else 'fails') + r' at $\kappa=0.5$.} \\')
     lines.append('%')
@@ -532,14 +537,15 @@ def write_factor_returns_tex(table: pd.DataFrame,
              f'%   5Y bumps Delta f = f_annual / {SCENARIO_HORIZON:.0f}, not base + bump. Verified to',
              f"%   {max(table.attrs['stress_gap_bp'], table.attrs['upside_gap_bp']):.1e} bp.",
              '% Annual columns print to one decimal.',
+             '% A value that rounds to zero keeps the sign of the unrounded value.',
              '']
     for factor, row in table.iterrows():
         def signed(value: float, decimals: int) -> str:
-            rounded = round(value, decimals)  # values that round to zero print unsigned, not -0.0
-            if rounded == 0.0:
+            if value == 0.0:
                 return f"${0.0:.{decimals}f}$"
-            return (f"$+{rounded:.{decimals}f}$" if rounded > 0.0
-                    else f"$-{abs(rounded):.{decimals}f}$")
+            # a value that rounds to zero keeps the sign of the unrounded value: -0.04 prints -0.0
+            sign = '+' if value > 0.0 else '-'
+            return f"${sign}{abs(round(value, decimals)):.{decimals}f}$"
         lines.append(f"\t\t\t\t{es.factor_label(factor):<14s} & "
                      f"{signed(row['annual_stress_pct'], 1):>10s} & "
                      f"{signed(row['annual_upside_pct'], 1):>10s} & & "

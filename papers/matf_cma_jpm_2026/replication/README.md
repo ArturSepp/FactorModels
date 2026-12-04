@@ -28,7 +28,7 @@ The code of every exhibit is here. The inputs come in two tiers.
 | 8 | Scenario factor returns | `run_snapshot_tables.py` | licensed: factor NAVs |
 | 9 | Bootstrap precision of optimized policy returns | `run_bootstrap_common_horizon.py`, `run_bootstrap_policy_precision.py` | licensed: return histories and factor NAVs |
 | S1 | Residual visibility of each sleeve | `audit_current_gls.py`, `run_supplement_audit_exhibits.py` | visibility, expected share and MATF share; Provider B share licensed |
-| S2 | Interval half-widths of the implied premia | `audit_current_gls.py`, `run_supplement_audit_exhibits.py` | MATF and Consensus rows; A to D licensed |
+| S2 | Interval half-widths of the implied premia (Panel A), and the six implied premia of Exhibit 2 with their intervals against the calibrated premia (Panel B) | `audit_current_gls.py`, `run_supplement_audit_exhibits.py` | MATF and Consensus rows; A to D licensed |
 | S3 | Factor construction | `run_snapshot_tables.py` | configuration; the empirical Sharpe column needs the factor NAVs |
 | S4 | Loadings and CMAs of each sleeve | `run_universe_exhibits.py` | configuration |
 | S5 to S7 | Credit loss policy, credit units, sign constraints | set in the supplement | none |
@@ -63,7 +63,7 @@ python export_expected_tables.py --evidence <audit folder>
 python run_consensus_decomposition_example.py
 ```
 
-- **Outputs.** Each exhibit is written as LaTeX table rows (`.tex`) or a figure (`.png`) to `MATF_CMA_OUTPUT`. `run_currency_conversion_exhibit.py` also writes `currency_conversion_claims.json`, the numbers that Section D of the supplement quotes; it skips the numbers that need the pricing loadings with a message.
+- **Outputs.** Each exhibit is written as LaTeX table rows (`.tex`) or a figure (`.png` or `.pdf`) to `MATF_CMA_OUTPUT`. `run_currency_conversion_exhibit.py` also writes `currency_conversion_claims.json`, the numbers that Section D of the supplement quotes; it skips the numbers that need the pricing loadings with a message. `run_supplement_audit_exhibits.py` also writes `implied_premia_interval_claims.json`, the numbers that Section A of the supplement quotes from Panel B of Exhibit S2.
 - **Licensed stops.** `run_snapshot_tables.py` writes Exhibits 3, 5 and S3, then stops at Exhibit 8. `run_factor_history_exhibits.py` writes S9, then stops at S8. Both stop on the missing factor NAVs.
 - **Check.** `export_expected_tables.py` compares every configuration-tier exhibit with [expected](expected/README.md).
 - **Inputs.** The scripts read the snapshot through `papers/cma_data`, which verifies the SHA-256 of every file against its `MANIFEST.json`.

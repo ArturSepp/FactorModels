@@ -11,7 +11,7 @@ One CSV per exhibit in expected/, in long format (panel, row, column, value), MA
   s1_residual_visibility        visibility, expected share and the MATF share of the residual score
   s2_interval_half_widths       residual score and interval half-widths of MATF and Consensus
   s3_factor_construction        baskets, volatility targets and long-run inputs, without the empirical Sharpe
-  s4_loadings_and_cmas          loadings, total CMAs, R-squared, alpha and volatility per sleeve
+  s4_loadings_and_cmas          loadings, total CMAs, R-squared, alpha, residual and total volatility per sleeve
   s9_factor_correlations        correlations and volatilities of the frozen factor covariance
   s10_currency_conversion       conversion terms of the non-USD equity sleeves and of the hedged share class
 Every value comes from the builders the exhibit scripts call; nothing is computed here. Numbers keep
