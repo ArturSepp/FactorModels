@@ -40,7 +40,14 @@ On the registered maintainer Windows/OneDrive workspace, use
 environment, cache, build or temporary output tree inside OneDrive. Before manual
 Python or check commands, dot-source the workspace
 `ArturSepp/scripts/repo_governance/Enter-AgentRepo.ps1` for this repository. The
-registered launcher provides `check`, `test`, `verify` and `docs` tasks. Generated
+registered launcher provides check, test, verify and docs tasks. To run all
+local FactorModels checks from the repository root, use the portfolio launcher.
+
+~~~powershell
+& "$env:USERPROFILE\OneDrive\analytics\my_github\ArturSepp\scripts\repo_governance\Invoke-Repo.ps1" -Task verify
+~~~
+
+Generated
 state belongs under the external `AGENT_LOCAL_ROOT`; project `uv` operations must
 set `UV_PROJECT_ENVIRONMENT` to the external environment explicitly. Preserve any
 frozen historical environment and use a separate environment for candidate work.
