@@ -14,7 +14,7 @@ This script produces:
       excess vector (total minus r_f), held-at-MATF sleeves at the MATF value.
   the Consensus row of tab:provider_decomposition: implied lambda_gls against the MATF calibration, the
       orthogonal content s^2_h, the provider-specific systematic content s^2_K,
-      and the true unconstrained model-implied tangency Sharpe sqrt(s^2_K + s^2_h).
+      and the unconstrained model-implied tangency Sharpe sqrt(s^2_K + s^2_h).
 
 Mapping caveats, enforced here. One developed-ex-US survey line spans four
 equity sleeves and one emerging line spans both EM sleeves, so PER-SLEEVE
@@ -35,6 +35,8 @@ Units: provider CMAs arrive as arithmetic TOTAL returns, decimal per annum; the
 solve runs on excess returns (total minus r_f) per the adopted convention, and
 the reporting layer adds r_f back. The decomposition frame carries implied premia
 in basis points (lambda_<factor>_bp); tab:provider_decomposition prints them in percent.
+tab:provider_saa also prints the benchmark priced at each column's own forecast
+(build_benchmark_returns), which separates the forecast level from the optimized tilt.
 Main entry point: run_local_test(local_test).
 
 Does not belong here: the GLS mathematics (governed_cma_projection and
@@ -190,6 +192,19 @@ def build_all_provider_columns(inputs,
     return {'weights': weights[ordered_weights], 'stats': stats[ordered_stats],
             'excess_vectors': excess_vectors[ordered_vectors],
             'held_at_matf': consensus['held_at_matf']}
+
+
+def build_benchmark_returns(inputs,
+                            benchmark_weights: pd.Series,
+                            excess_vectors: pd.DataFrame,      # one excess CMA vector per forecast
+                            ) -> pd.Series:
+    """total expected return of the benchmark priced at each forecast's own excess CMA vector."""
+    rf_rate = float(inputs.assets['rf_rate'].iloc[0])
+    aligned = excess_vectors.reindex(benchmark_weights.index)
+    if aligned.isna().any().any():
+        raise ValueError(f"excess vectors do not cover the benchmark sleeves, got "
+                         f"{list(aligned.index[aligned.isna().any(axis=1)])!r}")
+    return (aligned.T @ benchmark_weights + rf_rate).rename('benchmark_total_return')
 
 
 def build_provider_frontier_data(inputs,
@@ -357,6 +372,11 @@ def run_provider_exhibits(snapshot: str = SNAPSHOT,
     print(panel_a.round(1).to_string())
     print('\n--- tab:provider_saa Panel B, portfolio statistics ---')
     print(columns['stats'].round(4).to_string())
+    benchmark_returns = build_benchmark_returns(inputs=inputs,
+                                                benchmark_weights=columns['weights']['Benchmark'],
+                                                excess_vectors=columns['excess_vectors'])
+    print('\n--- tab:provider_saa, benchmark priced at each forecast (total return) ---')
+    print(benchmark_returns.round(6).to_string())
 
     decomposition = build_provider_decomposition(inputs=inputs,
                                                  excess_vectors=columns['excess_vectors'],
@@ -391,7 +411,7 @@ def run_provider_exhibits(snapshot: str = SNAPSHOT,
         write_provider_decomposition_tex(decomposition=decomposition, grouped=grouped,
                                          inputs=inputs)
         write_provider_saa_tex(weights=columns['weights'], stats=columns['stats'],
-                               inputs=inputs)
+                               inputs=inputs, excess_vectors=columns['excess_vectors'])
         if providers is not None:
             band_with = build_scenario_band(inputs=inputs, mandates=WITH_ALTS_FAMILY)
             band_wo = build_scenario_band(inputs=inputs, mandates=WO_ALTS_FAMILY)
@@ -410,8 +430,13 @@ def write_provider_saa_tex(weights: pd.DataFrame,
                            stats: pd.DataFrame,
                            inputs,
                            file_name: str = 'exhibit_provider_saa.tex',
+                           excess_vectors: Optional[pd.DataFrame] = None,   # per-forecast excess CMAs
                            ) -> Path:
-    """the complete tab:provider_saa body, or the public-checkout partial body."""
+    """the complete tab:provider_saa body, or the public-checkout partial body.
+
+    With excess_vectors given, Panel B gains the benchmark priced at each column's own
+    forecast. The Bench column of that row uses the MATF-CMAs, as the other Bench entries do.
+    """
     sleeves = inputs.assets['sleeve']
     bonds = inputs.assets.index[inputs.assets['asset_class'] == 'Bonds']
     columns = list(weights.columns)
@@ -423,6 +448,8 @@ def write_provider_saa_tex(weights: pd.DataFrame,
     benchmark_stats = report_portfolio(
         weights=weights['Benchmark'], covar=covar, cmas=mu_matf, rf_rate=rf_rate,
         inputs=inputs, benchmark_weights=weights['Benchmark'])
+    benchmark_returns = None if excess_vectors is None else build_benchmark_returns(
+        inputs=inputs, benchmark_weights=weights['Benchmark'], excess_vectors=excess_vectors)
     lines = [
         '% ===== tab:provider_saa — generated provider columns =====',
         f"% Source: replication/run_provider_exhibits.py on cma_data snapshot {inputs.tag}.",
@@ -431,7 +458,8 @@ def write_provider_saa_tex(weights: pd.DataFrame,
         '% Insurance-Linked has no survey line and is held at the MATF value, so it carries',
         '%   no cross-provider tilt.',
         '% Provider labels are neutral A-D only; the name map remains outside this package.',
-        '% Benchmark return and excess Sharpe use the MATF-CMAs; these are forecast-dependent.',
+        '% The Bench column uses the MATF-CMAs; these entries are forecast-dependent.',
+        "% Benchmark expected return prices the benchmark weights at each column's own forecast.",
         '',
         f"\t\t\t\\begin{{tabular}}{{l {'r' * n_columns}}}",
         r"				\toprule",
@@ -461,6 +489,11 @@ def write_provider_saa_tex(weights: pd.DataFrame,
             value = benchmark_stats[key] if column == 'Benchmark' else stats.loc[key, column]
             values.append(f"{scale * float(value):.{decimals}f}")
         lines.append(f"\t\t\t\t{label:<27s} & " + " & ".join(values) + " \\\\")
+        if key == 'total_return' and benchmark_returns is not None:
+            benchmark_label = 'Benchmark expected return (\\%)'
+            values = [f"{1e2 * float(benchmark_stats['total_return'] if column == 'Benchmark' else benchmark_returns[column]):.2f}"
+                      for column in columns]
+            lines.append(f"\t\t\t\t{benchmark_label:<27s} & " + " & ".join(values) + " \\\\")
     lines.append(r"				\bottomrule")
     lines.append(r"			\end{tabular}")
     return es.write_fragment(lines=lines, file_name=file_name)
@@ -486,9 +519,12 @@ def write_provider_decomposition_tex(decomposition: pd.DataFrame,
     premium_header = ' & '.join(
         rf'$\lambda_{{{premium_labels[factor]}}}$' for factor in premium_factors)
     n_shown, n_factors = len(premium_factors), len(inputs.betas.columns)
+    score_low, score_high = float(decomposition['s2_h'].min()), float(decomposition['s2_h'].max())
     if (n_shown, n_factors) == (6, 11) and 'Private Equity' in premium_factors:
         shown_note = ('The exhibit shows six of the eleven implied premia, those of the five '
-                      'fundamental factors and Private Equity. ')
+                      'fundamental factors and Private Equity. '
+                      r'Exhibit~\ref*{S-tab:interval_half_widths} of the Online Supplement reports the '
+                      'precision of all eleven. ')
     else:
         shown_note = f"The exhibit shows {n_shown} of the {n_factors} implied premia. "
     lines = [
@@ -500,8 +536,8 @@ def write_provider_decomposition_tex(decomposition: pd.DataFrame,
         '% Implied premia print in percent p.a. (.2f).',
         '',
         r"\begin{table}[H]",
-        r"	\captionof{table}{The Audit Decomposition of Every Provider Vector Into Implied Premia Plus a "
-        r"Residual Alpha}\label{tab:provider_decomposition}\vspace*{-0.5\baselineskip}",
+        r"	\captionof{table}{Residual Scores Range from " + f"{score_low:.2f} to {score_high:.2f}"
+        + r" on One Loading Matrix}\label{tab:provider_decomposition}\vspace*{-0.5\baselineskip}",
         r"	\begin{center}",
         r"		\footnotesize",
         r"		\begin{adjustbox}{max width=\textwidth}",
@@ -516,7 +552,7 @@ def write_provider_decomposition_tex(decomposition: pd.DataFrame,
     for provider, row in decomposition.iterrows():
         display = {'Consensus': f'Consensus ({SURVEY_ADVISORS} advisors)'}.get(str(provider), str(provider))
         lines.append(f"\t\t\t{es.tex_escape(display):<24s} & "
-                     + ' & '.join(f"{1e-2 * row[f'lambda_{factor}_bp']:.2f}"   # bp to percent
+                     + ' & '.join(es.tex_number(f"{1e-2 * row[f'lambda_{factor}_bp']:.2f}")   # bp to percent
                                   for factor in premium_factors)
                      + f" & {row['s2_h']:.2f} & "
                      f"{row['s2_K']:.2f} & "
@@ -529,17 +565,16 @@ def write_provider_decomposition_tex(decomposition: pd.DataFrame,
     lines.append(
         r"NOTES: 2026 MATF-CMA, USD, "
         f"{decomposition.attrs['n_sleeves']}"
-        r" sleeves. Each provider's excess CMA vector is regressed on the common loading matrix "
+        r" sleeves. Each provider's excess-CMA vector is regressed on the common loading matrix "
         r"in the $\boldsymbol D^{-1}$ metric, giving the implied factor premia "
         r"$\boldsymbol\lambda_{gls}$ and the residual alpha $\boldsymbol h$, whose squared "
-        r"Sharpe ratio is $S^2_h$. " + shown_note
+        r"Sharpe ratio is the residual score $S^2_h$. " + shown_note
         + r"The column $S^2_{sys}(\boldsymbol\lambda_{gls})$ is the achievable "
         r"squared Sharpe of that row's implied premia on the same subset. It varies "
-        r"by provider even though the risk model is fixed. The last column is the true "
-        r"unconstrained model-implied excess tangency Sharpe, conditional on the forecast "
-        r"and common covariance, verified against "
-        r"$\sqrt{\boldsymbol m^\intercal\boldsymbol\Sigma^{-1}\boldsymbol m}$. It is not the "
-        r"Sharpe of the constrained mandate. Squared-Sharpe quantities are reported as decimals. Provider "
+        r"by provider even though the risk model is fixed. The last column is the "
+        r"unconstrained excess tangency Sharpe implied by the forecast and the common covariance, "
+        r"$\sqrt{\boldsymbol m^\intercal\boldsymbol\Sigma^{-1}\boldsymbol m}$, before the mandate "
+        r"constraints. Provider "
         r"lines absent from a source are held at MATF. The common decomposition subset "
         r"excludes Insurance-Linked, for which the Consensus has no line. Section~A of the Online "
         r"Supplement derives the projection.")

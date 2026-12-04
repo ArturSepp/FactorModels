@@ -13,7 +13,7 @@ One CSV per exhibit that the public snapshot reproduces, written by `export_expe
 | `s1_residual_visibility.csv` | Exhibit S1: visibility, expected share and the MATF share of the residual score |
 | `s2_interval_half_widths.csv` | Exhibit S2: residual score and interval half-widths, MATF and Consensus |
 | `s3_factor_construction.csv` | Exhibit S3: baskets, volatility targets and long-run inputs, without the empirical Sharpe column |
-| `s4_loadings_and_cmas.csv` | Exhibit S4: loadings, total CMAs, R², alpha and volatility per sleeve |
+| `s4_loadings_and_cmas.csv` | Exhibit S4: loadings, total CMAs, R², alpha, residual volatility and volatility per sleeve |
 | `s9_factor_correlations.csv` | Exhibit S9: correlations and volatilities of the factor covariance |
 | `s10_currency_conversion.csv` | Exhibit S10: the conversion terms of both panels, from `data/public/currency_conversion_2026.csv` |
 

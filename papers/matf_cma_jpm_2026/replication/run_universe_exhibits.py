@@ -14,16 +14,18 @@ the regional blend:
   cma_snapshot.png            tb:cma_snapshot — per-asset table of the
       significant betas (blank where the sign constraint zeroed the loading,
       |beta| < 1e-6), the base, stress and upside TOTAL CMAs (excess plus the
-      reference cash rate), R^2, alpha, and total volatility.
-  exhibit_cma_snapshot.tex    the same table as typeset rows, the form the
-      manuscript includes (written to replication/figures).
+      reference cash rate), R^2, alpha, residual volatility and total volatility.
+  exhibit_cma_snapshot.tex    the same table as two typeset panels (loadings; CMAs,
+      fit and volatility), the form the manuscript includes (written to
+      replication/figures). Tickers print in the second panel.
   factor_attribution.png      tb:factor_attribution — per-asset stacked bars of
       beta_j lambda_j by factor, plus the regional blend add-on and the
       admitted alpha, with a tick at the published excess CMA.
   construction_waterfall.PNG  fig:construction_waterfall — the same
       decomposition grouped into the four DECLARED CHANNELS (factor-implied,
       regional blend, admitted alpha, gross add-on = 0 on this universe),
-      keeping the frozen exhibit's horizontal grammar.
+      cumulated left to right; a negative channel is hatched back from the
+      running total.
   benchmark_table.png         tab:benchmark_table — the two-level benchmark
       construction, rendered from cma_data.benchmarks.
   sr2_decomposition.PNG       fig:sr2_decomposition — the four headline squared
@@ -46,6 +48,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from enum import Enum
+from matplotlib.patches import Patch
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 # qis / project
@@ -139,7 +142,12 @@ def build_channels(inputs) -> pd.DataFrame:
 # --------------------------------------------------------------------------
 
 def build_cma_snapshot(inputs) -> pd.DataFrame:
-    """per-asset betas, total CMAs under the three scenarios, R^2, alpha, and total vol."""
+    """per-asset betas, total CMAs under the three scenarios, R^2, alpha, residual and total vol.
+
+    R^2 is the fit of the loading regression. Resid vol is sigma_eps (the square root of the
+    diagonal of D) and Vol is the risk-model volatility sqrt(beta' Sigma_F beta + sigma_eps^2),
+    so 1 - (Resid vol / Vol)^2 need not equal the regression R^2.
+    """
     assets = inputs.assets
     rf_rate = float(assets['rf_rate'].iloc[0])
     channels = build_channels(inputs=inputs)
@@ -159,6 +167,7 @@ def build_cma_snapshot(inputs) -> pd.DataFrame:
         table[label] = [f"{1e2 * (v + rf_rate):.1f}%" for v in excess]
     table['R2'] = [f"{1e2 * v:.0f}%" for v in assets['r2']]
     table['Alpha'] = [f"{1e2 * v:.1f}%" for v in assets['alpha']]
+    table['Resid vol'] = [f"{1e2 * v:.1f}%" for v in assets['resid_vol']]
     table['Vol'] = [f"{1e2 * v:.1f}%" for v in assets['total_vol']]
     table.index = assets['sleeve']
     table.index.name = None
@@ -169,8 +178,9 @@ def build_cma_snapshot(inputs) -> pd.DataFrame:
 def plot_cma_snapshot(table: pd.DataFrame) -> plt.Figure:
     """render the universe snapshot table with the asset-class blocks separated."""
     boundaries = [i for i in range(1, len(table)) if table['Class'].iloc[i] != table['Class'].iloc[i - 1]]
-    n_factors = len(table.columns) - 8  # Ticker/Class + Base/Stress/Upside/R2/Alpha/Vol
-    widths = [2.12, 1.00, 0.64] + [0.52] * n_factors + [0.52, 0.54, 0.54] + [0.42, 0.58, 0.58]
+    n_factors = len(table.columns) - 9  # Ticker/Class + Base/Stress/Upside/R2/Alpha/Resid vol/Vol
+    widths = ([2.12, 1.00, 0.64] + [0.52] * n_factors + [0.52, 0.54, 0.54]
+              + [0.42, 0.58, 0.72, 0.58])
     return es.table_figure(df=table, col_widths=widths, row_height=0.40, fontsize=7.4,
                            special_columns_colors=[(0, '#c6e2f0')],
                            rows_edge_lines=boundaries, rows_edge_color=es.BLUE)
@@ -180,31 +190,64 @@ def write_cma_snapshot_tex(table: pd.DataFrame,
                            snapshot_tag: str,
                            file_name: str = 'exhibit_cma_snapshot.tex',
                            ) -> Path:
-    """the tb:cma_snapshot rows: the printed frame of build_cma_snapshot as a tex fragment.
+    """tb:cma_snapshot as two typeset panels: the printed frame of build_cma_snapshot as a tex fragment.
 
-    Percent signs move to the column header of the manuscript table, negative entries print
-    with a math-mode minus, and a rule separates the asset-class blocks.
+    Panel A holds the risk loadings and Panel B the total CMAs, the regression fit and the two
+    volatilities, with the tickers. Percent signs move to the column headers, negative entries
+    print with a math-mode minus, and a rule separates the asset-class blocks. Each panel sets
+    its own column separation, so that the eleven loading columns fit the text width.
     """
+    panel_b = ['Base', 'Stress', 'Upside', 'R2', 'Alpha', 'Resid vol', 'Vol']
     text_columns = ['Ticker', 'Class']
-    missing = [column for column in text_columns if column not in table.columns]
+    missing = [column for column in text_columns + panel_b if column not in table.columns]
     if missing:
         raise ValueError(f"snapshot table lacks the columns {missing!r}, got {list(table.columns)!r}")
-    number_columns = [column for column in table.columns if column not in text_columns]
+    panel_a = [column for column in table.columns if column not in text_columns + panel_b]
+
+    def panel_rows(columns: List[str], with_ticker: bool = False) -> List[str]:
+        rows, previous_class = [], None
+        for sleeve, row in table.iterrows():
+            if previous_class is not None and row['Class'] != previous_class:
+                rows.append("\t\t\t\\midrule")
+            previous_class = row['Class']
+            cells = [es.tex_escape(sleeve)] + ([row['Ticker']] if with_ticker else []) \
+                + [es.tex_number(row[column]) for column in columns]
+            rows.append("\t\t\t" + ' & '.join(cells) + " \\\\")
+        return rows
+
     lines = [
-        '% ===== tb:cma_snapshot rows =====',
+        '% ===== tb:cma_snapshot, two panels =====',
         f"% Source: replication/run_universe_exhibits.py on cma_data snapshot {snapshot_tag}.",
-        f"% Columns: sleeve, ticker, class, risk loadings (blank if |beta| < {BETA_BLANK_TOL:g}),",
-        '%   base / stress / upside total CMA (%), R2 (%), historical alpha (%), total vol (%).',
+        f"% Panel A: sleeve, risk loadings (blank if |beta| < {BETA_BLANK_TOL:g}).",
+        '% Panel B: sleeve, ticker, base / stress / upside total CMA (%), R2 of the loading regression (%),',
+        '%   historical alpha (%), residual vol (%), risk-model vol (%).',
         '',
+        r"		\renewcommand{\arraystretch}{0.95}",   # two 18-row panels and the notes on one page
+        r"		\setlength{\tabcolsep}{3pt}",
+        r"		\textbf{Panel A: risk loadings}\\[2pt]",
+        "\t\t\\begin{tabular}{@{}l " + 'r' * len(panel_a) + "@{}}",
+        r"			\toprule",
+        "\t\t\t\\textbf{Sleeve} & " + ' & '.join(rf"\textbf{{{column}}}" for column in panel_a) + r" \\",
+        r"			\midrule",
+        *panel_rows(columns=panel_a),
+        r"			\bottomrule",
+        r"		\end{tabular}",
+        '',
+        r"		\vspace*{0.5\baselineskip}",
+        r"		\textbf{Panel B: total CMAs, regression fit and volatility}\\[2pt]",
+        r"		\setlength{\tabcolsep}{5pt}",
+        r"		\begin{tabular}{@{}ll rrr rrrr@{}}",
+        r"			\toprule",
+        r"			& & \multicolumn{3}{c}{\textbf{Total CMA (\%)}} & $\boldsymbol{R^2}$ & \textbf{Alpha} "
+        r"& \textbf{Resid.\ vol} & \textbf{Vol} \\",
+        r"			\cmidrule{3-5}",
+        r"			\textbf{Sleeve} & \textbf{Ticker} & \textbf{Base} & \textbf{Stress} & \textbf{Upside} "
+        r"& (\%) & (\%) & (\%) & (\%) \\",
+        r"			\midrule",
+        *panel_rows(columns=panel_b, with_ticker=True),
+        r"			\bottomrule",
+        r"		\end{tabular}",
     ]
-    previous_class = None
-    for sleeve, row in table.iterrows():
-        if previous_class is not None and row['Class'] != previous_class:
-            lines.append("\t\t\t\t\\midrule")
-        previous_class = row['Class']
-        cells = [es.tex_escape(sleeve), row['Ticker'], row['Class']] \
-            + [es.tex_number(row[column]) for column in number_columns]
-        lines.append("\t\t\t\t" + ' & '.join(cells) + " \\\\")
     return es.write_fragment(lines=lines, file_name=file_name)
 
 
@@ -285,9 +328,15 @@ def plot_stacked_attribution(attribution: pd.DataFrame,
 
 def plot_construction_waterfall(channels: pd.DataFrame,
                                 inputs,
-                                figsize: Tuple[float, float] = (10.4, 6.2),
+                                figsize: Tuple[float, float] = (7.6, 4.7),
                                 ) -> plt.Figure:
-    """the frozen main-text grammar: channels stacked left to right, black tick at the total."""
+    """the main-text grammar: channels cumulated left to right, black tick at the total.
+
+    A negative channel is hatched back from the running total, so the bar of a sleeve stays
+    right of zero and the tick sits where the last segment ends. The value label goes to the
+    right of the longest bar. The figure is sized for print at 0.9 of the text width, and the
+    exhibit notes carry what an earlier version printed as a footer.
+    """
     sleeves = list(es.sleeve_labels(inputs.assets))
     positions = np.arange(len(sleeves))[::-1]
     segments = [('factor_implied', r'Factor-implied  $\hat{\beta}^{\top}\lambda$', es.BLUE),
@@ -295,35 +344,41 @@ def plot_construction_waterfall(channels: pd.DataFrame,
                 ('admitted', r'Admitted historical alpha  $w_i \alpha_i$', ADMITTED_COLOR)]
 
     fig, ax = plt.subplots(figsize=figsize)
-    left_positive = np.zeros(len(sleeves))
-    left_negative = np.zeros(len(sleeves))
+    running = np.zeros(len(sleeves))        # cumulative total after each channel
+    reach = np.zeros(len(sleeves))          # right end of the drawn bar
+    floor = np.zeros(len(sleeves))          # left end of the drawn bar
+    handles = []
     for column, label, color in segments:
         values = 1e2 * channels[column].values
-        base = np.where(values >= 0.0, left_positive, left_negative)
-        ax.barh(positions, values, left=base, color=color, height=0.66, label=label,
-                zorder=3, linewidth=0.0)
-        left_positive = left_positive + np.where(values >= 0.0, values, 0.0)
-        left_negative = left_negative + np.where(values < 0.0, values, 0.0)
+        positive = np.where(values >= 0.0, values, 0.0)
+        negative = np.where(values < 0.0, values, 0.0)
+        handles.append(ax.barh(positions, positive, left=running, color=color, height=0.66,
+                               label=label, zorder=3, linewidth=0.0))
+        if np.any(negative < 0.0):
+            ax.barh(positions, negative, left=running, color=color, height=0.66, zorder=4,
+                    hatch='////', edgecolor='white', linewidth=0.0)
+            handles.append(Patch(facecolor=color, hatch='////', edgecolor='white', linewidth=0.0,
+                                 label=f"{label} (negative)"))
+        running = running + values
+        reach = np.maximum(reach, running)
+        floor = np.minimum(floor, running)
 
     totals = 1e2 * channels['published_excess'].values
-    for position, total in zip(positions, totals):
-        ax.plot([total, total], [position - 0.34, position + 0.34], color='0.1', lw=2.0, zorder=4)
-        ax.annotate(f"{total:.2f}", xy=(total + 0.10, position), va='center', ha='left',
-                    fontsize=8.4, color='0.15', zorder=4)
+    for position, total, right in zip(positions, totals, reach):
+        ax.plot([total, total], [position - 0.34, position + 0.34], color='0.1', lw=2.0, zorder=5)
+        ax.annotate(f"{total:.2f}", xy=(max(total, right) + 0.10, position), va='center', ha='left',
+                    fontsize=8.8, color='0.15', zorder=5)
 
     ax.set_yticks(positions)
-    ax.set_yticklabels(sleeves, fontsize=9.0)
-    ax.set_xlim(min(0.0, 1.15 * float(np.min(left_negative))), 1.14 * float(totals.max()))
+    ax.set_yticklabels(sleeves, fontsize=9.5)
+    ax.set_xlim(min(0.0, 1.15 * float(np.min(floor))), 1.16 * float(max(totals.max(), reach.max())))
     ax.set_xlabel('Base excess CMA decomposition (% p.a.)', fontsize=10.0)
     ax.axvline(0.0, color='0.3', lw=0.8, zorder=2)
     for boundary in es.class_boundaries(inputs.assets):
         ax.axhline(len(sleeves) - boundary - 0.5, color='0.75', lw=0.9, ls='--', zorder=1)
-    es.style_axis(ax=ax, grid_axis='x', fontsize=9.0)
-    ax.legend(fontsize=8.6, loc='upper right', frameon=False)
+    es.style_axis(ax=ax, grid_axis='x', fontsize=9.5)
+    ax.legend(handles=handles, fontsize=9.0, loc='upper right', frameon=False)
     fig.tight_layout()
-    fig.subplots_adjust(bottom=0.13)
-    ax.annotate('Black tick = total base excess CMA. Channels zero on this universe: gross add-on.',
-                xy=(0.0, -0.115), xycoords='axes fraction', fontsize=8.0, color='0.35')
     return fig
 
 
