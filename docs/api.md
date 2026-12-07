@@ -2,19 +2,37 @@
 myst:
   html_meta:
     description: >-
-      Canonical numerical API of factormodels: the public entry points for factor construction, estimation, residual policies, GLS premia, CMA diagnostics and supplied histories.
+      Fit a factor model in Python, inspect asset loadings and covariance, and infer factor risk premia. Find FactorModels API signatures and a runnable example.
 ---
 
-# Canonical numerical API
+# Python factor model API for loadings, covariance and risk premia
+
+<a id="canonical-numerical-api"></a>
 
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-10-18](https://github.com/ArturSepp/FactorModels/commit/2e23f5a9334fe2c44a5acfa028e0ac3e368f93a0)*
 
 Implemented in [FactorModels](https://github.com/ArturSepp/FactorModels).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/FactorModels/blob/main/CITATION.cff).
 
-Use the [FactorModels package](https://github.com/ArturSepp/FactorModels) directly. The root `factormodels.__all__` export list is authoritative. Parameters and full mathematical contracts are in each callable’s docstring.
+From a [source checkout](https://github.com/ArturSepp/FactorModels), fit a model
+to two synthetic factor histories and four asset price series. The example
+calls `FactorCovarEstimator.fit_current` and returns a `FactorModelSnapshot`.
+Print its asset-by-factor loadings and annual asset log-return covariance:
+
+```python
+from examples.reference_workflows import inspect_fit, synthetic_prices
+
+factor_prices, asset_prices = synthetic_prices()
+snapshot = inspect_fit(factor_prices, asset_prices)["snapshot"]
+print(snapshot.loadings)
+print(snapshot.asset_covariance)
+```
 
 ## Choose an entry point
+
+Browse the [Python API signatures and parameters](api_reference.md) or
+[fit a rolling factor model from your own CSV files](rolling_factor_covar_from_csv.md).
+The package root lists the public names in `factormodels.__all__`.
 
 Start with `FactorCovarEstimator.fit_current` or `.fit_rolling` and
 `FactorModelSnapshot` to estimate and inspect a model from DataFrames. `assemble_factor_model` and

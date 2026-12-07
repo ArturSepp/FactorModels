@@ -1,0 +1,8 @@
+{% extends "!page.html" %}
+{% block htmltitle -%}
+  {% if pagename in ("index", "api", "rolling_factor_covar_from_csv", "gls_factor_premia") %}
+    <title>{{ title|striptags|e }}</title>
+  {% else %}
+    {{ super() }}
+  {% endif %}
+{%- endblock htmltitle %}

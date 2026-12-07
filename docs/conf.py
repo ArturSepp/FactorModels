@@ -21,6 +21,7 @@ autodoc_member_order = "bysource"
 autodoc_typehints = "description"
 napoleon_numpy_docstring = False
 html_theme = "furo"
+templates_path = ["_templates"]
 GOOGLE_SITE_VERIFICATION = "cddUZk3Gsd1MySw42Rwuq_rMzUDcMNkJWekObx-QS9Y"
 html_title = f"factormodels {release} - factor-model construction, estimation and GLS analytics"
 exclude_patterns = ["_build"]

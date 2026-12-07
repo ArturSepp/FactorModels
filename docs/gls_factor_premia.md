@@ -2,11 +2,12 @@
 myst:
   html_meta:
     description: >-
-      Infer factor risk premia from asset forecasts using estimated factor loadings,
-      explicit cash and alpha, rank-revealing GLS and conditional uncertainty.
+      Infer factor risk premia from asset return forecasts and estimated loadings using generalized least squares in Python. Run an offline example and compare alpha assumptions.
 ---
 
-# GLS inference of factor risk premia
+# Estimate implied factor risk premia with GLS in Python
+
+<a id="gls-inference-of-factor-risk-premia"></a>
 
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-10-16](https://github.com/ArturSepp/OptimalPortfolios/commit/ccb486a6a1ab1d3949d2b6408ee85dcf9dc687a8)*
 
@@ -26,6 +27,16 @@ market assumptions (CMAs). Historical returns estimate exposures and alpha; the 
 forecasts supply the expected-return target.
 
 ## Overview
+
+Run this offline example from the [FactorModels source checkout](https://github.com/ArturSepp/FactorModels):
+
+```console
+python examples/gls_cma_workflow.py
+```
+
+It prints calibrated and implied annual factor premia side by side for synthetic
+asset forecasts. The [worked example](#gls-worked-example) shows how cash and the
+share of historical alpha credited to each asset affect the inference.
 
 Estimate a factor model from index and factor return histories, retain its loading matrix,
 historical residual means and residual covariance, then infer premia from the provider's
@@ -192,6 +203,7 @@ constrained or selected estimator. They are not added to conditional covariance
 without an explicit joint uncertainty model. Compare widths at the same nominal
 level and retain deterministic forecast boxes alongside both objects.
 
+(gls-worked-example)=
 ## Worked example
 
 The [canonical estimator workflow](../examples/reference_workflows.py) calls
@@ -316,17 +328,16 @@ elements from a separately fitted full residual model. An independent Cholesky
 solve checks the audit's total squared Sharpe in asset space against the full
 cash-adjusted forecast and the selected annual covariance.
 
-Run from a checkout:
+To save the arithmetic example from the Overview, specify a new output directory:
 
 ```console
-python examples/gls_cma_workflow.py
 python examples/gls_cma_workflow.py --output /path/to/new_arithmetic_run
 ```
 
-The second command explicitly saves input returns/NAVs, loadings, covariance,
+This command saves input returns/NAVs, loadings, covariance,
 total/cash/credited-alpha/target forecast columns, all audit tables, each GLS view's
 tables and provenance, and a genuine two-page CMA PDF. It refuses an existing
-directory. The first command computes and prints only. These are table exports,
+directory. These are table exports,
 not a fitted-object checkpoint. See [CMA report interpretation](cma_diagnostics.md).
 
 ## Implementation in factormodels

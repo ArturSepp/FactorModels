@@ -2,32 +2,70 @@
 myst:
   html_meta:
     description: >-
-      Estimate current and rolling factor models directly from supplied CSV histories, with explicit returns, units, dates and YAML paths.
+      Load factor and asset prices from CSV files, fit a Python factor model at each quarter-end and retrieve annual asset covariance matrices by date.
 ---
 
 <a id="supplied-six-file-bundles"></a>
 
-# Factor estimation from supplied CSVs
+# Fit a rolling factor model from CSV files in Python
+
+<a id="factor-estimation-from-supplied-csvs"></a>
 
 *Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-10-18](https://github.com/ArturSepp/FactorModels/commit/91f424eeabc1cd99880aef829feb6af9c61b046b)*
 
 Implemented in [FactorModels](https://github.com/ArturSepp/FactorModels).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/FactorModels/blob/main/CITATION.cff).
 
-Load ordinary DataFrames with pandas and call `FactorCovarEstimator` directly.
-The 0.3.0 interface has no six-file input API; it does not impose a
-replacement serialization schema. Historical experiments keep their original
-files and recorded package environments. See the [migration guide](migration.md).
-
-<a id="one-explicit-schema"></a>
-
-## Supplied histories
-
-The [reference script](../examples/reference_workflows.py) accepts two CSV paths:
+Start with two CSV files containing monthly USD total-return prices. To fit one
+current snapshot at the last factor date, run the [reference script](../examples/reference_workflows.py)
+from the repository root. Relative input paths resolve under the configured
+`RESOURCE_PATH`. You can also pass absolute paths.
 
 ```console
 python examples/reference_workflows.py --factor-prices factors.csv --asset-prices assets.csv --fit
 ```
+
+For a **rolling fit**, the following Python example uses the same files. It fits
+at quarter-ends in the final year of the common history, using earlier observations
+for warmup. Supply positive prices in date order with enough preceding history
+to estimate the loadings and covariance.
+
+```python
+import numpy as np
+import pandas as pd
+import qis
+from factorlasso import LassoModel, LassoModelType
+from factormodels import FactorCovarEstimator
+from factormodels.utils.local_path import resolve_resource_path
+
+factor_prices = pd.read_csv(resolve_resource_path("factors.csv"), index_col=0, parse_dates=True)
+asset_prices = pd.read_csv(resolve_resource_path("assets.csv"), index_col=0, parse_dates=True)
+asset_returns = qis.to_returns(
+    asset_prices, freq="ME", is_log_returns=True, drop_first=False, ffill_nans=False,
+).replace(0.0, np.nan)
+
+estimator = FactorCovarEstimator(
+    lasso_model=LassoModel(
+        model_type=LassoModelType.LASSO, span=36, warmup_period=6,
+        reg_lambda=1e-5, solver="CLARABEL",
+    ),
+    factor_returns_freq="ME", factor_covar_span=36,
+    rebalancing_freq="QE", residual_type="orthogonal",
+)
+end = min(factor_prices.index.max(), asset_prices.index.max())
+rolling = estimator.fit_rolling(
+    risk_factor_prices=factor_prices, asset_returns_dict={"ME": asset_returns},
+    assets=list(asset_prices.columns),
+    time_period=qis.TimePeriod(end - pd.DateOffset(years=1) + pd.Timedelta(days=1), end),
+)
+covariances = rolling.covariances
+latest = max(covariances)
+print(latest.date(), covariances[latest])  # annual asset log-return covariance
+```
+
+<a id="one-explicit-schema"></a>
+
+## Supplied histories
 
 Both CSVs have a dated index and one numeric column per factor or asset. This
 example requires monthly USD total-return NAVs/prices. Factor column order is
@@ -54,7 +92,7 @@ Supply factor NAVs or declared native levels as `risk_factor_prices`, and prepar
 decimal log asset returns as `asset_returns_dict`, keyed by cadence. Configure
 `LassoModel` and `FactorCovarEstimator` in Python: factor-covariance frequency and
 span, regression span and penalty, rolling cadence, coordinate map and selected
-residual policy are explicit choices. There is no settings CSV parser.
+residual policy are explicit choices. For the retired six-file input format, see the [migration guide](migration.md).
 
 `fit_current(..., cutoff=...)` returns a `FactorModelSnapshot`;
 `fit_rolling(..., time_period=...)` returns a `RollingFactorModel` whose
@@ -71,7 +109,7 @@ For mixed currencies, hedging or excess-return preparation, use
 `qis.FxRatesData.compute_fx_adjusted_returns(..., is_log_returns=True)` explicitly
 before estimation. Supply the correct FX quote/rate conventions, currency labels,
 hedge ratios, cash lag and observation cadences, and clip all preparation inputs
-at the information cutoff. The USD price example performs none of these adjustments.
+at the information cutoff. The USD price examples assume the inputs already share a currency and return basis.
 See [QIS](https://github.com/ArturSepp/QuantInvestStrats) and its
 [software citation](https://github.com/ArturSepp/QuantInvestStrats/blob/main/CITATION.cff).
 
