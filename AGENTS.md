@@ -35,6 +35,29 @@ Use the portable source, lint, test, build and documentation commands in
 keep environments, caches, reports and temporary output outside synchronised
 folders. Select the declared dependency groups and use the reviewed lockfile.
 
+- On this Windows workspace, always use **uv-managed Python 3.12** to create or repair
+  environments, including build and test environments. Never use a Codex runtime, system
+  Python, the `py` launcher or a bare `python` command as the base interpreter.
+- In PowerShell set
+  `$base = Join-Path $env:APPDATA 'uv\python\cpython-3.12-windows-x86_64-none\python.exe'`.
+  If missing, run `uv python install 3.12` and recheck. If uv is off PATH, use
+  `C:\Python\ArturSepp312\Scripts\uv.exe`. Stop if the managed runtime is unavailable.
+- Keep environments under `C:\Python`. Never create, use or install into an environment in
+  OneDrive. Report any existing OneDrive environment for removal.
+- If the environment is missing, run `& $base -m venv C:\Python\FactorModels312` before
+  invoking any setup helper that requires the environment to exist.
+- For repairs, back up `pyvenv.cfg` and the launchers. Preserve installed packages. For a
+  standard Python 3.12 venv run `& $base -m venv --upgrade --without-pip C:\Python\FactorModels312`.
+  For a uv-created 3.12 environment (`uv =` in `pyvenv.cfg`), update only `home` to the
+  directory returned by `Split-Path -Parent $base`. Preserve uv's launchers and settings.
+- After creation or repair, run the environment's `Scripts\python.exe` with
+  `-I -B -c "import encodings, sys; print(sys.version, sys.prefix, sys.base_prefix)"`.
+  Verify Python 3.12, the intended environment and the managed base directory before proceeding.
+- Use `C:\Python\FactorModels312\Scripts\python.exe` for Python, tests, lint and package installation.
+  Before any uv project command, set `$env:UV_PROJECT_ENVIRONMENT = 'C:\Python\FactorModels312'`
+  in the same shell. Never let uv create a checkout-local `.venv`. For `uv pip`, pass
+  `--python C:\Python\FactorModels312\Scripts\python.exe`.
+
 On the registered maintainer Windows/OneDrive workspace, use
 `C:\Python\FactorModels312\Scripts\python.exe`. Never create or use a virtual
 environment, cache, build or temporary output tree inside OneDrive. Before manual
