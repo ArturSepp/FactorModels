@@ -28,11 +28,12 @@ def test_installed_factorlasso_uses_the_verified_mit_floor():
 
 
 def test_python_requirement_excludes_unsupported_interpreters():
-    """Installers must reject Python 3.10 while admitting the supported minor lines."""
+    """Check the QIS patch-level boundary and supported Python minor lines."""
     distribution = metadata.metadata("factormodels")
     supported = SpecifierSet(distribution["Requires-Python"])
     assert not supported.contains("3.10.99")
-    for interpreter in ("3.11.0", "3.12.0", "3.13.0", "3.14.0"):
+    assert not supported.contains("3.11.4")
+    for interpreter in ("3.11.5", "3.12.0", "3.13.0", "3.14.0"):
         assert supported.contains(interpreter), interpreter
     classifiers = distribution.get_all("Classifier")
     assert "Programming Language :: Python :: 3.11" in classifiers
