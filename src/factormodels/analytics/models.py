@@ -26,7 +26,7 @@ from qis import ReturnTypes
 from factormodels.analytics._selection import select_snapshot_fields, rename_snapshot_fields
 
 
-_RESIDUAL_TYPES = ("orthogonal", "empirical", "exposure_cluster", "residual_cluster")
+_RESIDUAL_TYPES = ("orthogonal", "empirical", "exposure_cluster", "residual_cluster", "shrinkage")
 
 
 def _return_types(factors: pd.Index, mapping: Mapping | None) -> dict:
@@ -118,7 +118,7 @@ class FactorModelSnapshot:
             residual variances; this is a separate reference, not selected risk.
         fit_statistics: Asset-indexed fit table, including raw residual_var.
         cutoff: Information date of the completed result.
-        residual_type: Selected orthogonal, empirical or cluster residual policy.
+        residual_type: Selected orthogonal, empirical, shrinkage or cluster residual policy.
         residual_var_weight: Nonnegative multiplier already applied to selected residual risk.
         residual_corr_weight: Correlation retention already applied; one for orthogonal risk.
         factor_return_types: Exact factor coordinate map; omitted means LOG.
@@ -212,7 +212,7 @@ class FactorModelSnapshot:
             ("raw diagonal reference covariance", raw_diagonal_reference_covariance),
         ):
             _validate_covariance(matrix, b.index, name, check_psd=False)
-        kind = str(residual_type)
+        kind = getattr(residual_type, "value", residual_type)
         if kind not in _RESIDUAL_TYPES:
             raise ValueError(f"residual_type must be one of {_RESIDUAL_TYPES}, got {kind!r}")
         if not np.isfinite(residual_var_weight) or residual_var_weight < 0:
@@ -309,6 +309,11 @@ class FactorModelSnapshot:
             residual_corr_weight=residual_corr_weight,
         ).items():
             object.__setattr__(self, name, value)
+
+    @property
+    def residual_shrinkage(self) -> float | None:
+        """Fraction moved to the diagonal in shrinkage mode, derived from stored retention."""
+        return 1. - self.residual_corr_weight if self.residual_type == "shrinkage" else None
 
     def __repr__(self) -> str:
         """Describe the fitted dimensions and policy without printing numerical tables."""

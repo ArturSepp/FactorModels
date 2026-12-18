@@ -25,6 +25,7 @@ from factorlasso import LassoModel
 
 from factormodels.estimation._pipeline import _FactorCovarPipeline
 from factormodels.estimation._results import _materialize
+from factormodels.estimation._residuals import _residual_policy
 from factormodels.analytics.models import (
     DatedFactorCovariance,
     FactorModelSnapshot,
@@ -73,10 +74,11 @@ class FactorCovarEstimator:
         is_apply_vol_normalised_returns: Select the QIS normalized-return kernel.
         include_factors_in_clustering: Use factor references for HCGL/FCGL partitions.
         factor_clustering_freqs: Selected response cadences for those references.
-        residual_type: orthogonal, empirical, exposure_cluster or residual_cluster.
+        residual_type: orthogonal, empirical, shrinkage, exposure_cluster or residual_cluster.
         residual_covar_freq: Common residual grid; None selects the slowest cadence.
         residual_covar_span: EWMA span on the common residual grid.
-        residual_corr_weight: Correlation retention for nonorthogonal residual risk.
+        residual_corr_weight: Correlation retention for empirical and cluster targets.
+        residual_shrinkage: Fraction moved to the diagonal for shrinkage, default 0.5.
         residual_var_weight: Multiplier on the complete selected residual block.
         reg_lambda_freq_dict: Optional fixed regression penalty per response cadence.
         factor_return_types: Exact factor coordinate map; None means LOG.
@@ -106,6 +108,7 @@ class FactorCovarEstimator:
     factor_return_types: dict | None = None
     factor_groups: dict | None = None
     asset_return_type: Literal["log", "simple_payoff"] = "log"
+    residual_shrinkage: float | None = None
 
     def __post_init__(self) -> None:
         """Validate configuration before a numerical fit is attempted."""
@@ -124,6 +127,9 @@ class FactorCovarEstimator:
 
     def _pipeline(self) -> _FactorCovarPipeline:
         """Create isolated fitting state from configuration only."""
+        kind, retention, _ = _residual_policy(self.residual_type, self.residual_corr_weight, self.residual_shrinkage)
+        if kind == "shrinkage" and (retention == 0. or self.residual_var_weight == 0.):
+            kind = "orthogonal"  # No correlation history is required at the diagonal endpoint.
         return _FactorCovarPipeline(
             lasso_model=LassoModel(**deepcopy(self.lasso_model.get_params())),
             factor_returns_freq=self.factor_returns_freq,
@@ -132,7 +138,7 @@ class FactorCovarEstimator:
             is_apply_vol_normalised_returns=self.is_apply_vol_normalised_returns,
             include_factors_in_clustering=self.include_factors_in_clustering,
             factor_clustering_freqs=deepcopy(self.factor_clustering_freqs),
-            residual_type=self.residual_type,
+            residual_type=kind,
             residual_covar_freq=self.residual_covar_freq,
             residual_covar_span=self.residual_covar_span,
             residual_corr_weight=self.residual_corr_weight,
@@ -185,6 +191,7 @@ class FactorCovarEstimator:
             residual_type=self.residual_type,
             residual_var_weight=self.residual_var_weight,
             residual_corr_weight=self.residual_corr_weight,
+            residual_shrinkage=self.residual_shrinkage,
             factor_return_types=self.factor_return_types,
             factor_groups=self.factor_groups,
             provenance=provenance,

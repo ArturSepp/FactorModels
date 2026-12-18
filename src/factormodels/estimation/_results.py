@@ -20,13 +20,14 @@ from typing import Mapping
 import numpy as np
 import pandas as pd
 from factorlasso import (
-    CurrentFactorCovarData, RollingFactorCovarData, ResidualCorrelationData, ResidualType,
+    CurrentFactorCovarData, RollingFactorCovarData, ResidualCorrelationData,
     get_clusters_by_freq, get_linkages_by_freq, get_cutoffs_by_freq,
 )
 
 from factormodels.analytics.models import (
     FactorModelSnapshot, RollingFactorModel, PreparedSnapshotDiagnostics,
 )
+from factormodels.estimation._residuals import _residual_policy
 from factormodels.estimation._result_evidence import residual_target_evidence, clustering_leaf_evidence
 
 __all__ = ['snapshots_from_factorlasso', 'snapshot_from_moments',
@@ -36,18 +37,17 @@ __all__ = ['snapshots_from_factorlasso', 'snapshot_from_moments',
 def _materialize(
     data: CurrentFactorCovarData, *, cutoff: pd.Timestamp, residual_type: str,
     residual_var_weight: float = 1., residual_corr_weight: float = 1.,
-    factor_return_types: dict | None = None, factor_groups: dict | None = None,
+    residual_shrinkage: float | None = None, factor_return_types: dict | None = None, factor_groups: dict | None = None,
     provenance: dict | None = None,
 ) -> FactorModelSnapshot:
     """Copy exact upstream outputs once, retaining no upstream object."""
     cutoff = pd.Timestamp(cutoff)
-    residual_type = ResidualType(residual_type).value
+    residual_type, retention, options = _residual_policy(residual_type, residual_corr_weight, residual_shrinkage)
     if data.estimation_date is not None and pd.Timestamp(data.estimation_date) != cutoff:
         raise ValueError('fitted data estimation_date must equal cutoff')
     # Preserve filtered-universe FL targets: never rebuild the raw fitted object
     # for risk assembly (dataclasses.replace would lose FL's init=False targets).
-    options = dict(residual_type=residual_type, residual_var_weight=residual_var_weight,
-                   residual_corr_weight=residual_corr_weight)
+    options["residual_var_weight"] = residual_var_weight
     residual = data.get_residual_covar(**options)
     covariance = data.get_y_covar(**options)
     reference = data.get_y_covar(residual_type='orthogonal', residual_var_weight=1.)
@@ -71,7 +71,7 @@ def _materialize(
         residual_covariance=residual, asset_covariance=covariance,
         raw_diagonal_reference_covariance=reference, cutoff=cutoff,
         residual_type=residual_type, residual_var_weight=residual_var_weight,
-        residual_corr_weight=residual_corr_weight, factor_return_types=factor_return_types,
+        residual_corr_weight=retention, factor_return_types=factor_return_types,
         factor_groups=factor_groups, provenance=provenance,
         residuals=data.residuals, residual_metadata=data.residual_metadata,
         residual_correlation=None if corr is None else corr.correlation,
@@ -90,7 +90,7 @@ def _materialize(
 def snapshots_from_factorlasso(
     raw: CurrentFactorCovarData | RollingFactorCovarData | Mapping[pd.Timestamp, CurrentFactorCovarData], *,
     residual_type: str, residual_var_weight: float = 1., residual_corr_weight: float = 1.,
-    factor_return_types: dict | None = None, factor_groups: dict | None = None,
+    residual_shrinkage: float | None = None, factor_return_types: dict | None = None, factor_groups: dict | None = None,
     provenance: dict | None = None,
 ) -> RollingFactorModel:
     """Select a residual policy and materialize raw FL data into dated FM results.
@@ -103,7 +103,8 @@ def snapshots_from_factorlasso(
         raw: One fitted FL result, a rolling container, or a nonempty dated mapping.
         residual_type: Required selected residual covariance policy.
         residual_var_weight: Nonnegative multiplier on the selected residual block.
-        residual_corr_weight: Correlation retention for nonorthogonal policies.
+        residual_corr_weight: Correlation retention for empirical or cluster policies.
+        residual_shrinkage: Fraction moved to the diagonal for shrinkage, default 0.5.
         factor_return_types: Exact native factor coordinate map; omitted means LOG.
         factor_groups: Optional provider-neutral factor-group declarations.
         provenance: Caller-owned plain metadata; absent information is not reconstructed.
@@ -128,7 +129,8 @@ def snapshots_from_factorlasso(
         raise ValueError('raw FactorLasso data has duplicate normalized dates')
     return RollingFactorModel({date: _materialize(
         value, cutoff=date, residual_type=residual_type, residual_var_weight=residual_var_weight,
-        residual_corr_weight=residual_corr_weight, factor_return_types=factor_return_types,
+        residual_corr_weight=residual_corr_weight, residual_shrinkage=residual_shrinkage,
+        factor_return_types=factor_return_types,
         factor_groups=factor_groups, provenance=provenance,
     ) for date, value in zip(dates, raw.values())})
 
@@ -137,7 +139,8 @@ def snapshot_from_moments(
     betas: pd.DataFrame, factor_covariance: pd.DataFrame, residual_variances: pd.Series, *,
     date: pd.Timestamp, residual_correlation: ResidualCorrelationData | None = None,
     residual_type: str = 'orthogonal', residual_var_weight: float = 1.,
-    residual_corr_weight: float = 1., factor_return_types: dict | None = None,
+    residual_corr_weight: float = 1., residual_shrinkage: float | None = None,
+    factor_return_types: dict | None = None,
     factor_groups: dict | None = None, provenance: dict | None = None,
 ) -> FactorModelSnapshot:
     """Prepare supplied annual moments using FL's canonical risk assembly.
@@ -153,9 +156,10 @@ def snapshot_from_moments(
         residual_variances: Raw annual variances aligned to the loading rows.
         date: Information cutoff for these supplied moments.
         residual_correlation: Optional prepared FL correlation with availability metadata.
-        residual_type: Orthogonal or empirical selected residual policy.
+        residual_type: Orthogonal, empirical or shrinkage residual policy.
         residual_var_weight: Nonnegative multiplier on the selected residual block.
         residual_corr_weight: Correlation retention for empirical residual risk.
+        residual_shrinkage: Fraction moved to the diagonal for shrinkage, default 0.5.
         factor_return_types: Exact factor coordinate map; omitted means LOG.
         factor_groups: Optional provider-neutral factor groups.
         provenance: Plain caller-supplied units, dates and source metadata.
@@ -173,7 +177,8 @@ def snapshot_from_moments(
     )
     return _materialize(data, cutoff=date, residual_type=residual_type,
                         residual_var_weight=residual_var_weight, residual_corr_weight=residual_corr_weight,
-                        factor_return_types=factor_return_types, factor_groups=factor_groups, provenance=provenance)
+                        residual_shrinkage=residual_shrinkage, factor_return_types=factor_return_types,
+                        factor_groups=factor_groups, provenance=provenance)
 
 
 def _alpha_inputs(snapshot: FactorModelSnapshot) -> CurrentFactorCovarData:

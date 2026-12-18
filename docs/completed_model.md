@@ -197,6 +197,15 @@ FL remains the owner of covariance assembly. Fit statistics, diagnostic columns,
 native residual cadence/scaling and the raw unit-weight diagonal reference retain
 their original meanings.
 
+To keep 75% of each empirical cross-covariance, use
+`prepare_residual_variant(model, residual_type="shrinkage", residual_shrinkage=0.25)`.
+The calculation draws on the originally prepared residual correlation each time.
+Applying the same variant twice leaves the result unchanged. The snapshot records
+`residual_type="shrinkage"` and `residual_corr_weight=0.75`. Its
+`residual_shrinkage` property returns 0.25 after selection and serialization.
+It returns `None` for the other policies. A fully diagonal variant needs only
+the marginal variances. Partial shrinkage needs dated correlation evidence.
+
 Where correlation is available, materialization retains FL's full-universe
 exposure/residual cluster targets before selection. Subsetting and schema reload
 preserve those targets; requesting an unavailable retained target fails instead

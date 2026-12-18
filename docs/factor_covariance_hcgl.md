@@ -172,9 +172,16 @@ D = S \left[ (1 - \rho) I + \rho R \right] S ,
 $$
 
 where $R$ is a residual correlation matrix and $\rho$ is `residual_corr_weight`, in $[0, 1]$ with
-default 1; the weight applies to each nonorthogonal residual choice.
+default 1 for empirical and cluster policies.
 
-The four choices are `orthogonal`, `empirical`, `exposure_cluster`, and `residual_cluster`.
+With `residual_type="shrinkage"`, choose the fraction $\lambda$ of the empirical
+block to move to its own diagonal using `residual_shrinkage`. This sets
+$\rho = 1 - \lambda$ internally. Leave `residual_corr_weight` at its default.
+Zero shrinkage keeps the empirical covariance, one gives the diagonal and
+the default of 0.5 halves every off-diagonal entry. The caller supplies this
+fraction. The estimator does not select it from future returns.
+
+The two cluster policies are `exposure_cluster` and `residual_cluster`.
 The cluster choices replace $R$ by a block target: each block uses the signed arithmetic
 mean of its off-diagonal residual correlations, the diagonal is one, and correlations
 between blocks are zero. `exposure_cluster` uses the fitted exposure-cluster labels.
@@ -186,7 +193,7 @@ FactorLasso preserves the original universe's targets when selecting a portfolio
 
 **Proposition 2 (variances are kept).** For every $\rho$ in $[0, 1]$, the diagonal of $D$ is
 $v_1, \dots, v_N$; $\rho = 0$ gives the orthogonal matrix. If $R$ is positive
-semidefinite, so is $D$. At a fixed residual variance weight, all four policies
+semidefinite, so is $D$. At a fixed residual variance weight, all five policies
 give every asset the same variance and differ only in covariances between assets.
 
 **Proof.** $R$ has a unit diagonal, so the bracket has a unit diagonal too, and
@@ -323,8 +330,8 @@ variances, and direct matrix multiplication verifies the assembled asset covaria
 ### Residual policy belongs to the completed object
 
 ```python
-empirical = replace(estimator, residual_type='empirical', residual_corr_weight=.5)
-correlated = empirical.fit_current(**history)
+shrunk = replace(estimator, residual_type='shrinkage', residual_shrinkage=.5)
+correlated = shrunk.fit_current(**history)
 ```
 
 The selected covariance retains half of the empirical residual correlation. The

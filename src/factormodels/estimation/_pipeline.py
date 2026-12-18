@@ -76,7 +76,7 @@ class _FactorCovarPipeline:
             requires an HCGL or FCGL lasso_model, checked at construction.
         factor_clustering_freqs: Optional nonempty sequence of asset-return cadences
             receiving references when enabled. None includes every cadence.
-        residual_type: 'orthogonal' (default diagonal), 'empirical', 'exposure_cluster',
+        residual_type: 'orthogonal' (default diagonal), 'empirical', 'shrinkage', 'exposure_cluster',
             or 'residual_cluster'. All nonorthogonal choices use the same prepared
             common-period correlation scaled by current MATF residual standard deviations.
             Cluster choices use signed within-cluster means and zero between clusters;
@@ -436,7 +436,7 @@ def _estimate_factor_covar_data(
             Must be provided together with both other precomputed maps.
         precomputed_cutoffs: Matching dendrogram cut distances for supplied
             memberships; all three maps must be supplied together or all be None.
-        residual_type: 'orthogonal' (default), 'empirical', 'exposure_cluster', or
+        residual_type: 'orthogonal' (default), 'empirical', 'shrinkage', 'exposure_cluster', or
             'residual_cluster'. Every nonorthogonal choice attaches a
             prepared dimensionless correlation, with no factor-residual cross term.
         residual_covar_freq: Common residual grid; None selects the lowest native

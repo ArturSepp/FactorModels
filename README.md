@@ -114,7 +114,10 @@ contract by altering every observation after the cutoff and asserting an identic
 at fit time and travels with the snapshot: `orthogonal` (diagonal), `empirical` (EWMA residual
 correlation on a common grid, scaled by current residual volatilities), `exposure_cluster` or
 `residual_cluster` (within-cluster mean correlation, zero between clusters).
-`residual_corr_weight` and `residual_var_weight` scale the off-diagonal and the whole block;
+With `residual_type="shrinkage"`, `residual_shrinkage` moves the empirical block toward its
+diagonal. The fraction defaults to 0.5. Zero preserves the empirical covariance and one
+removes all cross-covariances. Leave `residual_corr_weight` at one for this mode.
+`residual_var_weight` scales the whole selected block.
 `snapshot.to_risk_model()` exports the selected covariance as a `qis.RiskModel`.
 
 **6. GLS factor premia from provider forecasts.** `infer_factor_premia` projects provider
@@ -218,7 +221,7 @@ export to a `qis.RiskModel`. The [API reference](docs/api.md) lists every public
 |---|---|---|---|
 | Volatility-targeted basket factors | $l_f(t) = \sigma^{*}_f / \hat\sigma_f(t)$, NAV through `qis.backtest_model_portfolio` | `Factor`, `FactorFamily`, `VolTargetPolicy`, `assemble_factor_model`, `build_factor_panel`, `compute_beta_loading_signs` | [construction](docs/construction.md) · [`construct_factors.py`](examples/construct_factors.py) |
 | Point-in-time loadings and covariance | $\Sigma = B F B^{\top} + R$, annual units, per-cadence regression spans | `FactorCovarEstimator.fit_current`, `.fit_rolling`, `DatedFactorCovariance`, `FactorModelSnapshot` | [factor covariance](docs/factor_covariance_hcgl.md) · [`methods/factor_covariance_hcgl.py`](examples/methods/factor_covariance_hcgl.py) |
-| Residual covariance policies | $R$ orthogonal, empirical, exposure-cluster or residual-cluster; `residual_corr_weight`, `residual_var_weight` | `FactorCovarEstimator(residual_type=...)`, `snapshot.residual_covariance`, `snapshot.to_risk_model()` | [completed model](docs/completed_model.md) · [`reference_workflows.py`](examples/reference_workflows.py) |
+| Residual covariance policies | $R$ orthogonal, empirical, shrinkage, exposure-cluster or residual-cluster with `residual_shrinkage`, `residual_corr_weight`, `residual_var_weight` | `FactorCovarEstimator(residual_type=...)`, `snapshot.residual_covariance`, `snapshot.to_risk_model()` | [completed model](docs/completed_model.md) · [`reference_workflows.py`](examples/reference_workflows.py) |
 | GLS factor premia | $\mu^{excess} = B \lambda + w \odot \alpha$ solved by GLS with $R$ as weight; bridge $A\,(\bar r_{\log} + \tfrac{1}{2}\operatorname{Var}(r_{\log}))$ | `infer_factor_premia` → `GlsPremiaResult`, `annual_arithmetic_from_log`, `compute_gls_uncertainty`, `compute_gls_loading_stability`, `compute_gls_provider_contrast` | [GLS factor premia](docs/gls_factor_premia.md) · [`gls_cma_workflow.py`](examples/gls_cma_workflow.py), [`methods/gls_factor_premia.py`](examples/methods/gls_factor_premia.py) |
 | CMA audit and identification | forecast = loaded premia + admitted alpha + residual; implied squared Sharpe under $\Sigma$ | `compute_cma_diagnostics` → `CmaDiagnosticResult`, `compute_cma_identification`, `compute_conditional_gls_intervals`, `reports.cma_diagnostics` | [CMA diagnostics](docs/cma_diagnostics.md) · [`reference_workflows.py`](examples/reference_workflows.py) |
 
@@ -647,7 +650,7 @@ the model and its applications, and the estimator it builds on:
   author  = {Sepp, Artur},
   title   = {factormodels: Factor construction, GLS premia, capital market assumptions and factor covariance estimation},
   year    = {2026},
-  version = {0.7.0},
+  version = {0.8.0},
   url     = {https://github.com/ArturSepp/FactorModels},
 }
 

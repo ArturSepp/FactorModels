@@ -268,3 +268,35 @@ def test_residuals_preserve_available_history_before_factor_inception(
         assert np.isfinite(fitted.residual_correlation.to_numpy()).all()
         covariance = fitted.asset_covariance
         assert np.linalg.eigvalsh(covariance).min() >= -1e-12
+
+
+def test_shrinkage_estimator_current_and_rolling(panels):
+    """The selected risk agrees with retention, including updates of marginal variances."""
+    prices, returns = panels
+    model = estimator(residual_type="shrinkage", residual_shrinkage=.25)
+    direct = estimator(residual_corr_weight=.75)
+    current = model.fit_current(prices, returns, cutoff=prices.index[-1])
+    ref = direct.fit_current(prices, returns, cutoff=prices.index[-1])
+    assert current.residual_type == "shrinkage" and current.residual_shrinkage == .25
+    pd.testing.assert_frame_equal(current.asset_covariance, ref.asset_covariance)
+    period = qis.TimePeriod("2021-06-30", "2021-08-31")
+    rolling = model.fit_rolling(prices, returns, time_period=period)
+    expected = direct.fit_rolling(prices, returns, time_period=period)
+    for date, result in rolling.snapshots.items():
+        assert result.residual_shrinkage == .25
+        pd.testing.assert_frame_equal(result.asset_covariance, expected.covariances[date])
+
+
+@pytest.mark.parametrize("bad", [True, -1., 1.1, np.inf, np.nan, "0.5"])
+def test_invalid_shrinkage(bad):
+    """Validate even when no fit or correlation is required."""
+    with pytest.raises(ValueError, match="residual_shrinkage"):
+        estimator(residual_type="shrinkage", residual_shrinkage=bad)
+
+
+def test_shrinkage_policy_conflicts():
+    """Separate correlation retention from shrinkage intensity."""
+    with pytest.raises(ValueError, match="residual_corr_weight"):
+        estimator(residual_type="shrinkage", residual_corr_weight=.75)
+    with pytest.raises(ValueError, match="residual_shrinkage"):
+        estimator(residual_type="empirical", residual_shrinkage=.25)

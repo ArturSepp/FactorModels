@@ -12,6 +12,17 @@ change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
 - Require Python 3.11.5 or newer so dependency updates can resolve QIS 6.1 and later.
 
+## [0.8.0] - 2026-12-14
+
+### Added
+
+- Select `residual_type="shrinkage"` on current and rolling estimators, supplied
+  moments, FactorLasso imports and prepared variants. The optional
+  `residual_shrinkage` fraction defaults to 0.5. Zero preserves empirical
+  covariance and one gives the diagonal. Existing defaults are unchanged.
+- Snapshots expose the applied fraction through `residual_shrinkage` and retain
+  the effective correlation weight in the existing payload schema.
+
 ## [0.7.0] - 2026-11-28
 
 Monthly fund track records can now be compared across benchmarks on the same

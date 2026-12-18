@@ -10,19 +10,48 @@ Ownership: FL owns residual estimation; FM supplies policy, cadence, scaling and
 from __future__ import annotations
 
 from dataclasses import replace
+from numbers import Real
 import numpy as np
 import pandas as pd
 import qis
-from factorlasso import CurrentFactorCovarData, ResidualCorrelationData
+from factorlasso import CurrentFactorCovarData, ResidualCorrelationData, ResidualType
 
 from factormodels.analytics.models import _RESIDUAL_TYPES
 
 __all__: list[str] = []
 
 def _validate_residual_type(residual_type: str) -> None:
-    """Validate the four supported residual covariance policies."""
+    """Validate the supported residual covariance policies."""
     if residual_type not in _RESIDUAL_TYPES:
         raise ValueError(f"residual_type must be one of {_RESIDUAL_TYPES}, got {residual_type!r}")
+
+
+def _residual_policy(
+    residual_type: str, residual_corr_weight: float, residual_shrinkage: float | None,
+) -> tuple[str, float, dict]:
+    """Return the named FM policy, effective retention and FactorLasso assembly keywords.
+
+    FM snapshots store the applied retention in schema 1. Use FactorLasso's named
+    shrinkage mode when available. Earlier supported versions expose the identical
+    mixture through empirical retention. Both paths delegate all risk assembly.
+    """
+    kind = getattr(residual_type, "value", residual_type)
+    _validate_residual_type(kind)
+    if not np.isfinite(residual_corr_weight) or not 0 <= residual_corr_weight <= 1:
+        raise ValueError("residual_corr_weight must be finite and in [0, 1]")
+    if kind in ("orthogonal", "shrinkage") and residual_corr_weight != 1.:
+        raise ValueError(f"{kind} requires residual_corr_weight=1")
+    if kind == "shrinkage":
+        amount = .5 if residual_shrinkage is None else residual_shrinkage
+        if isinstance(amount, bool) or not isinstance(amount, Real) or not 0 <= amount <= 1:
+            raise ValueError("residual_shrinkage must be finite and in [0, 1]")
+        retention = 1. - float(amount)
+        if hasattr(ResidualType, "SHRINKAGE"):
+            return kind, retention, dict(residual_type=kind, residual_shrinkage=float(amount))
+        return kind, retention, dict(residual_type="empirical", residual_corr_weight=retention)
+    if residual_shrinkage is not None:
+        raise ValueError("residual_shrinkage requires residual_type='shrinkage'")
+    return kind, residual_corr_weight, dict(residual_type=kind, residual_corr_weight=residual_corr_weight)
 
 
 def _reuse_residual_correlation(

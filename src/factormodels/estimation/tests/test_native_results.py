@@ -307,3 +307,49 @@ def test_native_lineage_labels_match_fl_and_are_independent():
     pd.testing.assert_frame_equal(actual, expected, check_exact=True)
     actual.iloc[0, 0] = 'changed'
     pd.testing.assert_frame_equal(fm.prepare_cluster_labels(native), expected, check_exact=True)
+
+
+@pytest.mark.parametrize("amount", [0., .001, .1, .25, .5, 1.])
+def test_shrinkage_moments_variant_and_payload(amount):
+    """Keep all risk and policy information with no compounded shrinkage on replay."""
+    raw = raw_fit()
+    options = dict(residual_type="shrinkage", residual_shrinkage=amount, residual_var_weight=.4)
+    fitted = fm.snapshot_from_moments(
+        raw.y_betas, raw.x_covar, raw.y_variances.residual_var, date=raw.estimation_date,
+        residual_correlation=raw.residual_correlation, **options,
+    )
+    rolling = fm.snapshots_from_factorlasso(raw, **options)
+    replay = fm.prepare_residual_variant(rolling, **options)
+    restored = fm.model_from_payload(fm.model_to_payload(replay))
+    empirical = raw.get_residual_covar(residual_type="empirical")
+    expected = .4 * ((1. - amount) * empirical + amount * raw.get_residual_covar())
+    for model in [fitted, rolling.at_or_before(fitted.cutoff), restored.at_or_before(fitted.cutoff)]:
+        assert model.residual_type == "shrinkage"
+        assert model.residual_shrinkage == pytest.approx(amount)
+        assert model.residual_corr_weight == 1. - amount
+        pd.testing.assert_frame_equal(model.residual_covariance, expected)
+        pd.testing.assert_frame_equal(model.asset_covariance, raw.get_y_covar(0.) + expected)
+        pd.testing.assert_frame_equal(model.raw_diagonal_reference_covariance, raw.get_y_covar())
+    if hasattr(fl.ResidualType, "SHRINKAGE"):
+        pd.testing.assert_frame_equal(fitted.residual_covariance, raw.get_residual_covar(**options),
+                                      check_exact=True)
+
+
+def test_shrinkage_default_burn_in_and_missing_correlation():
+    """Do not demand fitted correlation at the diagonal endpoint or during explicit burn-in."""
+    missing = snapshot(raw_fit(correlation=False), kind="orthogonal")
+    full = snapshot(raw_fit("2024-04-30"))
+    assert full.residual_shrinkage is None
+    options = dict(residual_type="shrinkage")
+    for args in [dict(residual_shrinkage=1.), dict(residual_var_weight=0.)]:
+        selected = fm.prepare_residual_variant(missing, **options, **args)
+        assert selected.residual_type == "shrinkage"
+    with pytest.raises(ValueError, match="unavailable"):
+        fm.prepare_residual_variant(missing, **options)
+    model = fm.RollingFactorModel({s.cutoff: s for s in (missing, full)})
+    result = fm.prepare_residual_variant(model, **options, allow_orthogonal_burn_in=True)
+    assert result.at_or_before(missing.cutoff).residual_type == "orthogonal"
+    assert result.at_or_before(full.cutoff).residual_shrinkage == .5
+    for args in [dict(residual_shrinkage=-.1), dict(residual_corr_weight=.5)]:
+        with pytest.raises(ValueError, match="residual_"):
+            fm.prepare_residual_variant(missing, **options, **args, allow_orthogonal_burn_in=True)
