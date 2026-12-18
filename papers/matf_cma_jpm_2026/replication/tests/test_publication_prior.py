@@ -1,6 +1,5 @@
 """Test the paper's selected joint OLS prior independently of the FactorLasso solver."""
 import numpy as np
-import pandas as pd
 import pytest
 from test_bootstrap_estimators import synthetic_case, estimators
 

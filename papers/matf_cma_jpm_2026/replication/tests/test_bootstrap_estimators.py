@@ -1,20 +1,12 @@
 """Independent arithmetic and FactorLasso API checks for quarterly research estimators."""
 from types import SimpleNamespace
-import importlib.util
-from pathlib import Path
-import sys
 
 import numpy as np
 import pandas as pd
 import pytest
 
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "bootstrap_estimators.py"
-sys.path.insert(0, str(MODULE_PATH.parent))
-SPEC = importlib.util.spec_from_file_location("frontier_bootstrap_estimators_tested", MODULE_PATH)
-estimators = importlib.util.module_from_spec(SPEC)
-sys.modules[SPEC.name] = estimators
-SPEC.loader.exec_module(estimators)
+from matf import bootstrap_estimators as estimators
 
 
 def synthetic_case(n=100, split_credit=True):

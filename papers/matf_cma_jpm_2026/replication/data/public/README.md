@@ -1,5 +1,9 @@
 # Public snapshot of the 2026 MATF-CMA calibration
 
+*Author: [Artur Sepp](https://github.com/ArturSepp) / First recorded: [2026-11-30](https://github.com/ArturSepp/FactorModels/commit/975c593dd59c59cbf77494c4dbb45b0fbc1e4ab2)*
+
+[FactorModels](https://github.com/ArturSepp/FactorModels) · [Software citation](https://github.com/ArturSepp/FactorModels/blob/main/CITATION.cff)
+
 The files of this folder are released under the MIT License of the repository, the same terms as the code ([LICENSE](../../../../../LICENSE)). The survey lines of `consensus_survey_lines.csv` are quoted from the survey named below.
 
 The folder `matf_cma_2026/` holds the frozen model inputs of the 2026 MATF-CMA calibration, valued 30 September 2026, for the 18 sleeves and 11 factors of the paper. All values are annual arithmetic decimals in USD. Every value equals the calibration of the paper; nothing was rounded or recomputed.
@@ -19,33 +23,32 @@ The folder `matf_cma_2026/` holds the frozen model inputs of the 2026 MATF-CMA c
 Load the folder with the shared loader of `papers/cma_data`, which verifies every file against `MANIFEST.json` and fails on any change:
 
 ```python
-inputs = cma_data.load_snapshot(tag='matf_cma_2026', snapshots_path=Path('data/public'))
+from pathlib import Path
+from matf.inputs import load_cma_data
+
+inputs = load_cma_data().load_snapshot(tag='matf_cma_2026', snapshots_path=Path('data/public'))
 ```
 
 The return panels and the factor histories are licensed and not part of the snapshot. The loader sets them to `None`, and `inputs.require_panel(...)` raises a message naming the missing input.
 
-## The two forecasts of the example
+## The two public forecasts
 
 - `MATF` is the excess CMA of each sleeve, `factor_excess_cma + w_paper * alpha`. It includes the admitted alpha.
 - `Consensus` is the 10-year arithmetic average of the sleeve's survey line less the cash rate. The source is the August 2026 survey of capital market assumptions of Horizon Actuarial Services, Exhibit 17, 43 advisors. The mapping of sleeves to survey lines is `HORIZON_MAP` in `papers/cma_data/consensus.py`.
 
-One survey line covers the four developed ex-US equity sleeves, and one covers the two emerging equity sleeves. A result per sleeve is an artefact of the mapping for these six sleeves, so the example reports each group as one unit. Insurance-Linked has no survey line and is left out of the decomposition.
+One survey line covers the four developed ex-US equity sleeves, and one covers the two emerging equity sleeves. A result per sleeve is an artefact of the mapping for these six sleeves, so the decomposition reports each group as one unit. Insurance-Linked has no survey line and is left out of the decomposition.
 
-## What the example reproduces
+## Reproduce the forecast comparison
 
-`run_consensus_decomposition_example.py` reads this snapshot and calls `infer_factor_premia` and `compute_cma_diagnostics` of `factormodels`. It reproduces:
-
-- the MATF and Consensus rows of Exhibit 2 of the article,
-- the MATF and Consensus rows of Exhibit S2 of the Online Supplement,
-- the visibility, expected-share and MATF columns of Exhibit S1 of the Online Supplement, through `build_reportable_units(inputs, forecast='MATF')`.
-
-The implied premia and their 95% bands agree with the stored audit of the paper to 1e-16, and with the printed exhibits at their rounding.
+From the replication directory, run `python run_replication.py --only 2,S1,S2 --output ../../../../matf-gls`.
+The common set has 17 sleeves. It supplies the implied premia, residual visibility, interval
+half-widths and the two public series in the interval plot. See the [exhibit guide](../../README.md).
 
 The snapshot holds no forecast of Providers A to D, no return panel and no factor history. The rows of Providers A to D, the bootstrap exhibit and the factor histories need those licensed inputs.
 
 ## Currency conversion inputs of Exhibit S10
 
-`currency_conversion_2026.csv` holds the stored conversion terms of the same calibration for the six rows of Exhibit S10 of the Online Supplement: the four non-USD equity sleeves in the USD book, and MSCI USA with its share class hedged to CHF in the CHF book. `run_currency_conversion_exhibit.py` reads it. Values are annual decimals, and `monthly_covariance` is in monthly decimal units. Every value equals the calibration of the paper; nothing was rounded or recomputed.
+`currency_conversion_2026.csv` holds the stored conversion terms of the same calibration for the six rows of Exhibit S10 of the Online Supplement: the four non-USD equity sleeves in the USD book, and MSCI USA with its share class hedged to CHF in the CHF book. `matf/currency.py` reads it. Values are annual decimals, and `monthly_covariance` is in monthly decimal units. Every value equals the calibration of the paper; nothing was rounded or recomputed.
 
 | Column | Content |
 |---|---|

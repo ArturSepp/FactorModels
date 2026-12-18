@@ -1,5 +1,8 @@
 """
-The Consensus provider vector: Horizon Actuarial 2025 survey mapped to the paper universe.
+Horizon Actuarial survey forecasts on the shared sleeve universe.
+
+The 2026 paper mapping reads the verified public survey lines from the supplied snapshot.
+The original 2025 helper retains its own vintage and private reference table.
 
 Builds the Consensus column of the providers table from the survey averages in
 reference/horizon_actuarial_2025_average_assumptions.csv. Returns are the
@@ -16,12 +19,14 @@ built by a private extractor that is not distributed) and any MATF quantity
 (snapshots via loaders.py).
 """
 # packages
+import numpy as np
 import pandas as pd
 from enum import Enum
 from pathlib import Path
 from typing import Dict, Tuple, Optional
 
 from .universe import PAPER_UNIVERSE
+from .loaders import verify_manifest
 
 REFERENCE_PATH = Path(__file__).parent / 'reference'
 SURVEY_FILE = 'horizon_actuarial_2025_average_assumptions.csv'
@@ -90,7 +95,11 @@ def build_consensus_provider() -> pd.DataFrame:
     Columns: provider, sleeve, total_cma_arith (decimal, NaN where held at
     MATF), source, survey_category, vintage, note. Index = tickers.
     """
-    survey = get_horizon_survey()
+    return _map_survey(get_horizon_survey(), SURVEY_VINTAGE)
+
+
+def _map_survey(survey: pd.DataFrame, vintage: str) -> pd.DataFrame:
+    """Map a verified survey vintage with the common published, proxy and held flags."""
     rows = {}
     for ticker, sleeve in PAPER_UNIVERSE.items():
         category, source, note = HORIZON_MAP[ticker]
@@ -101,6 +110,36 @@ def build_consensus_provider() -> pd.DataFrame:
                         'total_cma_arith': survey.loc[category, 'arith_10y'] if category else float('nan'),
                         'source': source.value,
                         'survey_category': category or '',
-                        'vintage': SURVEY_VINTAGE,
+                        'vintage': vintage,
                         'note': note}
     return pd.DataFrame.from_dict(rows, orient='index')
+
+
+ADVISORS_2026 = 43
+SURVEY_LINES_2026 = "consensus_survey_lines.csv"
+
+
+def _survey_lines_2026(folder: Path) -> pd.Series:
+    """Return the 2026 ten-year arithmetic averages of the survey lines in use, from the public snapshot."""
+    manifest, _ = verify_manifest(snapshot_path=folder)  # every listed file, hash checked
+    if SURVEY_LINES_2026 not in manifest.get("file_sha256", {}):
+        raise ValueError(f"public snapshot manifest does not list {SURVEY_LINES_2026}")
+    table = pd.read_csv(folder / SURVEY_LINES_2026, index_col="category")
+    if list(table.columns) != ["arith_10y"] or table.index.has_duplicates:
+        raise ValueError(f"public survey lines schema mismatch: {SURVEY_LINES_2026}")
+    if not np.isfinite(table.to_numpy(dtype=float)).all():
+        raise ValueError(f"public survey lines contain non-finite values: {SURVEY_LINES_2026}")
+    lines = table["arith_10y"]
+    lines.attrs.update(survey_year=2026, advisors=ADVISORS_2026, source_file=SURVEY_LINES_2026,
+                       sha256=manifest["file_sha256"][SURVEY_LINES_2026])
+    return lines
+
+
+def build_paper_consensus_2026(snapshot_path: Path) -> pd.DataFrame:
+    """Build the 2026 consensus for both papers using only the verified public survey lines."""
+    lines = _survey_lines_2026(snapshot_path)
+    consensus = _map_survey(lines.to_frame(), "2026-01")
+    if consensus.index[consensus["source"].eq("held_at_matf")].tolist() != ["EHFI804 Index"]:
+        raise ValueError("Horizon 2026 mapping changed its held-at-MATF sleeves")
+    consensus.attrs.update(lines.attrs)
+    return consensus

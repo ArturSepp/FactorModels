@@ -1,14 +1,11 @@
 """Additive bootstrap cache fields preserve historical means and covariance bytes."""
-from pathlib import Path
 from types import SimpleNamespace
-import sys
 
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import bootstrap_common_horizon
-import run_bootstrap_common_horizon as runner
+from matf import bootstrap_common_horizon
+from matf import bootstrap_estimators as runner
 
 
 def test_cache_persists_gls_inputs_without_changing_existing_arrays(tmp_path, monkeypatch):
@@ -28,7 +25,7 @@ def test_cache_persists_gls_inputs_without_changing_existing_arrays(tmp_path, mo
     monkeypatch.setattr(bootstrap_common_horizon, 'paired_bootstrap_indices',
                         lambda *a, **kw: ids)
     args = SimpleNamespace(draws=2, block=2, seed=42, workers=1, equal_weighted=False)
-    arrays = runner.estimate_draws(None, panel, estimator, args, tmp_path)
+    arrays = runner.estimate_draws(panel, estimator, args, tmp_path)
     with np.load(tmp_path/'estimator_draws.npz', allow_pickle=False) as saved:
         for key in ['betas','alpha','raw_covar','matf_covar']:
             expected = np.stack([getattr(fitted,key)]*2)

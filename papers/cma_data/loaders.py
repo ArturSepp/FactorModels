@@ -42,7 +42,7 @@ import hashlib
 import json
 import pandas as pd
 from pathlib import Path
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 from .local_path import get_snapshots_path
@@ -56,10 +56,9 @@ PANEL_FILES: Tuple[str, ...] = ('asset_excess_logreturns.csv', 'asset_total_retu
 LICENSED_INPUT_FILES: Tuple[str, ...] = ('providers.csv',)
 # which replication scripts need each panel, for the message a public checkout sees
 PANEL_CONSUMERS: Dict[str, str] = {
-    'asset_excess_logreturns': 'run_bootstrap_common_horizon.py (Exhibit 9)',
+    'asset_excess_logreturns': 'run_replication.py (Exhibit 9)',
     'asset_total_returns': 'no current consumer; carried for completeness',
-    'factor_navs': ('run_snapshot_tables.py (Exhibit 8), run_factor_history_exhibits.py '
-                    '(Exhibit S8), run_bootstrap_common_horizon.py (Exhibit 9)'),
+    'factor_navs': 'run_replication.py (Exhibits 8, 9, S3 and S8)',
 }
 
 

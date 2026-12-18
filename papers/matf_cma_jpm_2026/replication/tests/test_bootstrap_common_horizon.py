@@ -13,10 +13,20 @@ import numpy as np
 import pandas as pd
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from bootstrap_common_horizon import (
-    CommonHorizonData, annualized_log_moments, build_common_horizon, paired_bootstrap_indices,
+from matf.bootstrap_common_horizon import (
+    annualized_log_moments, build_common_horizon as assemble_panel, paired_bootstrap_indices,
 )
+
+
+def build_common_horizon(inputs, frequency="QE"):
+    """Supply hash-keyed records only for optional archived panels predating self-contained audits."""
+    records = {}
+    if getattr(inputs, "tag", "").startswith("2026q2"):
+        path = Path(__file__).resolve().parents[1] / "bootstrap_panel_audits.json"
+        if path.exists():
+            records = {(e["panel_sha256"], e["value_sha256"]): e["record"]
+                       for e in json.loads(path.read_text(encoding="utf-8"))}
+    return assemble_panel(inputs, frequency, archived_audits=records)
 
 
 def _synthetic(months=120, seed=730):
@@ -181,12 +191,9 @@ def test_stationary_indices_are_paired_reproducible_and_wrap_circularly():
 
 
 def _local_snapshot_inputs(tag="2026q2_custom"):
-    from local_path import get_cma_data_path, get_snapshot_path
-    package = get_cma_data_path()
-    try:
-        snapshot_path = get_snapshot_path(tag)
-    except FileNotFoundError:
-        pytest.skip("optional licensed frozen snapshot is absent")
+    package = Path(__file__).resolve().parents[3] / "cma_data"
+    archive = Path(os.environ.get("MATF_TEST_SNAPSHOTS", package / "snapshots"))
+    snapshot_path = archive / tag
     if not (snapshot_path / "asset_excess_logreturns.csv").is_file():
         pytest.skip("optional licensed frozen return panels are absent")
     name = "frontier_test_cma_data"

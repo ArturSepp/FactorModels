@@ -16,7 +16,6 @@ from dataclasses import dataclass
 import copy
 import hashlib
 import json
-from pathlib import Path
 from typing import Optional
 
 import numpy as np
@@ -25,13 +24,7 @@ import qis
 
 
 PERIODS_PER_YEAR = {"ME": 12, "QE": 4}
-# Economic-means audit records of earlier, archived snapshots, keyed by the hashes of the licensed
-# return panel they audit. They are private provenance and live in bootstrap_panel_audits.json
-# beside this module; a checkout without that file holds neither the records nor the panels.
-_AUDITS_FILE = Path(__file__).with_name("bootstrap_panel_audits.json")
-_ECONOMIC_MEANS_AUDITS = ({(entry["panel_sha256"], entry["value_sha256"]): entry["record"]
-                           for entry in json.loads(_AUDITS_FILE.read_text(encoding="utf-8"))}
-                          if _AUDITS_FILE.exists() else {})
+
 
 @dataclass(frozen=True)
 class CommonHorizonData:
@@ -80,7 +73,7 @@ def _period_factor_returns(navs: pd.DataFrame, frequency: str) -> pd.DataFrame:
     )
 
 
-def build_common_horizon(inputs, frequency: str = "QE") -> CommonHorizonData:
+def build_common_horizon(inputs, frequency: str = "QE", *, archived_audits=None) -> CommonHorizonData:
     """Aggregate native returns before intersecting one contiguous joint sample.
 
     ME uses only native-monthly assets. QE requires three monthly observations
@@ -148,7 +141,8 @@ def build_common_horizon(inputs, frequency: str = "QE") -> CommonHorizonData:
     manifest = getattr(inputs, "manifest", {})
     hashes = manifest.get("file_sha256", {})
     source_return_digest = _frame_digest(returns)
-    means_provenance = _ECONOMIC_MEANS_AUDITS.get(
+    # Only tests for earlier snapshots supply a separate hash-keyed provenance record.
+    means_provenance = (archived_audits or {}).get(
         (hashes.get("asset_excess_logreturns.csv"), source_return_digest))
     if means_provenance is None and "economic_means_audit" in manifest:
         recorded = manifest["economic_means_audit"]
