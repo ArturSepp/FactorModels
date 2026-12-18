@@ -101,6 +101,7 @@ def test_hash_verified_public_data_keeps_its_bytes():
         assert hashlib.sha256((ROOT / snapshot / name).read_bytes()).hexdigest() == digest, name
     exact = [path for path in paper_paths.read_public_paths(ROOT) if path.startswith(f"{snapshot}/")
              or (path.startswith("papers/matf_cma_jpm_2026/replication/expected/") and path.endswith(".csv"))]
+    exact.append("papers/matf_cma_jpm_2026/replication/data/public/currency_conversion_2026.csv")
     fields = subprocess.run(["git", "--no-optional-locks", "-C", str(ROOT), "check-attr", "-z", "text", "--", *exact],
                             check=True, capture_output=True).stdout.split(b"\0")
     text = {fields[i].decode("utf-8"): fields[i + 2].decode("utf-8") for i in range(0, len(fields) - 2, 3)}

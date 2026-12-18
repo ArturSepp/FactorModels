@@ -1,12 +1,9 @@
 """Independent two-asset references for the benchmark-relative bootstrap solver."""
-from pathlib import Path
-import sys
 
 import numpy as np
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from run_bootstrap_policy_precision import PolicySolver
+from matf.policy_precision import PolicySolver
 
 
 @pytest.mark.parametrize("means, direction", [

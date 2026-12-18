@@ -8,6 +8,8 @@ All means are annual arithmetic approximations, in excess-return space.
 from __future__ import annotations
 
 import ast
+from concurrent.futures import ProcessPoolExecutor
+import time
 from dataclasses import dataclass
 from typing import Any
 
@@ -16,9 +18,9 @@ import pandas as pd
 
 import factorlasso
 import qis
-from production_channels import mean_adjustment
+from .inputs import mean_adjustment
 
-from bootstrap_common_horizon import annualized_log_moments
+from .bootstrap_common_horizon import annualized_log_moments
 
 
 FACTOR_FAMILIES = {
@@ -581,3 +583,82 @@ class BootstrapEstimators:
                          "owner_alpha_max_abs": float(np.max(np.abs(alpha_log - alpha_log_owner))),
                          "prior_shock": prior_shock is not None},
         )
+
+
+_WORKER_ESTIMATOR = None
+_WORKER_PANEL = None
+
+
+def _fit_initializer(panel, estimator):
+    """Share the exact validated sample and baseline with spawned workers."""
+    global _WORKER_ESTIMATOR, _WORKER_PANEL
+    _WORKER_PANEL = panel
+    _WORKER_ESTIMATOR = estimator
+
+
+def _gls_cache_payload(result):
+    """Persist GLS inputs additively without changing historical fitted arrays."""
+    factor_component = result.betas @ result.factor_covar @ result.betas.T
+    return {"means": result.means, "betas": result.betas, "alpha": result.alpha,
+            "raw_covar": result.raw_covar, "matf_covar": result.matf_covar,
+            "factor_covariance": result.factor_covar,
+            "residual_variances": np.diag(result.matf_covar-factor_component),
+            "admitted_alpha": result.means["matf"]-result.means["factor_only"],
+            "solver_success": True}
+
+
+def _fit_draw(indices):
+    result = _WORKER_ESTIMATOR.fit(_WORKER_PANEL.assets.iloc[indices],
+                                    _WORKER_PANEL.factors.iloc[indices])
+    return _gls_cache_payload(result)
+
+
+def estimate_draws(panel, estimator, args, output):
+    """Refit the four estimators on each paired index column and persist the audit arrays."""
+    from .bootstrap_common_horizon import paired_bootstrap_indices
+    indices = paired_bootstrap_indices(panel, num_samples=args.draws,
+                                       block_size=args.block, seed=args.seed)
+    means = {name: [] for name in estimator.baseline.means}
+    stored = {name: [] for name in ("betas", "alpha", "raw_covar", "matf_covar",
+                                   "factor_covariance", "residual_variances",
+                                   "admitted_alpha", "solver_success")}
+    start = time.monotonic()
+    if args.workers > 1:
+        pool = ProcessPoolExecutor(max_workers=args.workers, initializer=_fit_initializer,
+                                   initargs=(panel, estimator))
+        iterator = pool.map(_fit_draw, indices.T, chunksize=4)
+    else:
+        pool = None
+        def serial_results():
+            for index in indices.T:
+                fit = estimator.fit(panel.assets.iloc[index], panel.factors.iloc[index])
+                yield _gls_cache_payload(fit)
+        iterator = serial_results()
+    try:
+        for draw, result in enumerate(iterator, start=1):
+            for name in means:
+                means[name].append(np.asarray(result["means"][name]))
+            for name in stored:
+                stored[name].append(np.asarray(result[name]))
+            if draw % 250 == 0 or draw == args.draws:
+                print(f"Refitted draws: {draw}/{args.draws}; elapsed {time.monotonic()-start:.1f}s",
+                      flush=True)
+    finally:
+        if pool is not None:
+            pool.shutdown(wait=True, cancel_futures=True)
+    arrays = {f"means_{name}": np.stack(values) for name, values in means.items()}
+    arrays.update({name: np.stack(values) for name, values in stored.items()})
+    arrays["indices"] = indices
+    arrays.update({f"baseline_{name}": np.asarray(value)
+                   for name, value in estimator.baseline.means.items()})
+    baseline = _gls_cache_payload(estimator.baseline)
+    arrays.update({f"baseline_{name}": np.asarray(baseline[name])
+                   for name in ("betas", "residual_variances", "factor_covariance",
+                                "admitted_alpha")})
+    if not all(np.isfinite(value).all() for value in arrays.values()):
+        raise ValueError("estimation produced non-finite output")
+    arrays["asset_names"] = np.asarray(panel.assets.columns, dtype=str)
+    arrays["factor_names"] = np.asarray(panel.factors.columns, dtype=str)
+    arrays["gls_cache_schema"] = np.asarray("paired-estimator-gls-v1")
+    np.savez_compressed(output / "estimator_draws.npz", **arrays)
+    return arrays

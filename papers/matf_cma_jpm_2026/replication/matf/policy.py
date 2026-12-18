@@ -1,38 +1,175 @@
-"""A deterministic, illustrative policy that closes the three-cap admission audit.
+"""Benchmark-relative allocation and the illustrative alpha budget in Exhibits 1, 5 and 6."""
+from __future__ import annotations
 
-Start with the existing Cap 3 uniform recut at kappa=0.5, then clip positive
-admissions to the sleeve IR and above-factor-share limits. This is a feasible
-example, not a nearest joint projection or an optimal committee policy.
-Model inputs, factor premia, covariance, and the baseline benchmark
-anchor for the one-sigma scenario floor remain fixed. The existing mandate
-optimizer is run once per policy; the resulting book is then stress repriced.
-
-Run with Python to write a machine-readable report and a manuscript table in
-replication/figures. Returns and volatilities are annual decimal quantities;
-the reported portfolio Sharpe is the expected EXCESS return divided by vol.
-"""
 import json
 from pathlib import Path
+from typing import Optional, Tuple
 
 import numpy as np
 import pandas as pd
+from factormodels.gls_diagnostic import sharpe_accounting as sa
+from optimalportfolios import Constraints, ConstraintEnforcementType, OptimiserConfig, wrapper_maximise_alpha_over_tre
 
-import exhibit_style as es
-from production_channels import mean_adjustment, scenario_change
-from governed_cma_projection import (
-    SNAPSHOT, CAP1_IR_LIMIT, CAP2_SHARE_LIMIT, load_paper_inputs,
-    build_admission_audit, project_onto_governed_set,
-)
-from run_admission_exhibits import FLOOR_SIGMA_MULTIPLE
-from run_optimisation import (
-    MANDATE, BAND, TE_CONSTRAINT, build_moments, get_benchmark,
-    solve_mandate, report_portfolio,
-)
+from . import style as es
+from .inputs import load_cma_data, scenario_change
 
+MANDATE = "Balanced with Alts"
+BAND = 0.50
+TE_CONSTRAINT = 0.015
+FLOOR_SIGMA_MULTIPLE = 1.0
+CAP1_IR_LIMIT = CAP2_SHARE_LIMIT = 0.50
+PaperInputs = load_cma_data().PaperInputs
 KAPPA = 0.50
 PRODUCTION = 'Production'
 COMPLIANT = 'Illustrative compliant'
 FEASIBILITY_TOL = 1e-7  # numerical tolerance of the existing mandate solver
+
+
+def build_moments(inputs,
+                  admission_scale: float = 1.0,            # s on the admitted-alpha channel
+                  admission_weights: Optional[pd.Series] = None,   # default: w_paper column
+                  ) -> Tuple[pd.DataFrame, pd.Series, float]:
+    """Sigma, the excess CMA vector, and the reference cash rate on the paper universe.
+
+    admission_scale is the dial s of the main text: the admitted-alpha channel
+    enters as s * w_i * alpha_i, so s = 0 is the pure market-return book and
+    s = 1 is the baseline policy. The factor-implied component never scales.
+    """
+    if admission_scale < 0.0:
+        raise ValueError(f"admission scale must be non-negative, got {admission_scale!r}")
+    assets = inputs.assets
+    betas = inputs.betas.values
+    sigma = betas @ inputs.factor_covar.values @ betas.T + np.diag(assets['resid_vol'].values ** 2)
+    covar = pd.DataFrame(sigma, index=assets.index, columns=assets.index)
+    w = assets['w_paper'] if admission_weights is None else admission_weights.reindex(assets.index)
+    if w.isna().any():
+        raise ValueError(f"admission weights carry NaN after reindex, got {list(w[w.isna()].index)!r}")
+    mu_x = (assets['factor_excess_cma'] + admission_scale * w * assets['alpha']).rename('mu_excess')
+    return covar, mu_x, float(assets['rf_rate'].iloc[0])
+
+
+def get_benchmark(inputs, mandate: str = MANDATE) -> pd.Series:
+    """one mandate benchmark reindexed onto the snapshot asset order, NaN-checked."""
+    weights = load_cma_data().get_benchmark_weights(mandate=mandate).reindex(inputs.assets.index)
+    if weights.isna().any():
+        raise ValueError(f"benchmark misaligned with the snapshot universe, "
+                         f"got NaN for {list(weights[weights.isna()].index)!r}")
+    return weights
+
+
+def solve_mandate(covar: pd.DataFrame,
+                  cmas: pd.Series,
+                  benchmark_weights: pd.Series,
+                  band: float = BAND,                       # box half-width around the benchmark
+                  tracking_err_vol_constraint: float = TE_CONSTRAINT,
+                  solver: str = "CLARABEL",
+                  ) -> pd.Series:
+    """the mandate solve: max excess alpha over tracking error, boxed and fully invested."""
+    if not 0.0 < band <= 1.0:
+        raise ValueError(f"band must lie in (0, 1], got {band!r}")
+    constraints = Constraints(min_weights=(1.0 - band) * benchmark_weights,
+                              max_weights=(1.0 + band) * benchmark_weights,
+                              benchmark_weights=benchmark_weights,
+                              weights_0=benchmark_weights.rename('Current'),
+                              constraint_enforcement_type=ConstraintEnforcementType.FORCED_CONSTRAINTS,
+                              tracking_err_vol_constraint=tracking_err_vol_constraint)
+    weights, _ = wrapper_maximise_alpha_over_tre(pd_covar=covar,
+                                                 alphas=cmas,
+                                                 benchmark_weights=benchmark_weights,
+                                                 constraints=constraints,
+                                                 weights_0=None, optimiser_config=OptimiserConfig(solver=solver))
+    if weights.isna().any():
+        raise ValueError(f"mandate solve returned NaN weights for "
+                         f"{list(weights[weights.isna()].index)!r}")
+    return weights
+
+
+def report_portfolio(weights: pd.Series,
+                     covar: pd.DataFrame,
+                     cmas: pd.Series,
+                     rf_rate: float,
+                     inputs,
+                     benchmark_weights: Optional[pd.Series] = None,
+                     ) -> pd.Series:
+    """the reporting layer: excess and total expected return, volatility, Sharpe, class split."""
+    excess = float(cmas @ weights)
+    vol = float(np.sqrt(weights @ covar.values @ weights))
+    split = weights.groupby(inputs.assets['asset_class']).sum()
+    stats = {'excess_return': excess,
+             'total_return': excess + rf_rate,
+             'vol': vol,
+             'excess_sharpe': excess / vol,
+             'bonds': float(split.get('Bonds', 0.0)),
+             'equities': float(split.get('Equities', 0.0)),
+             'alternatives': float(split.get('Alternatives', 0.0))}
+    if benchmark_weights is not None:
+        active = weights - benchmark_weights
+        stats['tracking_error'] = float(np.sqrt(active @ covar.values @ active))
+    return pd.Series(stats)
+
+
+def compute_sharpe_accounting(inputs: PaperInputs) -> pd.Series:
+    """frictionless ceiling, attainable systematic content, and FPIR of the universe."""
+    lam, sigma_f = inputs.factor_premia, inputs.factor_covar
+    residual = inputs.assets['resid_vol'].pow(2)
+    ceiling = sa.factor_ceiling(lam, sigma_f)
+    attainable = sa.achievable_sharpe2(lam, sigma_f, inputs.betas, residual)
+    return pd.Series({'ceiling': ceiling,
+                      'attainable': attainable,
+                      'fpir': attainable / ceiling})
+
+
+def build_admission_audit(inputs: PaperInputs,
+                          admission_weights: Optional[pd.Series] = None,  # default: w_paper column
+                          ) -> pd.DataFrame:
+    """per-sleeve caps audit: admitted alpha, IR (Cap 1), above-factor share (Cap 2)."""
+    assets = inputs.assets
+    w = assets['w_paper'] if admission_weights is None else admission_weights
+    admitted = w * assets['alpha']
+    excess = assets['factor_excess_cma'] + admitted
+    audit = pd.DataFrame({'sleeve': assets['sleeve'],
+                          'w': w,
+                          'alpha': assets['alpha'],
+                          'admitted': admitted,
+                          'ir': admitted / assets['resid_vol'],
+                          'share': admitted / excess.where(excess.abs() > 1e-12)})
+    audit['cap1'] = np.where(audit['ir'] <= CAP1_IR_LIMIT + 1e-12, 'pass', 'FAIL')
+    audit['cap2'] = np.where(audit['share'].fillna(0.0) <= CAP2_SHARE_LIMIT + 1e-12, 'pass', 'FAIL')
+    return audit.loc[w > 0.0]
+
+
+def project_onto_governed_set(inputs: PaperInputs,
+                              kappa: float,
+                              admission_weights: Optional[pd.Series] = None,  # default: w_paper column
+                              ) -> pd.DataFrame:
+    """enforce Cap 3 by uniform admission scaling; return the per-sleeve recut and CMA changes.
+
+    theta = min(1, sqrt(kappa * SR2_MATFCMA / raw claim)) applied to every
+    admission weight. Uniform scaling is the exact D^-1-metric projection under
+    the constraint that only the admission weights move and move proportionally.
+    """
+    if kappa <= 0.0:
+        raise ValueError(f"kappa must be positive, got {kappa!r}")
+    assets = inputs.assets
+    w = (assets['w_paper'] if admission_weights is None else admission_weights).astype(float)
+    admitted = w * assets['alpha']
+    raw = float((admitted / assets['resid_vol']).pow(2).sum())
+    attainable = compute_sharpe_accounting(inputs=inputs)['attainable']
+    budget = kappa * attainable
+    theta = min(1.0, float(np.sqrt(budget / raw))) if raw > 0.0 else 1.0
+    out = pd.DataFrame({'sleeve': assets['sleeve'],
+                        'w': w,
+                        'w_projected': theta * w,
+                        'ir': admitted / assets['resid_vol'],
+                        'ir_projected': theta * admitted / assets['resid_vol'],
+                        'cma_change_bp': 1e4 * (theta - 1.0) * admitted})
+    out = out.loc[w > 0.0]
+    out.attrs['theta'] = theta
+    out.attrs['budget'] = budget
+    out.attrs['raw'] = raw
+    out.attrs['rho_before'] = raw / (attainable + raw)
+    out.attrs['rho_after'] = (theta ** 2 * raw) / (attainable + theta ** 2 * raw)
+    return out
 
 
 def build_compliant_admissions(inputs, kappa: float = KAPPA) -> pd.Series:
@@ -75,7 +212,7 @@ def audit_policy(inputs, admissions: pd.Series, budget: float) -> dict:
             'cap3': bool(raw_budget_used <= budget + 1e-12)}
 
 
-def build_compliant_policy_example(inputs) -> dict:
+def build_compliant_policy_example(inputs, solver, baseline=None) -> dict:
     """Compare baseline and compliant mandates against unchanged controls and floor."""
     assets = inputs.assets
     compliant = build_compliant_admissions(inputs=inputs)
@@ -93,7 +230,8 @@ def build_compliant_policy_example(inputs) -> dict:
         audits[label] = audit
         covar, mu_excess, candidate_rf = build_moments(
             inputs=inputs, admission_weights=admissions)
-        book = solve_mandate(covar=covar, cmas=mu_excess, benchmark_weights=benchmark)
+        book = (baseline if label == PRODUCTION and baseline is not None else
+                solve_mandate(covar, mu_excess, benchmark, solver=solver))
         stats = report_portfolio(weights=book, covar=covar, cmas=mu_excess,
                                  rf_rate=candidate_rf, inputs=inputs,
                                  benchmark_weights=benchmark)
@@ -139,7 +277,7 @@ def build_compliant_policy_example(inputs) -> dict:
             'sleeves': assets['sleeve'], 'checks': checks}
 
 
-def write_compliant_policy_outputs(result: dict, output_dir: Path = es.FRAGMENTS_PATH) -> None:
+def write_compliant_policy_outputs(result: dict, output_dir: Path, checks_dir: Path) -> None:
     """Write complete numeric evidence and a compact, generated two-panel table."""
     output_dir.mkdir(parents=True, exist_ok=True)
     serial = dict(result)
@@ -155,7 +293,7 @@ def write_compliant_policy_outputs(result: dict, output_dir: Path = es.FRAGMENTS
         'positive-alpha sleeve clipping for Caps 1 and 2; no optimality claim. '
         'Expected annual arithmetic returns, fixed baseline benchmark floor. '
         'The raw admission budget is a policy score, not an exact Sharpe decomposition.')
-    json_path = output_dir / 'compliant_policy_2026q2.json'
+    json_path = checks_dir / 'compliant_policy.json'
     json_path.write_text(json.dumps(serial, indent=2, allow_nan=False) + '\n', encoding='utf-8')
     audit = result['audits'][COMPLIANT]
     radial = result['theta'] * result['admissions'][PRODUCTION]
@@ -179,7 +317,7 @@ def write_compliant_policy_outputs(result: dict, output_dir: Path = es.FRAGMENTS
     shift_pp = 1e2 * float(statistics.loc['alternatives', PRODUCTION] - statistics.loc['alternatives', COMPLIANT])
     panel = r'\begin{tabular*}{0.80\textwidth}{@{\extracolsep{\fill}}'   # both panels at one width
     lines = [
-        f"% Generated by replication/run_compliant_policy.py; frozen {result['snapshot']} snapshot.",
+        f"% Generated by replication/run_replication.py; frozen {result['snapshot']} snapshot.",
         r'\begin{table}[!htb]',  # [H] left a third of page 12 empty once Exhibit 5 floats to the top of that page
         r'\captionof{table}{The Budgeted Alternative Costs ' + f'{cost_bp:.0f}'
         + r' Basis Points and Moves ' + f'{shift_pp:.1f}' + r' Points out of Alternatives}'
@@ -219,15 +357,15 @@ def write_compliant_policy_outputs(result: dict, output_dir: Path = es.FRAGMENTS
         + r'$\mathit{IR}_i$ and above-factor share refer to the budgeted weights and are calculated '
         r'from unrounded inputs. Sleeves with zero admission '
         r'are omitted. The stress return reprices each base-optimized portfolio under the 2022 '
-        r'factor shocks with admitted alpha unchanged. Returns are expected annual arithmetic returns.',
+        r'factor shocks with admitted alpha unchanged.',
         r'\end{table}',
     ])
     es.write_fragment(lines=lines, file_name='exhibit_compliant_policy.tex', local_path=output_dir)
     print(f'Numeric policy report written: {json_path}')
 
 
-if __name__ == '__main__':
-    example = build_compliant_policy_example(inputs=load_paper_inputs())
-    write_compliant_policy_outputs(result=example)
-    print(example['statistics'].to_string())
-    print('All three admission caps and all mandate feasibility checks passed.')
+def build(model, run, baseline):
+    """Return the policy panels checked against the reference CSV."""
+    result = build_compliant_policy_example(model, run.solver, baseline)
+    write_compliant_policy_outputs(result, run.figures, run.checks)
+    return {key: result[key] for key in ("admissions", "statistics", "weights")}

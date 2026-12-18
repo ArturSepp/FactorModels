@@ -1,51 +1,15 @@
-"""
-Exhibit S10 and the quoted numbers of Section D of the online supplement: currency conversion
-of the non-USD equity sleeves and of a hedged share class.
-
-The calibration prices every equity sleeve from one parent forecast mu_c in the parent's own
-currency c through the monthly payoff R = g + (1 - zeta) xi + zeta psi + g xi, so that
-    xi_bar     = -(1 - omega) (r_c - r_ref) / 12          expected monthly appreciation of c
-    psi        = (1 + r_ref / 12) / (1 + r_c / 12) - 1     one-month forward premium
-    mu         = mu_c + 12 (1 - zeta) xi_bar + 12 zeta psi + 12 E[g xi]
-    12 E[g xi] = 12 Cov(g, xi) + mu_c xi_bar
-with omega the retained share of the cash differential and zeta the hedge ratio on opening
-principal. The pricing loadings are (1 + xi_bar) times the loadings of the parent fit.
-
-This module reads the stored conversion terms of the calibration, typesets them and derives the
-numbers that Section D quotes. It estimates nothing: no loading, covariance or forecast is refitted.
-  EXHIBIT_ROWS  exhibit_currency_conversion_usd.tex  Panel A, USD book, four non-USD sleeves
-                exhibit_currency_conversion_chf.tex  Panel B, CHF book, MSCI USA and its class
-                                                     hedged to CHF
-  TEXT_CLAIMS   currency_conversion_claims.json      poles of omega, the Balanced effect, the
-                                                     window range, the hedged spread and, where
-                                                     the pricing loadings are present, the checks
-                                                     against them and the comparison of the two
-                                                     loading routes
-Input: data/public/currency_conversion_2026.csv, one row per exhibit row. The pricing loadings of
-the four non-USD sleeves are not distributed; without them TEXT_CLAIMS skips the last group of
-numbers with a message.
-Units: the input file holds annual decimals, and the covariance is in monthly decimal units.
-Fragments print percent per annum, and the claims file names the unit in every key.
-Entry point: run_local(local=...) under __main__. MATF_CMA_OUTPUT redirects fragments and claims.
-Does not belong here: the conversion of the calibration itself, and any refit.
-"""
-# packages
-import argparse
+"""USD and CHF conversion panels and Section D checks."""
 import json
-import os
-import pandas as pd
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Dict, List
-# project
-from local_path import get_snapshot_path, load_cma_data
+from typing import Dict
 
-PRIVATE_SNAPSHOT = '2026_matf_cma_model_q3_pe060_20261029'  # the paper calibration with the pricing loadings
-INPUT_FILE = Path(__file__).resolve().parent / 'data' / 'public' / 'currency_conversion_2026.csv'
-OUTPUT_DIR = (Path(os.environ['MATF_CMA_OUTPUT']) if os.environ.get('MATF_CMA_OUTPUT')
-              else Path(__file__).resolve().parent / 'figures')
-# rows of the exhibit: ticker -> printed label
+import pandas as pd
+
+from .inputs import CURRENCY as INPUT_FILE, load_cma_data
+from .style import write_rows
+
 PANEL_A_SLEEVES: Dict[str, str] = {'NDDLUK Index': 'UK', 'MSDEXKSN Index': 'Europe ex-UK',
                                    'NDDLJN Index': 'Japan', 'NDDLSZ Index': 'Switzerland'}
 PANEL_B_VARIANTS: Dict[str, str] = {'NDDUUS Index': 'MSCI USA, unhedged',
@@ -53,12 +17,10 @@ PANEL_B_VARIANTS: Dict[str, str] = {'NDDUUS Index': 'MSCI USA, unhedged',
 PANEL_ROWS: Dict[str, Dict[str, str]] = {'USD': PANEL_A_SLEEVES, 'CHF': PANEL_B_VARIANTS}
 MANDATE = 'Balanced with Alts'
 TOLERANCE = 1e-10  # annual decimals; the stored terms are exact to floating point
-READ_EXACT = dict(index_col=0, float_precision='round_trip')
-
-
-class Locals(Enum):
-    EXHIBIT_ROWS = 1
-    TEXT_CLAIMS = 2
+# pandas 3.1 reads floats at round-trip precision by default.
+READ_EXACT = dict(index_col=0)
+if tuple(map(int, pd.__version__.split(".")[:2])) < (3, 1):
+    READ_EXACT["float_precision"] = "round_trip"
 
 
 class InputColumns(str, Enum):
@@ -230,13 +192,11 @@ def convert_at_retained_share(inputs: ConversionInputs,
     return pd.Series(totals)
 
 
-def check_against_snapshot(inputs: ConversionInputs) -> Dict[str, float]:
+def check_against_snapshot(inputs: ConversionInputs, snapshot_path: Path, panel) -> Dict[str, float]:
     """Tie Panel A to the paper calibration, and compare the risk loadings and the two routes to the pricing loadings."""
     cma = load_cma_data()
-    snapshot_path = get_snapshot_path(PRIVATE_SNAPSHOT)
     cma.verify_manifest(snapshot_path=snapshot_path)
     tickers = list(PANEL_A_SLEEVES)
-    panel = build_panel(inputs=inputs, reference='USD')
     assets = pd.read_csv(snapshot_path / 'assets.csv', **READ_EXACT).loc[tickers]
     if (assets['base_total_cma'] - panel[PanelColumns.TOTAL_CMA.value].astype(float)).abs().max() > TOLERANCE:
         raise ValueError('Panel A totals differ from the base total CMAs of the paper calibration')
@@ -275,11 +235,9 @@ def check_against_snapshot(inputs: ConversionInputs) -> Dict[str, float]:
     return claims
 
 
-def build_text_claims(inputs: ConversionInputs) -> Dict[str, float]:
+def build_text_claims(inputs: ConversionInputs, panel_a, panel_b) -> Dict[str, float]:
     """The numbers Section D quotes beside the exhibit, one unit per key."""
     cma = load_cma_data()
-    panel_a = build_panel(inputs=inputs, reference='USD')
-    panel_b = build_panel(inputs=inputs, reference='CHF')
     base = convert_at_retained_share(inputs=inputs, retained_share=inputs.retained_share)
     if (base - panel_a[PanelColumns.TOTAL_CMA.value].astype(float)).abs().max() > TOLERANCE:
         raise ValueError('conversion at the stored retained share must reproduce Panel A')
@@ -305,11 +263,6 @@ def build_text_claims(inputs: ConversionInputs) -> Dict[str, float]:
                   panel_b_differential_pp=-100.0 * float(unhedged[PanelColumns.DIFFERENTIAL.value]),
                   panel_b_hedged_less_unhedged_pp=100.0 * float(hedged[PanelColumns.TOTAL_CMA.value]
                                                                  - unhedged[PanelColumns.TOTAL_CMA.value]))
-    try:
-        claims.update(check_against_snapshot(inputs=inputs))
-    except FileNotFoundError:
-        print('The pricing loadings of the four non-USD sleeves are not distributed; the checks against the '
-              'paper calibration and the comparison of the two loading routes are skipped.')
     return claims
 
 
@@ -319,61 +272,33 @@ def signed(value: float, digits: int = 2) -> str:
     return f"${float(text):.{digits}f}$" if float(text) == 0.0 else f"${text}$"
 
 
-def write_rows(rows: List[str],
-               header: List[str],
-               file_name: str,
-               output_dir: Path
-               ) -> Path:
-    """Write one row fragment with its provenance header, CRLF line ends as the other fragments."""
-    output_dir.mkdir(parents=True, exist_ok=True)
-    path = output_dir / file_name
-    path.write_bytes('\r\n'.join(header + rows + ['']).encode('utf-8'))
-    return path
-
-
-def run_local(local: Locals,
-              input_file: Path = INPUT_FILE,
-              output_dir: Path = OUTPUT_DIR
-              ) -> None:
-    source = f"% Source: replication/run_currency_conversion_exhibit.py on data/public/{Path(input_file).name}."
-
-    if local == Locals.EXHIBIT_ROWS:
-        inputs = load_conversion_inputs(input_file=input_file)
-        panel_a = build_panel(inputs=inputs, reference='USD')
-        rows = [f"\t\t\t{row[PanelColumns.LABEL.value]} & {row[PanelColumns.CURRENCY.value]}"
-                f" & {100.0 * row[PanelColumns.LOCAL_CASH.value]:.2f} & {100.0 * row[PanelColumns.PARENT_CMA.value]:.2f}"
-                f" & {100.0 * row[PanelColumns.DIFFERENTIAL.value]:.2f} & {signed(row[PanelColumns.SPOT.value])}"
-                f" & {signed(row[PanelColumns.INTERACTION.value])} & {100.0 * row[PanelColumns.TOTAL_CMA.value]:.2f}"
-                f" & {signed(row[PanelColumns.WINDOW_SENSITIVITY.value])} \\\\"
-                for _, row in panel_a.iterrows()]
-        header = ['% ===== tab:currency_conversion rows, Panel A =====', source,
-                  '% Columns: sleeve, currency, cash anchor, native CMA, differential, spot, interaction, USD CMA, '
-                  'full-history sensitivity (all % p.a.).']
-        write_rows(rows=rows, header=header, file_name='exhibit_currency_conversion_usd.tex', output_dir=output_dir)
-        panel_b = build_panel(inputs=inputs, reference='CHF')
-        rows = [f"\t\t\t{row[PanelColumns.LABEL.value]} & {row[PanelColumns.HEDGE_RATIO.value]:.0f}"
-                f" & {signed(row[PanelColumns.SPOT.value])} & {signed(row[PanelColumns.CARRY.value])}"
-                f" & {signed(row[PanelColumns.INTERACTION.value])} & {100.0 * row[PanelColumns.TOTAL_CMA.value]:.2f} \\\\"
-                for _, row in panel_b.iterrows()]
-        header = ['% ===== tab:currency_conversion rows, Panel B =====', source,
-                  '% Columns: variant, hedge ratio, spot, carry, interaction, CHF CMA (all % p.a.).']
-        write_rows(rows=rows, header=header, file_name='exhibit_currency_conversion_chf.tex', output_dir=output_dir)
-        print(pd.concat([panel_a, panel_b]).to_string())
-
-    elif local == Locals.TEXT_CLAIMS:
-        claims = build_text_claims(inputs=load_conversion_inputs(input_file=input_file))
-        output_dir.mkdir(parents=True, exist_ok=True)
-        (output_dir / 'currency_conversion_claims.json').write_text(json.dumps(claims, indent=2) + '\n', encoding='utf-8')
-        print(json.dumps(claims, indent=2))
-
-    else:
-        raise ValueError(f"unknown local, got {local!r}")
-
-
-if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description='Exhibit S10 and the quoted numbers of Section D of the online supplement.')
-    parser.add_argument('--inputs', type=Path, default=INPUT_FILE,
-                        help='input file of the stored conversion terms')
-    args = parser.parse_args()
-    for local_ in (Locals.EXHIBIT_ROWS, Locals.TEXT_CLAIMS):
-        run_local(local=local_, input_file=args.inputs)
+def build(run):
+    """Render both panels from the distributed conversion terms."""
+    output_dir = run.figures
+    source = f"% Source: replication/run_replication.py on data/public/{INPUT_FILE.name}."
+    inputs = load_conversion_inputs()
+    panel_a = build_panel(inputs=inputs, reference='USD')
+    rows = [f"\t\t\t{row[PanelColumns.LABEL.value]} & {row[PanelColumns.CURRENCY.value]}"
+            f" & {100.0 * row[PanelColumns.LOCAL_CASH.value]:.2f} & {100.0 * row[PanelColumns.PARENT_CMA.value]:.2f}"
+            f" & {100.0 * row[PanelColumns.DIFFERENTIAL.value]:.2f} & {signed(row[PanelColumns.SPOT.value])}"
+            f" & {signed(row[PanelColumns.INTERACTION.value])} & {100.0 * row[PanelColumns.TOTAL_CMA.value]:.2f}"
+            f" & {signed(row[PanelColumns.WINDOW_SENSITIVITY.value])} \\\\"
+            for _, row in panel_a.iterrows()]
+    header = ['% ===== tab:currency_conversion rows, Panel A =====', source,
+              '% Columns: sleeve, currency, cash anchor, native CMA, differential, spot, interaction, USD CMA, '
+              'full-history sensitivity (all % p.a.).']
+    write_rows(rows=rows, header=header, file_name='exhibit_currency_conversion_usd.tex', output_dir=output_dir)
+    panel_b = build_panel(inputs=inputs, reference='CHF')
+    rows = [f"\t\t\t{row[PanelColumns.LABEL.value]} & {row[PanelColumns.HEDGE_RATIO.value]:.0f}"
+            f" & {signed(row[PanelColumns.SPOT.value])} & {signed(row[PanelColumns.CARRY.value])}"
+            f" & {signed(row[PanelColumns.INTERACTION.value])} & {100.0 * row[PanelColumns.TOTAL_CMA.value]:.2f} \\\\"
+            for _, row in panel_b.iterrows()]
+    header = ['% ===== tab:currency_conversion rows, Panel B =====', source,
+              '% Columns: variant, hedge ratio, spot, carry, interaction, CHF CMA (all % p.a.).']
+    write_rows(rows=rows, header=header, file_name='exhibit_currency_conversion_chf.tex', output_dir=output_dir)
+    claims = build_text_claims(inputs, panel_a, panel_b)
+    if run.full:
+        claims.update(check_against_snapshot(inputs, run.snapshot, panel_a))
+    (run.checks / "currency_conversion_claims.json").write_text(
+        json.dumps(claims, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+    return {"usd_book": panel_a, "chf_book": panel_b}

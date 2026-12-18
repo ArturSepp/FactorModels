@@ -1,81 +1,21 @@
-"""
-Snapshot-only LaTeX value tables: no optimizer, no randomness.
-
-Regenerates, from the active frozen cut alone, the four manuscript tables whose
-values are functions of the published config:
-
-  tab:nine_factors    premium lambda_j (%), declared factor volatility (%),
-                      and their ratio, with the premium-source column carried
-                      forward from an earlier draft.
-  tab:admission_audit per-sleeve excess CMA before alpha, alpha_i, w_i,
-                      w_i alpha_i, excess CMA, share, IR, Cap 1 and Cap 2
-                      verdicts (before alpha + w_i alpha_i = excess CMA),
-                      extended with the
-                      sum IR^2 line (= alpha_adm' D^-1 alpha_adm, the raw claim)
-                      and a Cap 3 audit row testing that claim against the
-                      budget kappa * SR2_MATFCMA at kappa = 1.
-  tab:factor_construction
-                      all twelve factors' basket legs (Bloomberg ticker and
-                      weight) and vol target sigma* from the manifest's
-                      factor_baskets, the long-run input (Sharpe prior or
-                      credit spread anchor), and the empirical SR joined from
-                      run_factor_history_exhibits.
-  tab:factor_returns  calendar-2022 and calendar-2023 factor excess returns
-                      reconstructed from factor_navs, and the linearly amortized
-                      5Y bumps Delta f = f_annual / 5.
-
-Scenario-column semantics, resolved on this cut: factor_premia['stress'] and
-['upside'] ARE the linearly amortized bumps Delta f, not base + bump. They equal
-the calendar-year returns divided by 5 to machine zero (asserted here and in a
-private parity test), so the base premium is added back only where a
-scenario CMA is required.
-
-Units: snapshot quantities are decimal per annum; premia and vols print in
-percent, shares in percent, IRs and basket weights dimensionless.
-Main entry point: run_local_test(local_test).
-
-Does not belong here: figures (the run_*_exhibits scripts), the Cap 3 grid
-table and its figure, and any optimizer solve.
-"""
-# packages
+"""Factor premia, scenarios, admission audit and factor history panels."""
 import json
-import numpy as np
-import pandas as pd
-from enum import Enum
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
-# project: paper reproduction package matf_cma_jpm_2026
-import exhibit_style as es
-from local_path import get_snapshot_path
-from production_channels import mean_adjustment, scenario_change
-from governed_cma_projection import (SNAPSHOT,
-                                     CAP1_IR_LIMIT,
-                                     CAP2_SHARE_LIMIT,
-                                     load_paper_inputs,
-                                     compute_sharpe_accounting,
-                                     build_admission_audit)
+
+import numpy as np
+import pandas as pd
+import qis
+from qis import TimePeriod, PerfParams, PerfStat
+
+from . import style as es
+from .inputs import mean_adjustment, scenario_change
+from .policy import CAP1_IR_LIMIT, CAP2_SHARE_LIMIT, compute_sharpe_accounting
 
 SCENARIO_HORIZON = 5.0          # years, the de-compounding divisor of eq:decompound
 CAP3_KAPPA_AUDIT = 1.00         # the kappa the audit row prices
 IDENTITY_TOL = 1e-10            # decimal p.a.
-EMPIRICAL_SR_FILE = 'factor_empirical_sr.csv'   # written by run_factor_history_exhibits
 COMPONENT_FILE = 'factor_premium_component_inputs.json'
-
-# values printed in an earlier draft, for the cross-checks. Percent p.a.
-R2_ADMISSION_AUDIT: Dict[str, List[float]] = {
-    'alpha_pct': [2.80, 1.85, -2.48, 3.58, 2.04, 13.93],
-    'admitted_pct': [1.40, 0.93, 0.00, 3.58, 2.04, 3.48],
-    'ir': [0.19, 0.19, 0.00, 0.83, 0.77, 0.23],
-}
-R2_FACTOR_RETURNS_ANNUAL: Dict[str, Tuple[float, float]] = {
-    'Equity': (-19.0, 15.0), 'Rates': (-16.0, 0.0), 'Credit': (-1.0, 7.0),
-    'Credit EM': (-10.796105, 2.853132), 'Carry G10': (-2.100349, 0.327421),
-    'Carry EM': (13.124404, 4.447466),
-    'Inflation': (4.0, -1.0), 'Commodities': (13.0, -10.0),
-    'Private Equity': (-4.0, 5.0), 'Rates Vol': (5.0, -1.0), 'Fx': (12.0, -1.0),
-}
-
-# Premium-source text of tab:nine_factors, carried forward from an earlier draft.
 PREMIUM_SOURCE: Dict[str, str] = {
     'Equity': 'P-CAEY earnings yield',
     'Rates': 'OIS curve proxy + roll-down',
@@ -131,6 +71,15 @@ BASKET_PREFIX: Dict[str, str] = {
 # Appendix C states one rebalancing anchor and one weekly EWMA span for every factor.
 FACTOR_REBALANCING_FREQ = 'QE'
 FACTOR_VOL_SPAN = 156           # weekly (W-WED) periods
+HISTORY_START = '2004-12-31'      # last business day of 2004, so calendar 2005 is complete
+BENCHMARK_FACTOR = 'Equity'       # the regression benchmark of tb:risk_factors_perf
+
+# covariance specification of the model
+CORR_FREQ = 'W-WED'
+CORR_SPAN = 520                   # weeks, ~5 years
+PERF_COLUMNS: List[PerfStat] = [PerfStat.PA_RETURN, PerfStat.VOL, PerfStat.SHARPE_RF0,
+                                PerfStat.MAX_DD, PerfStat.SKEWNESS, PerfStat.ALPHA_AN,
+                                PerfStat.BETA, PerfStat.R2, PerfStat.ALPHA_PVALUE]
 
 
 def read_manifest_config(inputs, group: str) -> pd.Series:
@@ -143,22 +92,7 @@ def read_manifest_config(inputs, group: str) -> pd.Series:
                       for name, value in zip(rows['Unnamed: 0'], rows['value'])})
 
 
-# --------------------------------------------------------------------------
-# tab:nine_factors
-# --------------------------------------------------------------------------
-
-def component_inputs_path(inputs) -> Path:
-    """The premium component file: the copy inside the snapshot being read.
-
-    The public snapshot carries the one copy of the keys the exhibits read, under the hash its manifest
-    records and the loader verifies. An older private cut without its own copy falls back to the copy
-    beside this script.
-    """
-    own = get_snapshot_path(inputs.tag) / COMPONENT_FILE
-    return own if own.exists() else Path(__file__).with_name(COMPONENT_FILE)
-
-
-def build_nine_factors(inputs) -> pd.DataFrame:
+def build_factor_premia(inputs, snapshot: Path) -> pd.DataFrame:
     """Premium, declared volatility, ratio and calibration anchor for each factor."""
     premia = inputs.factor_premia
     vols = pd.Series(np.sqrt(np.diag(inputs.factor_covar.values)), index=inputs.factor_covar.columns)
@@ -195,8 +129,8 @@ def build_nine_factors(inputs) -> pd.DataFrame:
                          'premium_pct': 1e2 * premia,
                          'vol_pct': 1e2 * vols,
                          'ratio': premia / vols})
-    component_inputs = json.loads(component_inputs_path(inputs=inputs).read_text('utf-8'))
-    if inputs.tag == SNAPSHOT and inputs.tag != component_inputs['snapshot']:
+    component_inputs = json.loads((snapshot / COMPONENT_FILE).read_text('utf-8'))
+    if inputs.tag != component_inputs['snapshot']:
         raise ValueError('Active exhibit requires matching frozen premium components')
     if inputs.tag == component_inputs['snapshot']:
         if inputs.manifest['valuation_date'] != component_inputs['valuation_date']:
@@ -234,31 +168,30 @@ def build_nine_factors(inputs) -> pd.DataFrame:
     return table
 
 
-def write_nine_factors_tex(table: pd.DataFrame,
+def write_factor_premia_tex(table: pd.DataFrame,
+                           output_dir: Path,
                            file_name: str = 'exhibit_nine_factors.tex',
                            ) -> Path:
     """drop-in replacement body for tab:nine_factors."""
-    lines = [f'% ===== tab:nine_factors — regenerated on cma_data snapshot {SNAPSHOT} =====',
-             '% Source: replication/run_snapshot_tables.py and factor_premium_component_inputs.json.',
+    lines = ['% ===== tab:nine_factors — regenerated from the September 2026 calibration =====',
+             '% Source: replication/run_replication.py and factor_premium_component_inputs.json.',
              '% Blended Premium = lambda_j; Vol follows the declared exhibit basis; percent p.a.',
              '% Long-run inputs print in tab:factor_construction, not in this exhibit.',
              '% Fundamental sources use the current 50/50 blend; structural sources use priors.',
              '']
     for factor, row in table.iterrows():
+        source = ("Equilibrium Sharpe prior on each component"
+                  if factor == "Carry FX" else row["source"])
         components = ''
         if 'current_premium_pct' in table.columns:
             current = (f"{row['current_premium_pct']:.2f}"
                        if pd.notna(row['current_premium_pct']) else r'\textemdash')
             components = f"{current} & {row['long_run_premium_pct']:.2f} & "
-        lines.append(f"\t\t\t\t{es.factor_label(factor):<14s} & {row['source']:<45s} & "
+        lines.append(f"\t\t\t\t{es.factor_label(factor):<14s} & {source:<45s} & "
                      + components +
                      f"{row['premium_pct']:.2f} & {row['vol_pct']:.1f} & {row['ratio']:.2f} \\\\")
-    return es.write_fragment(lines=lines, file_name=file_name)
+    return es.write_fragment(lines=lines, file_name=file_name, local_path=output_dir)
 
-
-# --------------------------------------------------------------------------
-# tab:admission_audit, extended with the sum IR^2 line and a Cap 3 row
-# --------------------------------------------------------------------------
 
 def build_admission_audit_table(inputs) -> pd.DataFrame:
     """the manuscript audit table over all six alternatives sleeves, including w = 0 rows."""
@@ -299,11 +232,12 @@ def build_cap3_audit_row(inputs) -> pd.Series:
 
 def write_admission_audit_tex(table: pd.DataFrame,
                               cap3: pd.Series,
+                              output_dir: Path,
                               file_name: str = 'exhibit_admission_audit.tex',
                               ) -> Path:
     """drop-in replacement body for tab:admission_audit, with the sum IR^2 and Cap 3 lines."""
-    lines = [f'% ===== tab:admission_audit — regenerated on cma_data snapshot {SNAPSHOT} =====',
-             '% Source: replication/run_snapshot_tables.py, assets.csv (baseline policy w_paper).',
+    lines = ['% ===== tab:admission_audit — regenerated from the September 2026 calibration =====',
+             '% Source: replication/run_replication.py, assets.csv (baseline policy w_paper).',
              '% alpha_i is the EWMA residual mean of the model returns spec, not a',
              '% full-sample Jensen mean.',
              '% Extends the table with the portfolio claim line and the Cap 3 audit row.',
@@ -335,12 +269,8 @@ def write_admission_audit_tex(table: pd.DataFrame,
                  f"{cap3['budget']:.8f} (systematic SR2 = {cap3['attainable']:.8f}), "
                  f"admission-to-systematic ratio {ratio:.4f} -> "
                  f"{'passes' if ratio <= 1.0 else 'fails'} at kappa=1, {'passes' if ratio <= 0.5 else 'fails'} at kappa=0.5.")
-    return es.write_fragment(lines=lines, file_name=file_name)
+    return es.write_fragment(lines=lines, file_name=file_name, local_path=output_dir)
 
-
-# --------------------------------------------------------------------------
-# tab:factor_construction
-# --------------------------------------------------------------------------
 
 def parse_factor_baskets(inputs) -> Dict[str, Dict]:
     """the manifest's factor_baskets group as {factor: legs, vol_target, rebalancing_freq, vol_span}."""
@@ -396,8 +326,8 @@ def format_basket(factor: str,
     return ' '.join(items)
 
 
-def build_factor_construction(inputs,
-                              empirical_sr: Optional[pd.Series] = None,   # joined from run_factor_history_exhibits
+def build_factor_construction(inputs, anchors,
+                              empirical_sr: Optional[pd.Series] = None,
                               ) -> pd.DataFrame:
     """basket legs, vol target sigma*, long-run input and empirical SR for every factor."""
     baskets = parse_factor_baskets(inputs=inputs)
@@ -406,7 +336,6 @@ def build_factor_construction(inputs,
         raise ValueError(f"factor_baskets and factor_premia disagree, got {sorted(baskets)!r}")
     vol_targets = read_manifest_config(inputs=inputs, group='factor_vols')
     # one source for the long-run input text: the anchors Exhibit 3 used to print
-    anchors = build_nine_factors(inputs=inputs)['anchor']
     rows = {}
     for factor in factors:
         spec = baskets[factor]
@@ -428,26 +357,16 @@ def build_factor_construction(inputs,
     return pd.DataFrame.from_dict(rows, orient='index')
 
 
-def load_empirical_sr(local_path: Optional[Path] = None) -> Optional[pd.Series]:
-    """the empirical Sharpe column of run_factor_history_exhibits if it has been produced, else None."""
-    folder = es.FRAGMENTS_PATH if local_path is None else Path(local_path)
-    file_path = folder / EMPIRICAL_SR_FILE
-    if not file_path.exists():
-        print(f"empirical SR column absent ({file_path.name}); "
-              f"run run_factor_history_exhibits.py first — tab:factor_construction prints a placeholder")
-        return None
-    return pd.read_csv(file_path, index_col=0).iloc[:, 0]
-
-
 def write_factor_construction_tex(table: pd.DataFrame,
+                                  output_dir: Path,
                                   file_name: str = 'exhibit_factor_construction.tex',
                                   ) -> Path:
     """drop-in body for tab:factor_construction."""
-    lines = [f'% ===== tab:factor_construction — regenerated on cma_data snapshot {SNAPSHOT} =====',
-             '% Source: replication/run_snapshot_tables.py. Legs, weights and sigma* from MANIFEST',
+    lines = ['% ===== tab:factor_construction — regenerated from the September 2026 calibration =====',
+             '% Source: replication/run_replication.py. Legs, weights and sigma* from MANIFEST',
              '%   prod_config_snapshot factor_baskets; tickers from LEG_LABELS.',
              '% Long-run input: family Sharpe priors and credit spread anchors of the manifest.',
-             '% Empirical SR joined from run_factor_history_exhibits.py, zero rf; a dash where the factor NAVs are absent.',
+             '% Empirical SR from the same NAV performance calculation as S8, zero rf, a dash where the factor NAVs are absent.',
              '']
     for factor, row in table.iterrows():
         empirical = (r'\textemdash' if np.isnan(row['empirical_sr'])
@@ -458,12 +377,8 @@ def write_factor_construction_tex(table: pd.DataFrame,
         lines.append(f"\t\t\t\t{es.factor_label(factor):<14s} & {row['constituents']} & "
                      f"{target} & {row['long_run_input']} & "
                      f"{empirical} \\\\")
-    return es.write_fragment(lines=lines, file_name=file_name)
+    return es.write_fragment(lines=lines, file_name=file_name, local_path=output_dir)
 
-
-# --------------------------------------------------------------------------
-# tab:factor_returns
-# --------------------------------------------------------------------------
 
 def build_factor_returns(inputs,
                          stress_year: int = 2022,
@@ -525,13 +440,14 @@ def assert_scenario_additivity(inputs) -> float:
 
 
 def write_factor_returns_tex(table: pd.DataFrame,
+                             output_dir: Path,
                              stress_year: int = 2022,
                              upside_year: int = 2023,
                              file_name: str = 'exhibit_factor_returns.tex',
                              ) -> Path:
     """drop-in replacement body for tab:factor_returns."""
-    lines = [f'% ===== tab:factor_returns — regenerated on cma_data snapshot {SNAPSHOT} =====',
-             '% Source: replication/run_snapshot_tables.py, factor_navs.csv (calendar-year',
+    lines = ['% ===== tab:factor_returns — regenerated from the September 2026 calibration =====',
+             '% Source: replication/run_replication.py, factor_navs.csv (calendar-year',
              '%   excess returns) + factor_premia.csv stress/upside columns.',
              '% The stress and upside premia columns are the linearly amortized',
              f'%   5Y bumps Delta f = f_annual / {SCENARIO_HORIZON:.0f}, not base + bump. Verified to',
@@ -554,104 +470,138 @@ def write_factor_returns_tex(table: pd.DataFrame,
     lines.append('%')
     lines.append(f"% Note for the caption: the scenario years are calendar {stress_year} "
                  f"(stress) and {upside_year} (upside).")
-    return es.write_fragment(lines=lines, file_name=file_name)
+    return es.write_fragment(lines=lines, file_name=file_name, local_path=output_dir)
 
 
-# --------------------------------------------------------------------------
-# report
-# --------------------------------------------------------------------------
-
-def run_snapshot_tables_report(snapshot: str = SNAPSHOT,
-                               save_outputs: bool = True,
-                               ) -> Dict[str, pd.DataFrame]:
-    """build all four snapshot tables, print them, and write the tex fragments."""
-    inputs = load_paper_inputs(snapshot=snapshot)
-    print('=' * 78)
-    print(f"Snapshot-only tables, cut {snapshot}")
-    print('=' * 78)
-
-    nine_factors = build_nine_factors(inputs=inputs)
-    print('\n--- tab:nine_factors ---')
-    print(nine_factors.round({'premium_pct': 2, 'vol_pct': 1, 'ratio': 2}).to_string())
-
-    audit = build_admission_audit_table(inputs=inputs)
-    cap3 = build_cap3_audit_row(inputs=inputs)
-    print('\n--- tab:admission_audit (baseline policy w_paper) ---')
-    print(audit.round({'excess_before_alpha_pct': 2, 'w': 2, 'alpha_pct': 2, 'admitted_pct': 2,
-                       'excess_cma_pct': 2, 'share_pct': 0, 'ir': 2}).to_string())
-    print(f"\nportfolio claim sum IR^2 = {cap3['raw_claim']:.3f}; "
-          f"Cap 3 budget at kappa = {cap3['kappa']:.2f} is {cap3['budget']:.3f} "
-          f"(SR2_MATFCMA = {cap3['attainable']:.3f}) -> {cap3['verdict']}; "
-          f"skill share {cap3['skill_share']:.0%}")
-    # cross-check against the table of an earlier draft (bp tolerance, reported only)
-    r2_audit = pd.DataFrame(R2_ADMISSION_AUDIT, index=audit.index)
-    deltas = (audit[['alpha_pct', 'admitted_pct', 'ir']] - r2_audit).abs()
-    print(f"\nmax |earlier draft - regenerated| on the admission-side inputs: "
-          f"alpha {deltas['alpha_pct'].max():.4f} pp, "
-          f"admitted {deltas['admitted_pct'].max():.4f} pp, IR {deltas['ir'].max():.4f} "
-          f"(historical comparison only; the active model is {snapshot})")
-
-    empirical_sr = load_empirical_sr()
-    factor_construction = build_factor_construction(inputs=inputs, empirical_sr=empirical_sr)
-    print('\n--- tab:factor_construction ---')
-    print(factor_construction.round({'net_weight': 2, 'vol_target': 3, 'empirical_sr': 2}).to_string())
-    additivity_gap_bp = assert_scenario_additivity(inputs=inputs)
-
-    # the three configuration-tier tables are written before tab:factor_returns, whose factor
-    # NAVs are licensed: without them build_factor_returns stops with the loader's message
-    if save_outputs:
-        write_nine_factors_tex(table=nine_factors)
-        write_admission_audit_tex(table=audit, cap3=cap3)
-        write_factor_construction_tex(table=factor_construction)
-
-    factor_returns = build_factor_returns(inputs=inputs)
-    print('\n--- tab:factor_returns ---')
-    print(factor_returns.round(2).to_string())
-    recovered = factor_returns.attrs['scenario_recovered_annual_pct'].rename(
-        columns={'stress': 'recovered_stress_pct', 'upside': 'recovered_upside_pct'})
-    print("\nscenario annual returns: NAV-computed versus factor_premia x 5:")
-    print(pd.concat([factor_returns[['annual_stress_pct', 'annual_upside_pct']], recovered],
-                    axis=1).round(6).to_string())
-    print(f"\nde-compounding gap: stress {factor_returns.attrs['stress_gap_bp']:.2e} bp, "
-          f"upside {factor_returns.attrs['upside_gap_bp']:.2e} bp")
-    print(f"scenario additivity gap: {additivity_gap_bp:.2e} bp")
-    r2_annual = pd.DataFrame.from_dict(R2_FACTOR_RETURNS_ANNUAL, orient='index',
-                                       columns=['annual_stress_pct', 'annual_upside_pct'])
-    annual_delta = (factor_returns[r2_annual.columns] - r2_annual)
-    print("\nannual returns of an earlier draft vs regenerated (pp; |delta| > 0.5 is beyond "
-          "that draft's integer print precision):")
-    print(pd.concat([r2_annual.add_prefix('r2_'),
-                     factor_returns[r2_annual.columns].round(2),
-                     annual_delta.round(2).add_prefix('delta_')], axis=1).to_string())
-
-    if save_outputs:
-        write_factor_returns_tex(table=factor_returns)
-    return {'nine_factors': nine_factors, 'admission_audit': audit,
-            'factor_construction': factor_construction, 'factor_returns': factor_returns,
-            'cap3_audit': cap3.to_frame('value')}
+def build_factor_performance(navs: pd.DataFrame) -> pd.DataFrame:
+    """per-factor excess-return performance and vs-Equity regression statistics."""
+    if BENCHMARK_FACTOR not in navs.columns:
+        raise ValueError(f"benchmark factor absent, got {list(navs.columns)!r}")
+    perf_params = PerfParams(freq='ME')
+    table = qis.compute_ra_perf_table_with_benchmark(prices=navs,
+                                                     benchmark=BENCHMARK_FACTOR,
+                                                     perf_params=perf_params)
+    return table[[stat.to_str() for stat in PERF_COLUMNS]].reindex(navs.columns)
 
 
-class LocalTests(str, Enum):
-    ALL_TABLES = 'all_tables'
-    FACTOR_RETURNS_SEMANTICS = 'factor_returns_semantics'
+def format_factor_performance(table: pd.DataFrame) -> pd.DataFrame:
+    """the printed exhibit frame: percent, ratio, and p-value formatting per column."""
+    formatted = pd.DataFrame(index=[es.factor_label(f) for f in table.index])
+    formatted['P.a. return'] = [f"{1e2 * v:.2f}%" for v in table[PerfStat.PA_RETURN.to_str()]]
+    formatted['Vol'] = [f"{1e2 * v:.2f}%" for v in table[PerfStat.VOL.to_str()]]
+    formatted['Sharpe'] = [f"{v:.2f}" for v in table[PerfStat.SHARPE_RF0.to_str()]]
+    formatted['Max DD'] = [f"{1e2 * v:.0f}%" for v in table[PerfStat.MAX_DD.to_str()]]
+    formatted['Skewness'] = [f"{v:.2f}" for v in table[PerfStat.SKEWNESS.to_str()]]
+    formatted['An Alpha'] = [f"{1e2 * v:.2f}%" for v in table[PerfStat.ALPHA_AN.to_str()]]
+    formatted['Beta'] = [f"{v:.2f}" for v in table[PerfStat.BETA.to_str()]]
+    formatted['R2'] = [f"{1e2 * v:.0f}%" for v in table[PerfStat.R2.to_str()]]
+    formatted['p-Alpha'] = [f"{v:.2f}" for v in table[PerfStat.ALPHA_PVALUE.to_str()]]
+    return formatted
 
 
-def run_local_test(local_test: LocalTests) -> None:
-    """Run local tests for development and debugging purposes."""
-    pd.set_option('display.max_rows', 500)
-    pd.set_option('display.max_columns', 500)
-    pd.set_option('display.width', 250)
+def write_factor_performance_tex(table: pd.DataFrame,
+                                 snapshot_tag: str,
+                                 output_dir: Path,
+                                 file_name: str = 'exhibit_risk_factors_perf.tex',
+                                 ) -> Path:
+    """the tb:risk_factors_perf rows: the printed frame of format_factor_performance as a tex fragment.
 
-    if local_test == LocalTests.ALL_TABLES:
-        run_snapshot_tables_report()
+    Percent signs move to the column header of the manuscript table and negative entries
+    print with a math-mode minus.
+    """
+    formatted = format_factor_performance(table=table)
+    lines = [
+        '% ===== tb:risk_factors_perf rows =====',
+        f"% Source: replication/run_replication.py on cma_data snapshot {snapshot_tag}.",
+        '% Columns: factor, p.a. return (%), vol (%), Sharpe (rf=0), max drawdown (%), skewness,',
+        '%   annualized alpha (%), beta and R2 (%) to the Equity factor, p-value of alpha.',
+        '',
+    ]
+    for factor, row in formatted.iterrows():
+        cells = [f"{factor:<14s}"] + [es.tex_number(value) for value in row]
+        lines.append("\t\t\t\t" + ' & '.join(cells) + " \\\\")
+    return es.write_fragment(lines=lines, file_name=file_name, local_path=output_dir)
 
-    elif local_test == LocalTests.FACTOR_RETURNS_SEMANTICS:
-        inputs = load_paper_inputs()
-        print(build_factor_returns(inputs=inputs).round(4).to_string())
 
-    else:
-        raise NotImplementedError(f"{local_test}")
+def build_production_correlation_matrix(inputs) -> pd.DataFrame:
+    """Render the exact frozen risk-model covariance as correlations and volatilities."""
+    covariance = inputs.factor_covar
+    vols = np.sqrt(np.diag(covariance.to_numpy()))
+    correlation = covariance.to_numpy() / np.outer(vols, vols)
+    np.fill_diagonal(correlation, vols)
+    labels = es.factor_labels(covariance.columns)
+    table = pd.DataFrame(correlation, index=labels, columns=labels)
+    table.attrs.update(source='factor_covar.csv', snapshot=inputs.tag,
+                       freq=CORR_FREQ, span=CORR_SPAN)
+    return table
 
 
-if __name__ == '__main__':
-    run_local_test(local_test=LocalTests.ALL_TABLES)
+def write_correlation_matrix_tex(matrix: pd.DataFrame,
+                                 snapshot_tag: str,
+                                 output_dir: Path,
+                                 file_name: str = 'exhibit_risk_factors_corr.tex',
+                                 ) -> Path:
+    """the tb:risk_factors_corr rows: lower-triangular correlations, percent volatilities on the diagonal."""
+    if list(matrix.index) != list(matrix.columns):
+        raise ValueError(f"correlation matrix labels differ by axis, got {list(matrix.index)!r} "
+                         f"and {list(matrix.columns)!r}")
+    lines = [
+        '% ===== tb:risk_factors_corr rows =====',
+        f"% Source: replication/run_replication.py on cma_data snapshot {snapshot_tag}.",
+        '% Lower triangle: EWMA correlations of the risk-model covariance; diagonal: annualized',
+        '%   volatility in percent.',
+        '',
+    ]
+    for i, factor in enumerate(matrix.index):
+        cells = [f"{factor:<14s}"]
+        for j in range(len(matrix.columns)):
+            if j < i:
+                cells.append(es.tex_number(f"{matrix.iat[i, j]:.2f}"))
+            elif j == i:
+                cells.append(f"{1e2 * matrix.iat[i, i]:.1f}\\%")   # annualized volatility
+            else:
+                cells.append('')
+        lines.append("\t\t\t\t" + ' & '.join(cells) + " \\\\")
+    return es.write_fragment(lines=lines, file_name=file_name, local_path=output_dir)
+
+
+def build(inputs, selected, run):
+    """Use NAVs only for the historical exhibits and the licensed S3 column."""
+    panels = {}
+    folder = run.figures
+    if selected.keys() & {"3", "S3"}:
+        premia = build_factor_premia(inputs, run.snapshot)
+    if "3" in selected:
+        table = premia
+        write_factor_premia_tex(table, folder)
+        panels["3"] = {"factors": table}
+    if "5" in selected:
+        audit = build_admission_audit_table(inputs)
+        cap = build_cap3_audit_row(inputs)
+        write_admission_audit_tex(audit, cap, folder)
+        panels["5"] = {"sleeves": audit, "cap3": cap}
+    if "8" in selected:
+        returns = build_factor_returns(inputs)
+        assert_scenario_additivity(inputs)
+        write_factor_returns_tex(returns, folder)
+        panels["8"] = {"scenarios": returns}
+    sharpe = None
+    if run.full and selected.keys() & {"S3", "S8"}:
+        period = TimePeriod(HISTORY_START, inputs.manifest["valuation_date"])
+        navs = period.locate(inputs.require_panel("factor_navs").asfreq("B", method="ffill"))
+        performance = build_factor_performance(navs)
+        sharpe = performance[PerfStat.SHARPE_RF0.to_str()]
+        if "S8" in selected:
+            write_factor_performance_tex(performance, inputs.tag, folder)
+            panels["S8"] = {"performance": performance}
+    if "S3" in selected:
+        table = build_factor_construction(inputs, premia["anchor"], empirical_sr=sharpe)
+        write_factor_construction_tex(table, folder)
+        if sharpe is None:
+            table = table.drop(columns="empirical_sr")
+        panels["S3"] = {"factors": table}
+    if "S9" in selected:
+        matrix = build_production_correlation_matrix(inputs)
+        write_correlation_matrix_tex(matrix, inputs.tag, folder)
+        panels["S9"] = {"matrix": matrix}
+    return panels
