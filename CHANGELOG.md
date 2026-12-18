@@ -6,13 +6,12 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
-## [Unreleased]
+## [0.8.0] - 2026-12-18
 
-### Changed
-
-- Require Python 3.11.5 or newer so dependency updates can resolve QIS 6.1 and later.
-
-## [0.8.0] - 2026-12-14
+Residual covariance can now be shrunk toward its diagonal without changing
+individual residual variances. The default estimator is unchanged. This release
+also includes the fund track record tools described under 0.7.0, which was
+not published separately on PyPI.
 
 ### Added
 
@@ -22,6 +21,10 @@ change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
   covariance and one gives the diagonal. Existing defaults are unchanged.
 - Snapshots expose the applied fraction through `residual_shrinkage` and retain
   the effective correlation weight in the existing payload schema.
+
+### Changed
+
+- Require Python 3.11.5 or newer so dependency updates can resolve QIS 6.1 and later.
 
 ## [0.7.0] - 2026-11-28
 
