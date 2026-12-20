@@ -663,15 +663,18 @@ the model and its applications, and the estimator it builds on:
   volume  = {52},
   number  = {4},
   pages   = {86--120},
+  doi     = {10.3905/jpm.2025.1.806},
+  url     = {https://eprints.pm-research.com/17511/143431/index.html}
 }
 
 @article{SeppHansenKastenholz2027MATF,
-  author  = {Sepp, Artur and Hansen, Emilie and Kastenholz, Mika},
+  author  = {Sepp, Artur and Hansen, Emilie H. and Kastenholz, Mika},
   title   = {Capital Market Assumptions and Strategic Asset Allocation Using
              Multi-Asset Tradable Factors},
   journal = {The Journal of Portfolio Management},
   year    = {2027},
-  note    = {Forthcoming. SSRN 6785958, https://ssrn.com/abstract=6785958}
+  note    = {Forthcoming. Preprint DOI 10.2139/ssrn.6785958},
+  url     = {https://ssrn.com/abstract=6785958}
 }
 
 @article{SeppKastenholz2026factorlasso,

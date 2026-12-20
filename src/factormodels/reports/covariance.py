@@ -8,7 +8,9 @@ Reference:
     Sepp A., Ossa I., and Kastenholz M. (2026),
     "Robust Optimization of Strategic and Tactical Asset Allocation for Multi-Asset Portfolios",
     The Journal of Portfolio Management, 52(4), 86-120.
-    Available at https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5250221
+    DOI: 10.3905/jpm.2025.1.806
+    Publisher: https://eprints.pm-research.com/17511/143431/index.html
+    Preprint: https://ssrn.com/abstract=5250221
 
 Purpose: Render completed covariance, cluster and residual diagnostics.
 Inputs: Completed snapshots or RollingFactorModel plus plotting and output settings.
