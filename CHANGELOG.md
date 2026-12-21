@@ -6,6 +6,13 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
+## [0.8.0.post1] - 2026-12-21
+
+### Fixed
+
+- Link directly to the [documentation](https://factormodels.readthedocs.io/en/latest/) from PyPI.
+  This post-release leaves the public API, calculations and dependencies unchanged.
+
 ## [0.8.0] - 2026-12-18
 
 Residual covariance can now be shrunk toward its diagonal without changing
