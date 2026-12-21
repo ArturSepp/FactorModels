@@ -673,7 +673,7 @@ the model and its applications, and the estimator it builds on:
              Multi-Asset Tradable Factors},
   journal = {The Journal of Portfolio Management},
   year    = {2027},
-  note    = {Forthcoming. Preprint DOI 10.2139/ssrn.6785958},
+  note    = {Forthcoming. Supplement DOI 10.2139/ssrn.6785958},
   url     = {https://ssrn.com/abstract=6785958}
 }
 
