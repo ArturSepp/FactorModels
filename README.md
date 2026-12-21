@@ -650,7 +650,7 @@ the model and its applications, and the estimator it builds on:
   author  = {Sepp, Artur},
   title   = {factormodels: Factor construction, GLS premia, capital market assumptions and factor covariance estimation},
   year    = {2026},
-  version = {0.8.0},
+  version = {0.8.0.post1},
   url     = {https://github.com/ArturSepp/FactorModels},
 }
 
