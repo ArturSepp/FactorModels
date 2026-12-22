@@ -6,6 +6,11 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
+## [Unreleased]
+
+- Require Docutils 0.23.1 or later to address CVE-2026-144963 and CVE-2026-144966.
+  Documentation builds use Python 3.13. Runtime Python support is unchanged.
+
 ## [0.8.0.post2] - 2026-12-21
 
 ### Fixed
