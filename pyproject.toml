@@ -40,7 +40,13 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-docs = ["sphinx>=7.2", "myst-parser>=2.0", "furo>=2024.1.29"]
+# Sphinx 9.2 supports patched Docutils and requires Python 3.13 for documentation.
+docs = [
+    "docutils>=0.23.1; python_version >= '3.13'",
+    "sphinx>=9.2; python_version >= '3.13'",
+    "myst-parser>=5.2.1; python_version >= '3.13'",
+    "furo>=2024.1.29; python_version >= '3.13'",
+]
 
 [project.urls]
 Homepage = "https://github.com/ArturSepp/FactorModels"
@@ -112,6 +118,6 @@ known_first_party = ["factormodels"]
 [tool.deptry.per_rule_ignores]
 # Rendering is delegated to QIS; Sphinx and its extensions are build-time tools.
 # Pillow is an explicit security floor for the transitive rendering dependency.
-DEP002 = ["matplotlib", "pillow", "sphinx", "myst-parser", "furo"]
+DEP002 = ["matplotlib", "pillow", "docutils", "sphinx", "myst-parser", "furo"]
 # Source-adjacent tests are shipped for the explicit installed-wheel test command.
 DEP004 = ["pytest"]

@@ -127,12 +127,15 @@ jobs:
       - name: Install uv and Python
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           version: "0.12.23"
       - name: Sync documentation environment
-        run: uv sync --locked --extra docs --extra riskbudget --group test
+        run: uv sync --locked --extra docs --extra riskbudget --group test --no-install-package docutils
       - name: Install the selected FM candidate for the complete analytical bundle
-        run: uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" .integration/factormodels
+        # Use FM's patched documentation requirements with the pinned consumer source.
+        run: |
+          uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" ".integration/factormodels[docs]"
+          uv pip check --python "$UV_PROJECT_ENVIRONMENT/bin/python"
       - name: Check every human-authored source
         run: uv run --no-sync python tools/check_docs.py --source-all
       - name: Test documentation, examples and installation contracts

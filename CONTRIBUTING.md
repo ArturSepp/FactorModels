@@ -43,7 +43,7 @@ On Windows, use PowerShell and an external environment under `C:\Python`:
 ```powershell
 $env:FM_SOURCE = (Get-Location).Path
 $env:FM_WORK = Join-Path $env:LOCALAPPDATA ('FactorModels\contributor-' + [guid]::NewGuid().ToString('N'))
-$env:UV_PROJECT_ENVIRONMENT = 'C:\Python\FactorModelsContributor312'
+$env:UV_PROJECT_ENVIRONMENT = 'C:\Python\FactorModelsContributor313'
 $env:UV_CACHE_DIR = Join-Path $env:FM_WORK 'cache\uv'
 $env:PYTHONPYCACHEPREFIX = Join-Path $env:FM_WORK 'cache\python'
 $env:NUMBA_CACHE_DIR = Join-Path $env:FM_WORK 'cache\numba'
@@ -60,7 +60,7 @@ already in use. Do not sync an unrelated or frozen historical environment.
 After the setup block, these commands work in either shell:
 
 ```console
-uv sync --locked --python 3.12 --group test --group lint --extra docs
+uv sync --python 3.13 --locked --group test --group lint --extra docs
 uv run --no-sync ruff check src tests tools
 uv run --no-sync interrogate
 uv run --no-sync deptry src
