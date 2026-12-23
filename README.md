@@ -168,7 +168,7 @@ should follow the [migration guide](docs/migration.md).
 python -m pip install factormodels
 ```
 
-The current source requires Python ≥ 3.11.5, `factorlasso` ≥ 1.0.4.post1 (MIT), `qis` ≥ 5.38.1, and
+The current source requires Python ≥ 3.11.5, `factorlasso` ≥ 1.0.4.post1 (MIT), `qis` ≥ 6.4.1, and
 numpy / pandas / scipy / matplotlib. For a source checkout, use `python -m pip install .`.
 Dependency licences are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the
 [dependency licensing notes](docs/licensing.md).
