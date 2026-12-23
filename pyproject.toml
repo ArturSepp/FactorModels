@@ -35,7 +35,7 @@ dependencies = [
     "matplotlib>=3.8",
     # Pillow 13 fixes the image-processing advisories affecting earlier releases.
     "pillow>=13.0.0",
-    "qis>=5.38.1",
+    "qis>=6.4.1",
     "factorlasso>=1.0.4.post1",
 ]
 
