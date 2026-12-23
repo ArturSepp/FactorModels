@@ -5,6 +5,8 @@
 Implemented in [FactorModels](https://github.com/ArturSepp/FactorModels).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/FactorModels/blob/main/CITATION.cff).
 
+[Publications and BibTeX](https://artursepp.github.io/ArturSepp/publications/?utm_source=github&utm_medium=readme&utm_campaign=FactorModels&utm_content=publications) · [Research, talks and slides](https://artursepp.com/research/?utm_source=github&utm_medium=readme&utm_campaign=FactorModels&utm_content=research)
+
 **Factor construction, GLS premia, capital market assumptions and factor covariance estimation
 — multi-asset factor models in Python from tradable instruments and observed levels to
 point-in-time loadings, covariance and provider-implied factor premia.**
