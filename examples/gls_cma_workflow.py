@@ -7,6 +7,7 @@ requires an explicit --output directory; the log-return example is not converted
 """
 
 from enum import Enum
+import sys
 
 import argparse
 import json
@@ -153,29 +154,35 @@ class Locals(Enum):
     """Named offline workflows; integer values remain accepted for existing callers."""
 
     SYNTHETIC = 1
+    AUDIT = 2
 
 
-def run_local(local: Locals | int = Locals.SYNTHETIC):
+def run_local(local: Locals | int = Locals.SYNTHETIC, *, output=None):
     """Run the offline arithmetic demonstration, preserving the GLS result interface."""
     local = Locals(local)
-    if local != Locals.SYNTHETIC:
-        raise ValueError('The synthetic GLS example supports only case 1.')
+    if local is Locals.AUDIT:
+        if __name__ == '__main__' and len(sys.argv) > 1:
+            output = _cli_output()
+        result = arithmetic_example()
+        print(result["audit"].factors[["calibrated_premium", "implied_premium"]])
+        if output:
+            persist_example(result, output)
+        return result["audit"]
     completed = arithmetic_example()
     print(pd.DataFrame({f"alpha_{w:g}": value.premia for w, value in completed["views"].items()}))
     print(completed["premia"].factors[["estimate", "lower", "upper", "variance_inflation"]])
     return completed["premia"]
 
 
-def main() -> None:
-    """Compute offline; only an explicit output option writes the completed report."""
+def _cli_output():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="New directory for arithmetic GLS/CMA tables and PDF")
-    args = parser.parse_args()
-    result = arithmetic_example()
-    print(result["audit"].factors[["calibrated_premium", "implied_premium"]])
-    if args.output:
-        persist_example(result, args.output)
+    return parser.parse_args().output
 
 
-if __name__ == "__main__":
-    main()
+def run_cli():
+    return run_local(local=Locals.AUDIT, output=_cli_output())
+
+
+if __name__ == '__main__':
+    run_local(local=Locals.AUDIT)

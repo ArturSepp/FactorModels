@@ -116,10 +116,10 @@ def test_arithmetic_cli_does_not_persist_without_output(monkeypatch, capsys):
     namespace = runpy.run_path(str(ROOT / "examples" / "gls_cma_workflow.py"))
     def forbidden(*args, **kwargs):
         raise AssertionError("arithmetic example persisted without an explicit output")
-    main = namespace["main"]
-    monkeypatch.setitem(main.__globals__, "persist_example", forbidden)
+    run_cli = namespace["run_cli"]
+    monkeypatch.setitem(run_cli.__globals__, "persist_example", forbidden)
     monkeypatch.setattr("sys.argv", ["gls_cma_workflow.py"])
-    main()
+    run_cli()
     assert "calibrated_premium" in capsys.readouterr().out
 
 
@@ -128,11 +128,11 @@ def test_reference_cli_defaults_to_load_only(monkeypatch, capsys):
     namespace = runpy.run_path(str(ROOT / "examples" / "reference_workflows.py"))
     def forbidden(*args, **kwargs):
         raise AssertionError("load-only entry point attempted another action")
-    main = namespace["main"]
+    run_cli = namespace["run_cli"]
     for name in ("inspect_fit", "persist_example", "acquire_proxy_prices"):
-        monkeypatch.setitem(main.__globals__, name, forbidden)
+        monkeypatch.setitem(run_cli.__globals__, name, forbidden)
     monkeypatch.setattr("sys.argv", ["reference_workflows.py"])
-    main()
+    run_cli()
     assert "Loaded 121 factor observations" in capsys.readouterr().out
 
 
@@ -141,10 +141,10 @@ def test_reference_cli_fit_does_not_persist_without_output(monkeypatch, capsys):
     namespace = runpy.run_path(str(ROOT / "examples" / "reference_workflows.py"))
     def forbidden(*args, **kwargs):
         raise AssertionError("reference example persisted without explicit output")
-    main = namespace["main"]
-    monkeypatch.setitem(main.__globals__, "persist_example", forbidden)
+    run_cli = namespace["run_cli"]
+    monkeypatch.setitem(run_cli.__globals__, "persist_example", forbidden)
     monkeypatch.setattr("sys.argv", ["reference_workflows.py", "--fit"])
-    main()
+    run_cli()
     assert "available: arithmetic forecast approximation" in capsys.readouterr().out
 
 
@@ -176,7 +176,7 @@ def test_reference_csv_cli_uses_yaml_and_direct_log_estimation(tmp_path, monkeyp
                                      "--asset-prices", "assets.csv", "--fit"])
     before = {p.relative_to(tmp_path): p.read_bytes() for p in tmp_path.rglob("*") if p.is_file()}
     try:
-        namespace["main"]()
+        namespace["run_cli"]()
     finally:
         get_paths.cache_clear()
     assert len(calls) == 1
@@ -208,13 +208,13 @@ def test_reference_cli_rejects_incomplete_or_conflicting_inputs(arguments, monke
         """Reject side effects before argument validation."""
         raise AssertionError("invalid arguments must fail before actions")
 
-    main = namespace["main"]
+    run_cli = namespace["run_cli"]
     for name in ("inspect_fit", "synthetic_prices", "acquire_proxy_prices", "persist_example"):
-        monkeypatch.setitem(main.__globals__, name, forbidden)
+        monkeypatch.setitem(run_cli.__globals__, name, forbidden)
     monkeypatch.setattr(pd, "read_csv", forbidden)
     monkeypatch.setattr("sys.argv", ["reference_workflows.py", *arguments])
     with pytest.raises(SystemExit) as error:
-        main()
+        run_cli()
     assert error.value.code == 2
 
 

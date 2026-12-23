@@ -8,6 +8,7 @@ No acquisition, fitting on load, or persistence occurs implicitly.
 from __future__ import annotations
 
 from enum import Enum
+import sys
 
 import argparse
 import json
@@ -259,13 +260,18 @@ class Locals(Enum):
 
     SYNTHETIC = 1
     OFFLINE_PROXY = 2
+    LOAD_ONLY = 3
 
 
-def run_local(local: Locals | int = Locals.SYNTHETIC) -> dict:
+def run_local(local: Locals | int = Locals.SYNTHETIC) -> dict | tuple:
     """Run synthetic fit (1) or offline proxy construction/fit (2), returning objects."""
     local = Locals(local)
-    if local not in (Locals.SYNTHETIC, Locals.OFFLINE_PROXY):
-        raise ValueError("local must be Locals.SYNTHETIC (1) or Locals.OFFLINE_PROXY (2)")
+    if local is Locals.LOAD_ONLY:
+        if __name__ == '__main__' and len(sys.argv) > 1:
+            return run_cli()
+        factors, assets = synthetic_prices()
+        print(f"Loaded {len(factors)} factor observations")
+        return factors, assets
     result = inspect_fit(*(synthetic_prices() if local == Locals.SYNTHETIC else public_proxy_prices()))
     print(result["snapshot"].asset_covariance)
     return result
@@ -292,7 +298,7 @@ def acquire_proxy_prices() -> pd.DataFrame:
     return prices
 
 
-def main() -> None:
+def run_cli() -> None:
     """Load only by default; fitting and writing each require their own option."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--factor-prices", type=Path, help="Dated monthly USD total-return factor NAV CSV")
@@ -326,5 +332,5 @@ def main() -> None:
             persist_example(result, args.output)
 
 
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    run_local(local=Locals.LOAD_ONLY)

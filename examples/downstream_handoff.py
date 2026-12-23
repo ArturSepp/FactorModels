@@ -46,5 +46,5 @@ def run_local(local: Locals | int = Locals.SYNTHETIC) -> dict:
             "risk_model": risk, "tracking_error": tracking_error}
 
 
-if __name__ == "__main__":
-    run_local()
+if __name__ == '__main__':
+    run_local(local=Locals.SYNTHETIC)

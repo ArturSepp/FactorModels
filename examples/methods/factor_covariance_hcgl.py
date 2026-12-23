@@ -161,7 +161,7 @@ def residual_block(data: CurrentFactorCovarData, rho: float) -> np.ndarray:
     return vols[:, None] * ((1 - rho) * np.eye(len(vols)) + rho * corr) * vols[None, :]
 
 
-def main() -> None:
+def run_example() -> None:
     """Check the FM completed object, selected risk policy and chronological estimates."""
     factor_prices, buckets = simulated_panel(SEED)
     assert factor_prices.shape == (241, 4) and buckets['ME'].shape == (240, 5)
@@ -337,8 +337,8 @@ def run_local(local: Locals | int = Locals.SYNTHETIC):
     local = Locals(local)
     if local != Locals.SYNTHETIC:
         raise ValueError('Only local=1 is supported')
-    return main()
+    return run_example()
 
 
 if __name__ == '__main__':
-    run_local()
+    run_local(local=Locals.SYNTHETIC)

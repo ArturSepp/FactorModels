@@ -15,7 +15,7 @@ from factorlasso import LassoModel, LassoModelType
 from factormodels.gls_diagnostic import infer_factor_premia
 
 
-def main():
+def run_example():
     """Fit synthetic histories and independently check premia and confidence intervals."""
     rng = np.random.default_rng(42)
     dates = pd.date_range("2006-09-30", periods=241, freq="ME")
@@ -78,8 +78,8 @@ def run_local(local: Locals | int = Locals.SYNTHETIC):
     local = Locals(local)
     if local != Locals.SYNTHETIC:
         raise ValueError('Only local=1 is supported')
-    return main()
+    return run_example()
 
 
-if __name__ == "__main__":
-    run_local()
+if __name__ == '__main__':
+    run_local(local=Locals.SYNTHETIC)
