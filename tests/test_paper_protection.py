@@ -21,6 +21,7 @@ SPEC.loader.exec_module(paper_paths)
 
 # Private paths that must stay ignored whether or not they exist in this checkout.
 PRIVATE_SAMPLES = (
+    "projects/policy_probe/run.py",
     "papers/new_workspace_file.md",
     "papers/achievable_sharpe_faj_2026/replication/run_any.py",
     "papers/cma_data/README.md",
@@ -58,7 +59,7 @@ def _git(*args: str, stdin: bytes | None = None, check: bool = True) -> list[str
 def test_only_listed_paper_files_are_tracked():
     """Check NUL-delimited index paths in normal checkouts and linked worktrees against the list."""
     _require_checkout()
-    tracked = set(_git("ls-files", "-z", "--", "papers"))
+    tracked = set(_git("ls-files", "-z", "--", "papers", "projects"))
     listed = set(paper_paths.read_public_paths(ROOT))
     assert tracked <= listed, sorted(tracked - listed)
 

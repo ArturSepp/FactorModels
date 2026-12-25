@@ -1,5 +1,9 @@
 # Paper workspaces
 
+This contract covers manuscripts with a venue. Work before a venue belongs in
+the untracked `projects/` folder. Repository tests do not import from `papers/`
+or `projects/`. Each workspace keeps its tests in `replication/tests/`.
+
 The repository instructions control package ownership and external environments.
 MATF-CMA (`matf_cma_jpm_2026`) and FAJ (`achievable_sharpe_faj_2026`) are local research
 workspaces. Only the files of public_paths.txt are public: the MATF-CMA replication of the

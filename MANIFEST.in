@@ -9,5 +9,6 @@ include tools/architecture_debt.json
 recursive-include src *.md
 prune agents
 prune papers
+prune projects
 global-exclude *.pyc
 global-exclude *.pyo
