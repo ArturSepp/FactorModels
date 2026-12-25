@@ -169,6 +169,16 @@ supplemental notices, `CITATION.cff`, the README citation and `CHANGELOG.md`.
 Version metadata must agree. Keep generated analyses and private inputs out of
 source distributions and the public repository.
 
+## Paper and project workspaces
+
+Follow `$oss-quant-stack` A7 for the distinction between manuscripts with a venue
+and work in `projects/`, and for the boundary between repository and workspace tests.
+
+```
+papers/    manuscripts with a venue and their replication
+projects/  untracked working papers and research projects; never staged
+```
+
 ## Generated shared instructions
 
 The block below is generated from the maintainer's shared instruction source.

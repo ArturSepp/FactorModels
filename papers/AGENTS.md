@@ -1,5 +1,9 @@
 # Paper workspaces
 
+This contract covers manuscripts with a venue. Work before a venue belongs in
+the untracked `projects/` folder. Repository tests do not import from `papers/`
+or `projects/`. Each workspace keeps its tests in `replication/tests/`.
+
 Follow the [repository instructions](../AGENTS.md) for package ownership and
 external environments. The [paper index](README.md) describes the two studies.
 
