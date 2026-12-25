@@ -1,34 +1,49 @@
 # Paper workspaces
 
-The repository instructions control package ownership and external environments.
-MATF-CMA (`matf_cma_jpm_2026`) and FAJ (`achievable_sharpe_faj_2026`) are local research
-workspaces. Only the files of public_paths.txt are public: the MATF-CMA replication of the
-configuration tier and the loader modules of cma_data. No manuscript, evidence, licensed
-input, presentation, private correspondence or FAJ file is approved for redistribution.
-Never force-add a file. A new public file needs the owner's approval; then add it to
-public_paths.txt, run `python tools/paper_public_paths.py --write`, and keep
-tests/test_paper_protection.py passing. A public file imports only released packages and
-other listed files. Both workspaces are excluded from wheels and source archives.
+Follow the [repository instructions](../AGENTS.md) for package ownership and
+external environments. The [paper index](README.md) describes the two studies.
 
-Preserve the existing paper, drafts, presentations, private, replication and agents
-sections, including historical layouts and immutable evidence. Existing paper-specific
-agent records remain private; repository-wide migration records belong in root agents/.
-Do not rewrite frozen archives, numerical outputs, seeds or historical provenance.
+## Where work belongs
 
-Shared `cma_data` now resides under FactorModels/papers/cma_data, following the
-25 October 2026 authorised private relocation and model-CMA refresh. Both papers
-use their ignored settings.yaml CMA_DATA_PATH. Keep immutable historical cuts
-unchanged; new calibrations receive new tags. Do not duplicate the shared source
-inside either paper. MATF-CMA uses the latest Q3 model cut, model CMAs only with no
-discretionary overlay; FAJ retains its existing numerical cut until its separately
-requested refresh. Optimisation calls remain in OptimalPortfolios. Paper workflows may
-consume OptimalPortfolios and private downstream packages; FactorModels library code
-must not import those consumers or paper modules.
+- `tpa/` is the private workspace for the total portfolio approach (TPA) study.
+  Use `tpa/paper/` for the current manuscript and exhibits, `tpa/replication/`
+  for the five-year study and `tpa/agents/` for its research records.
+  The earlier FAJ v5, v7 and v9 manuscripts now live in `tpa/paper/drafts/`.
+  Preserve each PDF, TeX source, figure and local style file together. These
+  are historical drafts. There is no separate replication or refresh step for them.
+- `matf_cma_jpm_2026/` remains the MATF-CMA article and supplement workspace.
+  Follow its [replication guide](matf_cma_jpm_2026/replication/README.md).
+  Public mode uses the included data. Full mode requires a licensed snapshot
+  supplied explicitly with `--snapshot`.
+- `cma_data/` holds the shared loaders and private snapshots. Keep a single
+  shared copy. Preserve each study's recorded inputs and calibration. Give
+  new calibrations distinct tags and leave existing snapshots unchanged.
 
-Run the two replication suites in separate processes from C-local source exports.
-The approved composed interpreter for this relocation is
-C:/Python/FactorModelsPapers312/Scripts/python.exe; use it read-only and preserve all
-historical environments. Dot-source Enter-AgentRepo.ps1 for FactorModels first, route
-cache and temporary output to AGENT_LOCAL_ROOT, and never rebuild exhibits in OneDrive.
-Record baseline failures separately from relocation regressions and compare immutable
-file hashes before and after. A folder move does not authorise a numerical refresh.
+## Publication and preservation
+
+[public_paths.txt](public_paths.txt) lists every public file under `papers/`.
+Keep TPA entirely private. Never force-add manuscripts, drafts, licensed inputs,
+private evidence, presentations, correspondence or agent records. New public paths
+require the owner's approval. After approval, update the list, run
+`tools/paper_public_paths.py --write` with the registered FactorModels interpreter
+and check `tests/test_paper_protection.py`. Public paper files may import only
+released packages and other listed files. Exclude all paper files from wheels
+and source distributions.
+
+Keep repository-wide migration records in the repository's ignored `agents/`
+directory. Preserve historical layouts, dated plans, receipts, numerical outputs
+and seeds. Paper workflows may use OptimalPortfolios for optimisation and private
+downstream packages for research. FactorModels library code must not import
+paper modules or downstream consumers.
+
+## Local execution
+
+Dot-source `Enter-AgentRepo.ps1` for FactorModels before manual checks. Use separate
+processes and local source exports outside OneDrive. Route caches, temporary files
+and generated exhibits to the appropriate `AGENT_LOCAL_ROOT`.
+
+For MATF-CMA use the approved read-only paper environment at
+`C:/Python/FactorModelsPapers312/Scripts/python.exe`. For TPA follow the private
+`tpa/replication/README.md` and the dated launcher for the study's Rosaa interpreter,
+pinned dependencies and input paths. Preserve historical environments. A workspace
+move does not authorise a refit or a change to numerical results.

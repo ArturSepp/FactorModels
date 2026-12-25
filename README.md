@@ -209,6 +209,10 @@ and scenario analysis using macro data.
 | Sepp, A., Hansen, E. and Kastenholz, M. (2027), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [SSRN 6785958](https://ssrn.com/abstract=6785958) | Factor premia inferred from provider forecasts by GLS on the fitted loadings, the arithmetic/log bridge `annual_arithmetic_from_log`, and the CMA audit of the Sharpe ratio the forecasts imply under the fitted covariance | [GLS factor premia](docs/gls_factor_premia.md), [CMA diagnostics](docs/cma_diagnostics.md) |
 | Sepp, A. and Kastenholz, M. (2026), *factorlasso: Sparse Multi-Output Regression with Cluster-Grouped Sign Constraints in Python*, submitted to the Journal of Statistical Software | The estimator behind every loading: sign constraints, priors and cluster penalties | [`factorlasso`](https://github.com/ArturSepp/factorlasso) |
 
+The [research papers guide](papers/README.md) describes the
+[public MATF-CMA replication](papers/matf_cma_jpm_2026/replication/README.md)
+and the separate, private total portfolio approach (TPA) study.
+
 ## Overview
 
 `factormodels` adds the financial model around the `factorlasso` estimator: factor definitions

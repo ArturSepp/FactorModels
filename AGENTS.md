@@ -15,6 +15,15 @@ canonical `factormodels` interface without retired-package forwarding modules or
 an OptimalPortfolios compatibility extra. Numerical changes require explicit
 authorisation and independent reference evidence.
 
+## Research papers
+
+Follow [the paper workspace rules](papers/AGENTS.md) for work under `papers/`.
+Use `papers/tpa/` for the private total portfolio approach (TPA) study. Its
+`paper/drafts/` directory holds the earlier manuscripts and their LaTeX assets.
+Keep that history with TPA. The MATF-CMA study remains in `papers/matf_cma_jpm_2026/`.
+Only paths listed in [the public file list](papers/public_paths.txt) belong in Git.
+Keep paper code and data out of the library and package distributions.
+
 ## Environment and outputs
 
 The user authorized Stage 8 publication and activation on 2026-11-19. Publish the

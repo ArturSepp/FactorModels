@@ -5,12 +5,17 @@
 Software: [FactorModels](https://github.com/ArturSepp/FactorModels).
 Citation: [CITATION.cff](https://github.com/ArturSepp/FactorModels/blob/main/CITATION.cff).
 
-The maintainer's local workspace holds two companion studies:
+FactorModels supports two companion studies. The [MATF-CMA replication guide](matf_cma_jpm_2026/replication/README.md)
+is the starting point for readers using the public repository.
 
-| Local directory | Subject | Public status |
+| Local directory | Subject | Availability |
 | --- | --- | --- |
-| `matf_cma_jpm_2026/` | Tradable factors, capital market assumptions and strategic allocation | Replication of the configuration tier public; manuscript, evidence and licensed inputs private |
-| `achievable_sharpe_faj_2026/` | Achievable Sharpe, factor access and universe selection | Entirely ignored; no redistribution approved |
+| `matf_cma_jpm_2026/` | Multi-asset tradable factors, capital market assumptions and strategic allocation | Public replication code and reference data. Full replication requires licensed histories. |
+| `tpa/` | Total portfolio approach (TPA), delegation of active risk and implementation with funds | Private manuscript, exhibits and five-year study. |
+
+The earlier FAJ v5, v7 and v9 manuscripts are now part of the TPA draft history.
+The local index in `tpa/paper/drafts/README.md` lists each PDF, its LaTeX source
+and the accompanying figures. All current work on that study belongs in `tpa/`.
 
 [public_paths.txt](public_paths.txt) lists every public file under this directory, one per
 line. Every other path here is ignored and absent from public checkouts, and no paper file
@@ -18,15 +23,13 @@ enters the package distributions. `tools/paper_public_paths.py` writes the ignor
 from the list; `tests/test_paper_protection.py` checks that the tracked files, the ignore
 rules and the imports of the public files agree with it.
 
-The [MATF-CMA replication guide](matf_cma_jpm_2026/replication/README.md) maps each
-article and supplement exhibit to the [single runner](matf_cma_jpm_2026/replication/run_replication.py).
+The [MATF-CMA runner](matf_cma_jpm_2026/replication/run_replication.py) produces the
+article and supplement exhibits from the selected inputs.
 The public snapshot reproduces 14 manuscript files and checks 12 reference tables.
 The full run uses licensed inputs to complete five panels and generate all 17 files.
 The paper calls FactorModels for factor analytics and OptimalPortfolios for allocation.
 These paper dependencies stay outside the FactorModels library.
 
-The shared `cma_data` layer resides in this directory. Its loader modules are public; its
-snapshots, licensed histories and local exporter stay private. Local utilities can use their own settings. The MATF-CMA
-runner selects a specific snapshot explicitly. Immutable snapshots retain their provenance; MATF-CMA and
-FAJ pin their numerical vintages independently. Historical inputs and outputs remain
-preserved. See [AGENTS.md](AGENTS.md) for preservation and execution rules.
+The shared [CMA loaders](cma_data/) are public. The licensed histories, private
+snapshots and local exporter remain private. MATF-CMA and TPA each use their own
+recorded inputs. See [AGENTS.md](AGENTS.md) for preservation and execution rules.
