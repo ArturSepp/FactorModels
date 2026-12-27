@@ -37,6 +37,7 @@ module is supplied.
 | FL → FM | Fitted statistical state and covariance containers; FM retains diagnostics and conventions |
 | FM → OP | Selected annual asset covariance, supplied alphas and optional prepared factor/uncertainty inputs |
 | FM → QIS | Existing `qis.RiskModel` from `snapshot.to_risk_model()` |
+| FM → PrivateAssets | Loadings of one asset as a labelled Series; no covariance |
 | OP → QIS | Accepted labelled weights, benchmark, dates and supplied risk model |
 | FM → method report | Completed GLS/CMA/covariance result; rendering does not refit |
 
@@ -51,3 +52,40 @@ explicitly requested and labelled; unsupported native-point stress coordinates
 are not silently converted to percent. General stress, backtesting and portfolio
 reports belong to QIS. Method-specific factor reports remain in FM and use its
 plotting primitives. No new QIS API is introduced here.
+
+## PrivateAssets
+
+[PrivateAssets](https://github.com/ArturSepp/privateassets) does not import
+FactorModels. Install both `factormodels` and `privateassets[factors]` in the
+calling workflow.
+
+Fit the snapshot at the ledger's last reporting date using the same factor
+levels you pass to `estimate_matf_alpha` as `factor_levels`. Use the return
+series whose exposures you want to estimate as the response. For the panel
+itself, use `MatfResult.unsmoothed_returns`, labelled `PE` below. Pass
+`snapshot.loadings.loc[asset]` as `beta` to price the panel with those loadings.
+
+Leave `sigma_by_period` unset so PrivateAssets requests quarterly covariance
+matrices from [FactorLasso](https://github.com/ArturSepp/factorlasso) using
+the same factor levels. Snapshot covariances are annual, while
+`sigma_by_period` requires quarterly units. Snapshots begin only when the
+asset can be fitted, so a vintage that starts before the first available
+matrix can remain unpriced.
+
+The FactorModels tests do not run this example because FactorModels does
+not install `privateassets`.
+
+```python
+from factorlasso import LassoModel
+from factormodels import FactorCovarEstimator
+from privateassets.matf import estimate_matf_alpha
+
+first = estimate_matf_alpha(cf=cf, navs=navs, factor_levels=factor_levels, rf_rate=rf_rate)
+asset_returns = first.unsmoothed_returns.rename("PE").to_frame()
+
+estimator = FactorCovarEstimator(lasso_model=LassoModel(span=36), factor_returns_freq="ME", factor_covar_span=60)
+snapshot = estimator.fit_current(factor_levels, {"QE": asset_returns}, cutoff=asset_returns.index[-1])
+
+result = estimate_matf_alpha(cf=cf, navs=navs, factor_levels=factor_levels, rf_rate=rf_rate,
+                             beta=snapshot.loadings.loc["PE"])
+```

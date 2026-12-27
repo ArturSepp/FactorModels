@@ -17,6 +17,7 @@ The error identifies the failed equality and the largest absolute gap.
 
 - `snapshot_from_moments` accepts the keyword arguments `fit_statistics`,
   `clusters`, `linkages`, `cutoffs` and `residuals` for supplied fit evidence.
+- Show how to pass snapshot loadings to [PrivateAssets](docs/integration.md#privateassets) as `beta`.
 
 ### Changed
 
