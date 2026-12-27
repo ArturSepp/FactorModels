@@ -146,6 +146,11 @@ frozen historical environment and use a separate environment for candidate work.
 
 ## Public API and tests
 
+Export new research features from their subpackage only. A proposal for a root
+export must name a call site in a consumer or a paper workspace. Add a name to
+`factormodels.api.CORE_API` only if its docstring has an `Args:` or `Attributes:`
+block.
+
 Use Google-style docstrings, explicit module exports and root `__all__`. The root
 public export list is the canonical package application programming interface
 (API). Test canonical objects and their contracts. Keep deterministic synthetic

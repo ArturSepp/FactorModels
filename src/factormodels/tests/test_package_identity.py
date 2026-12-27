@@ -38,7 +38,7 @@ def test_removed_input_bundle_has_no_module_or_public_exports():
 def test_initializers_export_named_modules_without_implementation():
     """Source and wheels keep implementations out of init files and redundant packages."""
     package = Path(factormodels.__file__).parent
-    assert sorted(path.name for path in package.glob("*.py")) == ["__init__.py"]
+    assert sorted(path.name for path in package.glob("*.py")) == ["__init__.py", "api.py"]
     for path in package.rglob("__init__.py"):
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
         for node in tree.body:
