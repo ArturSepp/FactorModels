@@ -9,8 +9,10 @@ Ownership: FL owns fingerprinting and matching; FM owns fitted-result preparatio
 """
 from dataclasses import asdict
 
-from factorlasso import CurrentFactorCovarData, RollingFactorCovarData, analyze_cluster_lineage
-from factorlasso.diagnostics._lineage import RiskClusterReport, TaxonomyConfig, _snapshot_fingerprints
+from factorlasso import (
+    CurrentFactorCovarData, RiskClusterReport, RollingFactorCovarData, TaxonomyConfig, analyze_cluster_lineage,
+)
+from factorlasso.diagnostics._lineage import _snapshot_fingerprints
 
 from factormodels.analytics.models import FactorModelSnapshot, RollingFactorModel
 
