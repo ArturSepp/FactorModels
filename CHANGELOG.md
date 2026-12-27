@@ -6,6 +6,19 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
+## [Unreleased]
+
+With monthly or quarterly factor sampling, the covariance at a period end
+without a quote now includes the period that just closed if the last close
+was one to four calendar days earlier. Weekly sampling changes only when
+the cutoff falls on the sampling day and has no quote.
+
+### Fixed
+
+- `FactorCovarEstimator.fit_current` and `fit_rolling` carry the last close
+  to the cutoff for factor covariance alone. Loadings, clustering inputs
+  and the recorded observation date still use the original price history.
+
 ## [0.9.0] - 2026-12-27
 
 `FactorModelSnapshot(...)` now raises `ValueError` if the selected asset

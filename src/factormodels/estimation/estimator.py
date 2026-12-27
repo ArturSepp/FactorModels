@@ -220,8 +220,9 @@ class FactorCovarEstimator:
         delays or restatements absent from the supplied data.
 
         Args:
-            risk_factor_prices: Ordered date-by-factor prices or native levels. Rows
-                after cutoff are excluded; an exact row at cutoff is not required.
+            risk_factor_prices: Ordered date-by-factor prices or native levels through
+                cutoff, excluding later rows. Only the covariance estimate uses the last
+                close as the cutoff price when it is one to four calendar days old.
             asset_returns_dict: Date-by-asset panels keyed by cadence. Each asset belongs
                 to one panel. Values follow the configured asset_return_type.
             cutoff: Information date limiting every input history.
@@ -296,8 +297,9 @@ class FactorCovarEstimator:
         correlation may be held between slower residual observations.
 
         Args:
-            risk_factor_prices: Ordered date-by-factor prices or native levels; earlier
-                history remains available for each expanding fit's warm-up.
+            risk_factor_prices: Ordered date-by-factor prices or native levels, including
+                earlier history for warm-up. At each cutoff, only the covariance estimate
+                carries the last close forward by one to four calendar days.
             asset_returns_dict: Return panels keyed by cadence, with disjoint asset columns
                 and values in the configured asset return convention.
             time_period: Requested output interval; each fit uses information through its

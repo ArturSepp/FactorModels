@@ -134,6 +134,29 @@ $$
 where the tilde marks returns net of their EWMA mean and $\lambda$ is the decay of the bucket's
 span. The loadings are dimensionless, so the three terms are in the same annual units.
 
+### Factor covariance at a cutoff without a quote
+
+The return grid ends at the last price label. If a month ends on Saturday and
+the last quote is Friday's, sampling the prices as supplied would omit that
+month. In `fit_current` and at each date of `fit_rolling`, the covariance
+calculation uses the last close as the price at the cutoff when the close is
+one to four calendar days old. A quote on the cutoff takes precedence.
+
+**What moves**
+
+| Factor sampling | Cutoff | Covariance |
+|---|---|---|
+| `ME`, `QE` | A period end without a quote, last close at most four days earlier | Includes the period that just closed |
+| `W-WED`, `W-FRI`, `B` | A Saturday after a Friday close | Unchanged |
+| `W-WED` | A Wednesday without a quote, last close at most four days earlier | Includes the week ending that Wednesday |
+| `D` | A Saturday after a Friday close | Gains one zero return, as on earlier Saturdays |
+| Any | Last close five or more calendar days earlier | Unchanged |
+
+The loading regression and clustering use the original price history.
+`snapshot.provenance["factor_observation_date"]` records the actual last
+quote, Friday in the Saturday example. A supplied `DatedFactorCovariance`
+bypasses this sampling step.
+
 ### Sparse loadings, HCGL and cadence penalties
 
 FactorLasso fits each bucket with the configured `LassoModel`. With

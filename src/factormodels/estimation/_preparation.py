@@ -23,6 +23,27 @@ from qis import to_factor_returns
 
 __all__ = []
 
+_MAX_CLOSE_AGE_DAYS = 4
+
+
+def _covariance_prices_at_cutoff(prices: pd.DataFrame, cutoff: pd.Timestamp | None) -> pd.DataFrame:
+    """Extend the sampling grid to a cutoff just after the last observed close.
+
+    Args:
+        prices: Ordered factor prices already restricted to the fit history.
+        cutoff: Calendar endpoint for the covariance estimate, if specified.
+
+    Returns:
+        The original panel or a new panel with its last row repeated at the cutoff.
+    """
+    if cutoff is None or prices.empty:
+        return prices
+    age_days = (cutoff.date() - prices.index[-1].date()).days
+    if not 1 <= age_days <= _MAX_CLOSE_AGE_DAYS:
+        return prices
+    # QIS samples only through the final index label, even when a period has closed.
+    return prices.reindex(prices.index.insert(len(prices), cutoff), method="ffill")
+
 
 def compute_returns_from_prices(prices: pd.DataFrame,
                                 returns_freq: Optional[str] = 'ME',
@@ -68,6 +89,8 @@ def estimate_factor_covariance(prices: pd.DataFrame,
     not equivalent to replacing every missing input return with zero.
 
     This is a full-panel current fit. Slice prices first for a historical cutoff.
+    For covariance alone, current and rolling fits repeat the last close at the
+    cutoff before sampling if it falls one to four calendar days earlier.
     Volatility normalization uses the QIS kernel that, since qis 5.31.0, seeds each
     volatility with its column's first finite squared return, not a full-array statistic.
 

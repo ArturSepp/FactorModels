@@ -32,6 +32,19 @@ supplies general risk and reporting interfaces. Software citation:
 
 Old OP exports are removed; there are no forwarding modules or compatibility extras. Update active callers and their tests. Historical experiments keep their recorded prior source/dependency environment and unchanged evidence files.
 
+## Unreleased factor covariance at a cutoff without a quote
+
+When comparing historical fits, check dates where the last factor quote
+preceded the cutoff by one to four calendar days. For example, at a Saturday
+month end, `fit_current` and `fit_rolling` now include Friday's close in the
+monthly factor covariance. Earlier fits omitted that month. With the default
+`W-WED` sampling, check Wednesdays without a quote.
+
+The loading regression and clustering still use the observed prices.
+The recorded `factor_observation_date` remains the last quote date. See
+the “What moves” table in [Factor covariance with HCGL](factor_covariance_hcgl.md)
+for the effect at each frequency.
+
 ## 0.9.0 supplied moments and snapshot validation
 
 `FactorModelSnapshot(**state)` now raises `ValueError` when the selected asset

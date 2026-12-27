@@ -30,7 +30,7 @@ from factormodels.estimation._residuals import (
     _prepare_residual_correlation,
     _reuse_residual_correlation,
 )
-from factormodels.estimation._preparation import estimate_factor_covariance
+from factormodels.estimation._preparation import _covariance_prices_at_cutoff, estimate_factor_covariance
 from factorlasso import (
     CurrentFactorCovarData,
     LassoModel,
@@ -388,9 +388,9 @@ def _estimate_factor_covar_data(
     For each asset-return cadence, align factor prices by historical
     forward-filling, form log returns, and fit the supplied FactorLasso model.
     The original model is updated in place and retains the final bucket's fit.
-    In the default orthogonal mode, estimation_date is metadata only; truncate
-    inputs explicitly for a historical fit. Empirical mode truncates at that date
-    before fitting and preparing residual covariance.
+    In orthogonal mode, truncate inputs explicitly for a historical fit.
+    Other residual policies truncate at estimation_date before fitting and
+    preparing residual covariance.
 
     Internal factor covariance always uses demean=True and is annualized from
     factor_returns_freq. Regression mean adjustment belongs to LassoModel.
@@ -425,9 +425,9 @@ def _estimate_factor_covar_data(
             default 52; not a half-life or hard lookback.
         is_apply_vol_normalised_returns: Use the normalized-return QIS kernel for
             internal factor covariance. Ignored when x_covar is supplied.
-        estimation_date: In orthogonal mode, a metadata label defaulting to the first
-            bucket's last date. Empirical mode uses this as an input cutoff, defaulting
-            to the latest last-return date across buckets.
+        estimation_date: Fit date and endpoint for sampling a recent factor close.
+            In orthogonal mode the date label defaults to the first bucket's last date.
+            Other policies use the latest last-return date across buckets by default.
         verbose: Whether to print solver diagnostics.
         precomputed_clusters: Optional cadence-to-membership map. Matching keys
             supply external partitions while retaining the configured model and
@@ -483,7 +483,7 @@ def _estimate_factor_covar_data(
     # 1. compute x-factors ewm covar at rebalancing freq
     if x_covar is None:
         x_covar = estimate_factor_covariance(
-            prices=risk_factor_prices,
+            prices=_covariance_prices_at_cutoff(risk_factor_prices, estimation_date),
             returns_freq=factor_returns_freq,
             demean=True,
             span=factor_covar_span,
