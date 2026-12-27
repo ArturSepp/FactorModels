@@ -143,6 +143,15 @@ class FactorModelSnapshot:
         residual_target_source_assets: Original target universe when known; None marks
             unavailable lineage, for example an already-filtered historical FL input.
 
+    Raises:
+        ValueError: If labels, dates, numeric fields or policy settings are invalid,
+            or if the selected asset covariance differs from B F B' + R, the raw
+            diagonal reference differs from B F B' + diag(v), or diag(R) differs
+            from w v. Here B contains loadings, F is factor covariance, R is selected
+            residual covariance, v is raw residual variance and w is residual_var_weight.
+            Each identity allows a maximum absolute gap of 1e-6 times the largest
+            absolute expected entry plus 1e-12.
+
     Containers compare and hash by identity. Compare individual tables with pandas testing
     utilities when numerical equality is required.
     """
@@ -203,6 +212,8 @@ class FactorModelSnapshot:
         _validate_covariance(f, b.columns, "factor covariance")
         if not np.isfinite(b.to_numpy(dtype=float)).all():
             raise ValueError("fitted loadings must be finite")
+        if list(fit_statistics.columns).count("residual_var") != 1:
+            raise ValueError("fit_statistics must contain one residual_var column")
         d = fit_statistics["residual_var"].to_numpy(dtype=float)
         if not np.isfinite(d).all() or np.any(d < 0):
             raise ValueError("fitted residual variances must be finite and nonnegative")
@@ -263,6 +274,18 @@ class FactorModelSnapshot:
             or not b.index.isin(residual_target_source_assets).all()
         ):
             raise ValueError("residual target source assets must cover the selected universe")
+
+        # Check the supplied views independently of FactorLasso's covariance assembly.
+        beta = b.to_numpy(dtype=float)
+        common = beta @ f.to_numpy(dtype=float) @ beta.T
+        residual = residual_covariance.to_numpy(dtype=float)
+        _check_identity("asset_covariance = B F B' + R", asset_covariance.to_numpy(dtype=float), common + residual)
+        _check_identity(
+            "raw_diagonal_reference_covariance = B F B' + diag(v)",
+            raw_diagonal_reference_covariance.to_numpy(dtype=float),
+            common + np.diag(d),
+        )
+        _check_identity("diag(R) = w v", np.diag(residual), residual_var_weight * d)
         values = dict(
             loadings=b,
             factor_covariance=f,
@@ -523,6 +546,13 @@ def _require_plain(value: object) -> None:
     elif isinstance(value, np.ndarray) and value.dtype == object:
         for item in value.flat:
             _require_plain(item)
+
+
+def _check_identity(identity: str, actual: np.ndarray, expected: np.ndarray) -> None:
+    """Check the largest absolute gap against the scale of the whole expected array."""
+    gap = np.max(np.abs(actual - expected))
+    if not np.isfinite(gap) or gap > 1e-6 * np.max(np.abs(expected)) + 1e-12:
+        raise ValueError(f"{identity} failed with largest absolute gap {gap:.12g}")
 
 
 def _validate_covariance(

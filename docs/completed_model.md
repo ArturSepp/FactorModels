@@ -80,6 +80,27 @@ the independent identity $\Sigma = B F B^{\mathsf T} + R$ with explicit componen
 The construction-only example retains its separate model specification; a loaded
 CSV panel alone does not retain an executable reconstruction of its recipe.
 
+### Covariance identities
+
+From 0.9.0, `FactorModelSnapshot` checks the supplied matrices at construction.
+Let $B$ be the loadings, $F$ the factor covariance, $R$ the selected residual
+covariance, $v$ the column `fit_statistics["residual_var"]` and $w$ the
+`residual_var_weight`. The selected asset covariance $\Sigma$ and the raw
+diagonal reference $\Sigma_{\mathrm{raw}}$ satisfy
+
+$$
+\begin{aligned}
+\Sigma &= B F B^{\mathsf T} + R, \\
+\Sigma_{\mathrm{raw}} &= B F B^{\mathsf T} + \operatorname{diag}(v), \\
+\operatorname{diag}(R) &= w v.
+\end{aligned}
+$$
+
+The reference uses the raw variances even when the selected policy scales
+residual risk or retains correlations. For each equality, the largest absolute
+gap may be at most $10^{-6}$ times the largest absolute entry on the right
+plus $10^{-12}$. A larger gap raises `ValueError` with the identity and the gap.
+
 ## Ownership, mutability and persistence
 
 From **0.3.0**, completed FM results own plain data and retain

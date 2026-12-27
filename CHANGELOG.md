@@ -8,6 +8,18 @@ change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
 ## [Unreleased]
 
+`FactorModelSnapshot(...)` now raises `ValueError` if the selected asset
+covariance, raw diagonal reference or weighted residual diagonal violates
+the [covariance identities](docs/completed_model.md#covariance-identities).
+The error identifies the failed equality and the largest absolute gap.
+
+### Added
+
+- `snapshot_from_moments` accepts the keyword arguments `fit_statistics`,
+  `clusters`, `linkages`, `cutoffs` and `residuals` for supplied fit evidence.
+
+### Changed
+
 - Require QIS 6.4.1 or later for skewness and kurtosis calculations with single-precision prices.
 
 - Require Docutils 0.23.1 or later to address CVE-2026-144963 and CVE-2026-144966.

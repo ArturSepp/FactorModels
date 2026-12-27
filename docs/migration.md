@@ -32,6 +32,23 @@ supplies general risk and reporting interfaces. Software citation:
 
 Old OP exports are removed; there are no forwarding modules or compatibility extras. Update active callers and their tests. Historical experiments keep their recorded prior source/dependency environment and unchanged evidence files.
 
+## 0.9.0 supplied moments and snapshot validation
+
+`FactorModelSnapshot(**state)` now raises `ValueError` when the selected asset
+covariance, raw diagonal reference or residual diagonal violates a
+[covariance identity](completed_model.md).
+
+If you previously patched `model_to_payload(model)["state"]` before calling
+the constructor, pass `fit_statistics`, `clusters`, `linkages`, `cutoffs` and
+`residuals` as keyword arguments to `snapshot_from_moments`. Keep the original
+residual policy and weights. Supply the fit table in loading row order and
+use its unweighted `residual_var` column for `residual_variances`.
+
+The adapter derives the same views as a fit. With `clusters`, the fit table
+gains a `cluster` column and `clusters_by_frequency` groups the memberships by
+cadence. A table containing both `r2` and `insample_alpha` also populates
+`fit_diagnostics`. A patched payload may lack these derived fields.
+
 ## Removing the input bundle API
 
 The current 0.3.0 interface has no `factormodels.bundle`, `BundleSettings`,

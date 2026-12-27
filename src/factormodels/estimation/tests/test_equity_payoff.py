@@ -50,7 +50,7 @@ def fixture():
         f,
         r,
         b @ f @ b.T + r,
-        b @ f @ b.T + r,
+        b @ f @ b.T + np.diag(np.diag(r)),
         pd.DataFrame({"residual_var": np.diag(r)}, index=assets),
         cutoff=dates[-1],
         residual_type="empirical",
