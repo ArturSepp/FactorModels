@@ -185,6 +185,17 @@ production inputs, market-data snapshots, generated reports and manuscripts out
 of Git and distributions. Preserve the source licence and supplemental notices;
 see the [licensing guide](docs/licensing.md).
 
+### Registered documentation figures
+
+Keep generated output out of Git except for a figure registered in
+`tools/docs_analytics/registry.json` and generated from seeded synthetic inputs
+by a named producer. Run `python -m tools.docs_analytics.run --list` to check
+the image inventory. Use `python -m tools.docs_analytics.run --all --output-root <new-external-directory>`
+to generate the PNG files and their manifest outside the checkout.
+Inspect the figures, then commit the registered PNG files under `docs/images/`
+with `analytics_manifest.json`. Check the committed files with
+`python -m tools.docs_analytics.run --verify`.
+
 ## Registered maintainer workspace
 
 On the maintainer's Windows/OneDrive checkout, use

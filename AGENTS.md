@@ -172,7 +172,10 @@ shown in `docs/api.md`. Preserve and explain verified earlier sources for transf
 new uncommitted pages keep an author-only byline until commit evidence exists. Maintain `LICENSE`,
 supplemental notices, `CITATION.cff`, the README citation and `CHANGELOG.md`.
 Version metadata must agree. Keep generated analyses and private inputs out of
-source distributions and the public repository.
+source distributions and the public repository. The exception for Git is a
+figure registered in `tools/docs_analytics/registry.json` and generated from
+seeded synthetic inputs by a named producer. Commit it under `docs/images/`
+with `analytics_manifest.json`.
 
 ## Paper and project workspaces
 

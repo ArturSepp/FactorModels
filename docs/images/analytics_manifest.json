@@ -1,0 +1,64 @@
+{
+  "data_kind": "Seeded synthetic HCGL panel",
+  "dependencies": {
+    "cvxpy": "1.9.3",
+    "factorlasso": "1.4.2",
+    "factormodels": "0.8.0.post2",
+    "matplotlib": "3.11.2",
+    "numpy": "2.5.4",
+    "pandas": "3.1.0",
+    "qis": "6.4.1",
+    "scipy": "1.18.1"
+  },
+  "producers": {
+    "hcgl": {
+      "checks": {
+        "assets": true,
+        "cutoff": true,
+        "empirical_more_than_doubles_private_residual_variance": true,
+        "factors": true,
+        "orthogonal_has_no_residual_covariance": true,
+        "retention_is_linear_in_rho": true,
+        "systematic_plus_residual_is_total_empirical": true,
+        "systematic_plus_residual_is_total_orthogonal": true
+      },
+      "configuration": {
+        "alpha_span": 36,
+        "cutoff": "2023-12-31",
+        "factor_covar_span": 36,
+        "factor_returns_freq": "ME",
+        "residual_type": "empirical",
+        "seed": 5
+      },
+      "images": {
+        "hcgl_variance_split.png": {
+          "height": 660,
+          "sha256": "012840254fc134548beb2fdf75ef2bf7e3fb03e2a8f00fe98a66391c4826946b",
+          "width": 1500
+        },
+        "snapshot_clusters.png": {
+          "height": 1500,
+          "sha256": "4a0077425fb3c44a95588a6aeb57f30943d861c6e58be0a8e8f7d8c18419946d",
+          "width": 2100
+        },
+        "snapshot_factor_correlations.png": {
+          "height": 1500,
+          "sha256": "75d78d93534dd749cc72fd5ae2f123d0cfa8df4d9f39774745b5587e832b5149",
+          "width": 2100
+        },
+        "snapshot_loadings.png": {
+          "height": 1500,
+          "sha256": "2262c1556c86c696da7a41b13070a88f7ab11988a2b14bb9fa26bc667f962423",
+          "width": 2100
+        }
+      }
+    }
+  },
+  "python": "3.12.10",
+  "schema_version": 1,
+  "source": {
+    "examples/methods/factor_covariance_hcgl.py": "c65927be5cfac91793e1848424bf246dbadad78df7ab4e55f7e5490668a873ef",
+    "tools/docs_analytics/hcgl.py": "7a1e767c97a6cdbb8847e84316424e136134d5879b0e494aa7a931f5f3402c8f",
+    "tools/docs_analytics/registry.json": "f11579204edd5ea68a9bd3208f353e0214041b7f8685abcc3e93a2ee14e2d110"
+  }
+}

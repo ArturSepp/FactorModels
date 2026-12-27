@@ -21,6 +21,8 @@ The error identifies the failed equality and the largest absolute gap.
 - `factormodels.api.CORE_API` groups 22 public entry points by workflow.
 - The README quickstart fits three assets and displays their loadings and annual covariance.
 - The [package map](docs/package_map.md) links each method to its implementation, guide and example.
+- Four seeded HCGL figures show variance components, clusters, loadings and factor correlations.
+  Run `python -m tools.docs_analytics.run --list` to locate their producer.
 
 ### Changed
 
