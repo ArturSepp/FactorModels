@@ -6,7 +6,7 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
-## [Unreleased]
+## [0.9.0] - 2026-12-27
 
 `FactorModelSnapshot(...)` now raises `ValueError` if the selected asset
 covariance, raw diagonal reference or weighted residual diagonal violates

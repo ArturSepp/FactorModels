@@ -848,7 +848,7 @@ wheels = [
 
 [[package]]
 name = "factormodels"
-version = "0.8.0.post2"
+version = "0.9.0"
 source = { editable = "." }
 dependencies = [
     { name = "factorlasso" },
