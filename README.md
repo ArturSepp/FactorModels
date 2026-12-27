@@ -184,13 +184,7 @@ export to a `qis.RiskModel`. The [API reference](docs/api.md) lists every public
 
 ### Methods
 
-| Method | Formula | Implementation | Article · example |
-|---|---|---|---|
-| Volatility-targeted basket factors | $l_f(t) = \sigma^{*}_f / \hat\sigma_f(t)$, NAV through `qis.backtest_model_portfolio` | `Factor`, `FactorFamily`, `VolTargetPolicy`, `assemble_factor_model`, `build_factor_panel`, `compute_beta_loading_signs` | [construction](docs/construction.md) · [`construct_factors.py`](examples/construct_factors.py) |
-| Point-in-time loadings and covariance | $\Sigma = B F B^{\top} + R$, annual units, per-cadence regression spans | `FactorCovarEstimator.fit_current`, `.fit_rolling`, `DatedFactorCovariance`, `FactorModelSnapshot` | [factor covariance](docs/factor_covariance_hcgl.md) · [`methods/factor_covariance_hcgl.py`](examples/methods/factor_covariance_hcgl.py) |
-| Residual covariance policies | $R$ orthogonal, empirical, shrinkage, exposure-cluster or residual-cluster with `residual_shrinkage`, `residual_corr_weight`, `residual_var_weight` | `FactorCovarEstimator(residual_type=...)`, `snapshot.residual_covariance`, `snapshot.to_risk_model()` | [completed model](docs/completed_model.md) · [`reference_workflows.py`](examples/reference_workflows.py) |
-| GLS factor premia | $\mu^{excess} = B \lambda + w \odot \alpha$ solved by GLS with $R$ as weight; bridge $A\,(\bar r_{\log} + \tfrac{1}{2}\operatorname{Var}(r_{\log}))$ | `infer_factor_premia` → `GlsPremiaResult`, `annual_arithmetic_from_log`, `compute_gls_uncertainty`, `compute_gls_loading_stability`, `compute_gls_provider_contrast` | [GLS factor premia](docs/gls_factor_premia.md) · [`gls_cma_workflow.py`](examples/gls_cma_workflow.py), [`methods/gls_factor_premia.py`](examples/methods/gls_factor_premia.py) |
-| CMA audit and identification | forecast = loaded premia + admitted alpha + residual; implied squared Sharpe under $\Sigma$ | `compute_cma_diagnostics` → `CmaDiagnosticResult`, `compute_cma_identification`, `compute_conditional_gls_intervals`, `reports.cma_diagnostics` | [CMA diagnostics](docs/cma_diagnostics.md) · [`reference_workflows.py`](examples/reference_workflows.py) |
+The [package map](docs/package_map.md) links each method to its formula, owning modules, article and runnable example.
 
 ### Analytics at a glance
 

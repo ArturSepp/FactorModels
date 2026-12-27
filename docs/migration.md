@@ -79,6 +79,10 @@ them as a native model or invent missing cutoff, units or clustering evidence.
 
 ## 0.3.0 completed-result migration
 
+The completed-result interfaces require FactorModels 0.3.0 or later.
+When upgrading from 0.2.0, replace retired deep imports and direct access
+to `.data` with the public interfaces below.
+
 | Previous call | Replacement |
 |---|---|
 | `snapshot.data.y_betas`, `.x_covar`, `.y_variances` | `snapshot.loadings`, `.factor_covariance`, `.fit_statistics` |
