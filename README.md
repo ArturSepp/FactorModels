@@ -11,7 +11,7 @@ Software citation: [CITATION.cff](https://github.com/ArturSepp/FactorModels/blob
 — multi-asset factor models in Python from tradable instruments and observed levels to
 point-in-time loadings, covariance and provider-implied factor premia.**
 
-**Start here:** [minimal model definition and rolling covariance](#minimal-model-definition-and-rolling-covariance).
+**Start here:** [Five-minute quickstart](#five-minute-quickstart).
 
 Its standalone output is a completed `FactorModelSnapshot` with labelled loadings,
 factor, residual and asset covariance, and provenance at a stated cutoff.
@@ -59,110 +59,48 @@ model defines each premium factor as a basket the investor can hold at a target
 volatility. The loading is then an exposure ratio, the premium is a return the
 investor can earn, and observed levels such as the VIX can be added for risk only.
 
-The model is the linear factor decomposition
-
-$$
-r_i(t) = \alpha_i + \beta_i^{\top} f(t) + \varepsilon_i(t),
-\qquad
-\Sigma = B F B^{\top} + R,
-\qquad
-\mu^{excess} = B \lambda + w \odot \alpha,
-$$
-
-where $f(t)$ holds the factor returns in their declared coordinates (log returns of a
-NAV, or differences of a level), $B$ is the asset-by-factor loading matrix estimated
-at the information cutoff, $F$ is the annual factor covariance, $R$ is the selected
-residual covariance, $\lambda$ are the factor premia and $w$ the admission weights on
-the residual alpha. Because the same estimated loading matrix enters the expected return
-and the covariance, alpha and beta are consistent by construction. This separates the
-approach from building-block expected returns and from Black-Litterman posteriors, where
-the return view and the risk model are estimated apart. `factormodels` is the
-implementation that produces that loading matrix, the covariance around it, and the
-premia implied by a set of forecasts. It is written in pandas and numpy on top of
-`factorlasso` and `qis`; the regression solver is CVXPY through `factorlasso` (default
-`CLARABEL`), so every loading is the solution of an explicit, auditable problem.
-
 ### Key differentiators
 
-**1. Factors as declared histories.** A `Factor` carries a return type: a basket or a tracked
-index uses `LOG` returns of its NAV, an observed level uses `DIFFERENCE` changes in its native
-units and is copied through construction unchanged. The declared types travel with the fit; a
-supplied factor covariance in the wrong coordinates is rejected. Callers retain the native
-units of every factor alongside their inputs. See [factor construction](docs/construction.md).
+**1. Factors as declared histories.** A [factor definition](docs/construction.md)
+specifies log returns for a basket or tracked index and differences in native
+units for an observed level.
 
-**2. Baskets held at a volatility target.** A basket factor is a long side, an optional short
-side, and the volatility the combined basket is held at. The leverage
-$l_f(t) = \sigma^{*}_f / \hat\sigma_f(t)$ makes the regression loading read as an exposure ratio
-rather than an artefact of the volatility regime the factor was estimated in; a `FactorFamily`
-declares the target once, so loadings are comparable across regions. Construction runs through
-`qis.backtest_model_portfolio`, which holds units between rebalancing dates, and
-`compute_beta_loading_signs` turns the family rules into the sign-constraint matrix
-`factorlasso` consumes.
+**2. Baskets held at a volatility target.** A `FactorFamily` sets the target
+for its [baskets](docs/construction.md), so loadings measure exposure at the
+same target volatility across regions.
 
-**3. One annual covariance from assets at different cadences.** Assets are supplied as a
-dictionary of return panels keyed by cadence. Each panel is regressed on the factor returns
-sampled at its own grid, with its own regression span, and the factor covariance is estimated
-once on the cadence you choose; $B F B^{\top} + R$ is assembled in annual units. The
-`FactorCovarEstimator` configuration is a frozen dataclass and every fit copies the
-`LassoModel` without fitted state. See [factor covariance](docs/factor_covariance_hcgl.md).
+**3. One annual covariance from assets at different cadences.**
+[Factor covariance estimation](docs/factor_covariance_hcgl.md) fits each asset
+panel at its own frequency and combines the loadings in one annual risk model.
 
-**4. Point-in-time fits with provenance.** `fit_current(cutoff=...)` truncates every history
-before estimation and `fit_rolling(time_period=...)` produces one snapshot per rebalancing date,
-each causal at its own date. A supplied `DatedFactorCovariance` carries an observation date and
-an availability date and is rejected when either lies after the cutoff. The test suite proves the
-contract by altering every observation after the cutoff and asserting an identical fit.
+**4. Point-in-time fits with provenance.** Each [snapshot](docs/completed_model.md)
+records the cutoff and observation dates for a current or rolling fit.
 
-**5. Residual covariance policies retained in the result.** The residual block $R$ is selected
-at fit time and travels with the snapshot: `orthogonal` (diagonal), `empirical` (EWMA residual
-correlation on a common grid, scaled by current residual volatilities), `exposure_cluster` or
-`residual_cluster` (within-cluster mean correlation, zero between clusters).
-With `residual_type="shrinkage"`, `residual_shrinkage` moves the empirical block toward its
-diagonal. The fraction defaults to 0.5. Zero preserves the empirical covariance and one
-removes all cross-covariances. Leave `residual_corr_weight` at one for this mode.
-`residual_var_weight` scales the whole selected block.
-`snapshot.to_risk_model()` exports the selected covariance as a `qis.RiskModel`.
+**5. Residual covariance policies retained in the result.** The
+[selected residual block](docs/completed_model.md) travels with the model,
+including any retained correlations between assets.
 
-**6. GLS factor premia from provider forecasts.** `infer_factor_premia` projects provider
-forecasts, net of cash and of the admitted alpha, onto the fitted loadings by generalised least
-squares with the residual covariance as the weight (Aitken 1935), returning premia, conditional
-Student-t intervals, the rank of the whitened design, the factor-mimicking portfolios and the
-asset-level reconciliation; `compute_gls_uncertainty`, `compute_gls_loading_stability` and
-`compute_gls_provider_contrast` propagate declared uncertainty. See
-[GLS factor premia](docs/gls_factor_premia.md).
+**6. GLS factor premia from provider forecasts.** [Generalised least squares](docs/gls_factor_premia.md)
+projects forecasts net of cash and admitted alpha onto the fitted loadings
+to estimate premia and conditional intervals.
 
-**7. CMA audit and identification.** `compute_cma_diagnostics` reconciles each asset's forecast
-into loaded premia, admitted alpha and residual, accounts for the implied squared Sharpe ratio
-under the fitted covariance, and reports an explicit status for every check;
-`compute_cma_identification` tests pairwise premium contrasts against declared equivalence
-margins; `compute_conditional_gls_intervals` gives pointwise intervals under the diagonal
-working model. `reports.cma_diagnostics` renders the audit with `qis` plotting primitives. See
-[CMA diagnostics](docs/cma_diagnostics.md).
+**7. CMA audit and identification.** The [CMA audit](docs/cma_diagnostics.md)
+reconciles each forecast with loaded premia, admitted alpha and residual,
+and reports the implied squared Sharpe ratio.
 
 ### When to use it — and when not
 
-**Use it when:**
+**Use it when** you define your own factors and need one annual covariance for
+assets with different reporting frequencies. You can infer premia from forecasts
+using the same loadings. Each fit records its cutoff and provenance.
 
-- Your universe mixes asset classes, vehicles and reporting cadences, and you need
-  one annual covariance with stated units and a stated cutoff.
-- You define the factors yourself, as baskets, tracked indices or observed levels,
-  and you want the loadings to be hedge ratios rather than regression artefacts.
-- You need expected returns and risk from one loading matrix, with factor premia
-  inferred from provider forecasts and audited for the Sharpe ratio they imply.
-- You run the estimation on a schedule and need every snapshot to be reproducible
-  from recorded inputs and provenance.
+**Reach for something else**
 
-**Reach for something else when:**
-
-- You want the sparse multi-output estimator on its own. Use `factorlasso`.
-- You want a characteristic-based model for thousands of single stocks. The
-  cross-sectional regression of a Barra-type model is a different estimator.
-- You need portfolio optimisation. Pass the fitted covariance to `optimalportfolios`.
-- You need non-linear or regime-switching factor dynamics.
-
-Release **0.5.0** adds the
-[research equity/FX payoff risk](docs/equity_fx_risk.md) interfaces.
-Completed-result callers
-should follow the [migration guide](docs/migration.md).
+- For sparse multi-output estimation alone, use `factorlasso`.
+- For a characteristic-based model, skfolio’s [`CharacteristicsFactorModel`](https://skfolio.org/user_guide/factor_models.html)
+  estimates factor returns at each date by cross-sectional regression on asset characteristics.
+- For portfolio optimisation, pass the fitted covariance to `optimalportfolios`.
+- Use a different model if you need non-linear or regime-switching factor dynamics.
 
 ## Installation
 
@@ -215,6 +153,29 @@ and the separate, private total portfolio approach (TPA) study.
 
 ## Overview
 
+The model is the linear factor decomposition
+
+$$
+r_i(t) = \alpha_i + \beta_i^{\top} f(t) + \varepsilon_i(t),
+\qquad
+\Sigma = B F B^{\top} + R,
+\qquad
+\mu^{excess} = B \lambda + w \odot \alpha,
+$$
+
+where $f(t)$ holds the factor returns in their declared coordinates (log returns of a
+NAV, or differences of a level), $B$ is the asset-by-factor loading matrix estimated
+at the information cutoff, $F$ is the annual factor covariance, $R$ is the selected
+residual covariance, $\lambda$ are the factor premia and $w$ the admission weights on
+the residual alpha. Because the same estimated loading matrix enters the expected return
+and the covariance, alpha and beta are consistent by construction. This separates the
+approach from building-block expected returns and from Black-Litterman posteriors, where
+the return view and the risk model are estimated apart. `factormodels` is the
+implementation that produces that loading matrix, the covariance around it, and the
+premia implied by a set of forecasts. It is written in pandas and numpy on top of
+`factorlasso` and `qis`; the regression solver is CVXPY through `factorlasso` (default
+`CLARABEL`), so every loading is the solution of an explicit, auditable problem.
+
 `factormodels` adds the financial model around the `factorlasso` estimator: factor definitions
 and NAV construction, the mixed-cadence `FactorCovarEstimator`, the completed
 `FactorModelSnapshot`, GLS premia and CMA diagnostics, and the
@@ -243,6 +204,48 @@ export to a `qis.RiskModel`. The [API reference](docs/api.md) lists every public
 | Data contract | Supplied factor histories and log asset-return DataFrames by cadence; export of the selected covariance as `qis.RiskModel` |
 
 ## Five-minute quickstart
+
+```python
+import numpy as np
+import pandas as pd
+from factorlasso import LassoModel
+from factormodels import FactorCovarEstimator
+
+rng = np.random.default_rng(0)
+dates = pd.date_range("2014-01-31", periods=121, freq="ME")
+f = rng.normal(0.004, 0.03, (120, 2))                                  # monthly log returns of two factors
+factor_navs = pd.DataFrame(100 * np.exp(np.vstack([np.zeros(2), f.cumsum(0)])), index=dates, columns=["Equity", "Rates"])
+true_loadings = np.array([[0.9, 0.1], [0.1, 0.8], [0.5, 0.4]])
+asset_returns = pd.DataFrame(f @ true_loadings.T + rng.normal(0, 0.01, (120, 3)),
+                             index=dates[1:], columns=["Stocks", "Bonds", "Balanced"])
+
+estimator = FactorCovarEstimator(lasso_model=LassoModel(span=36), factor_returns_freq="ME", factor_covar_span=36)
+model = estimator.fit_current(factor_navs, {"ME": asset_returns}, cutoff=dates[-1])
+print(model.loadings.round(2))
+print(model.asset_covariance.round(4))
+```
+
+```text
+          Equity  Rates
+Stocks      0.87   0.11
+Bonds       0.16   0.82
+Balanced    0.52   0.32
+          Stocks   Bonds  Balanced
+Stocks    0.0105  0.0057    0.0071
+Bonds     0.0057  0.0122    0.0067
+Balanced  0.0071  0.0067    0.0071
+```
+
+The synthetic Equity and Rates loadings are (0.9, 0.1) for Stocks, (0.1, 0.8)
+for Bonds and (0.5, 0.4) for Balanced.
+
+| You have | Call | You get |
+|---|---|---|
+| Factor NAVs and asset returns | `FactorCovarEstimator.fit_current`, `.fit_rolling` | `FactorModelSnapshot`, `RollingFactorModel` |
+| Instrument prices and basket definitions | `FactorModelSpec`, `build_factor_panel` | Factor NAVs |
+| Loadings and covariances from elsewhere | `snapshot_from_moments` | `FactorModelSnapshot` |
+| A fitted model and provider forecasts | `infer_factor_premia`, `compute_cma_diagnostics` | Factor premia with intervals, the CMA audit |
+| A fitted model and an optimiser or a risk report | `snapshot.asset_covariance`, `snapshot.to_risk_model()` | A covariance, a `qis.RiskModel` |
 
 ### Minimal model: definition and rolling covariance
 
@@ -582,6 +585,9 @@ one snapshot per rebalancing date, each causal at its own date; a supplied covar
 observation or availability date lies after the cutoff is rejected.
 
 ### Runnable examples
+
+The [OptimalPortfolios pipeline](https://github.com/ArturSepp/OptimalPortfolios/tree/main/examples/oss_portfolio_pipeline)
+uses `factormodels` to go from public market data to a portfolio.
 
 Runnable examples in [`examples/`](examples/), all offline:
 
