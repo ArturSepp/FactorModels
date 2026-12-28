@@ -115,24 +115,47 @@ $\beta \mathrm{Cov}(f, \varepsilon)$ and its transpose, which vanish by assumpti
 
 The package estimates each term in annual units:
 
-- $\Sigma_F$ is the EWMA covariance of demeaned factor log returns sampled at
-  `factor_returns_freq`, with span `factor_covar_span`, times the periods per year of that
-  frequency, computed by the qis kernel of the [EWMA estimator](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/covariance_estimators.md#ewma-covariance).
-  `is_apply_vol_normalised_returns=True` selects the normalised-return kernel of qis for this
-  estimate. A supplied `DatedFactorCovariance` replaces the estimate and is used as given: it must already be
-  annual and ordered like the factor columns.
+- For $\Sigma_F$, qis centres observed factor returns at the cutoff with span
+  `factor_covar_span`. FactorModels multiplies the covariance by the number of
+  `factor_returns_freq` periods per year. With `is_apply_vol_normalised_returns=True`,
+  the separate qis kernel normalises the observed returns by their volatilities
+  without an extra centring step. A supplied `DatedFactorCovariance` must already
+  be annual and ordered like the factor columns. It retains its supplied values.
 - $\beta$ comes from the FactorLasso fit of each bucket, described in the next subsection.
-- $v_i$, the diagonal of $D$, is the EWMA-weighted mean squared residual of the fit, times the
-  periods per year of the bucket:
+- $v_i$ is the annual residual variance from FactorLasso for asset $i$.
+  Each cadence uses its own decay $\lambda=1-2/(s+1)$ for span $s$.
+
+At cutoff $T$, let $w_t=\lambda^{T-t}$, $W=\sum_t w_t$ and $Q=\sum_t w_t^2$
+on the observed rows. Each factor uses its own weighted mean and divisor
+$W-Q/W$. For two factors, sum the weighted products of centred returns
+where both are observed and divide by the geometric mean of their divisors.
+This gives the pandas exponentially weighted covariance on a complete panel.
+
+At each cutoff, a factor with no observed returns on the covariance grid
+keeps its label and has a zero row and column in the estimated matrix.
+One observed return ends this exception. A centred covariance still needs
+at least two returns, so a fit with only one cannot use that estimate.
+
+Each regression uses its own observation grid. A factor with no observed
+returns on that grid has zero loading and contributes no column to the
+residual variance calculation. A gap after inception leaves the available
+history in use. Each rolling fit checks the history again at its own cutoff.
+
+For a regression, use rows with the response and all active factors observed.
+Let $X$ contain the active factor columns and the intercept when fitted,
+and let $A=\operatorname{diag}(w_t)$. Subtract the fitted factor contribution
+from the response. For a fit with an intercept, centre those differences
+on their weighted mean to obtain $e_t$. With a full-rank design,
 
 $$
-v_i = \mathrm{af}_c \sum_{t} \omega_t \left( \tilde r_{i,t} - \beta_i^{\top} \tilde f_t \right)^2,
+h=\operatorname{tr}\left[(X^\top A X)^{-1}X^\top A^2 X\right],
 \qquad
-\omega_t = \frac{\lambda^{T-t}}{\sum_{u} \lambda^{T-u}},
+v_i=\mathrm{af}_c\,\frac{\sum_t w_t e_t^2}{W-h}.
 $$
 
-where the tilde marks returns net of their EWMA mean and $\lambda$ is the decay of the bucket's
-span. The loadings are dimensionless, so the three terms are in the same annual units.
+With only an intercept, $h=Q/W$. FactorLasso uses the estimable column
+space for a rank-deficient design and floors the divisor at one average
+observation weight. The selected residual weight applies after this step.
 
 ### Factor covariance at a cutoff without a quote
 
@@ -293,7 +316,8 @@ not perform an implicit as-of lookup or supply a fit before the first key.
 
 The [offline script](../examples/methods/factor_covariance_hcgl.py) uses the original
 fixed-seed synthetic panel: four factors, five monthly assets and three quarterly
-assets. Install FactorModels 0.3.0 or later and run from its checkout:
+assets. To reproduce these variance estimates, use the FactorModels 0.10.0
+checkout with qis 6.6.0 and FactorLasso 2.1.0 and run
 
 ```console
 python -m examples.methods.factor_covariance_hcgl
@@ -474,9 +498,15 @@ risk and optimisation should use the completed object's selected covariance.
   residual shock, as the retained synthetic exhibit shows. The empirical correlation on quarterly data with span 12
   rests on few effective observations and is itself noisy; $\rho$ below one shrinks it towards
   zero.
-- In-sample residual variances on a short effective history tend to be too low, because the
-  loadings are fitted to the same observations. In the example, each private asset's $v_i$ is
-  below the residual variance of the generating model.
+- The [qis variance convention](https://github.com/ArturSepp/QuantInvestStrats/blob/main/docs/ewm_variance_convention.md)
+  accounts for fitting a weighted mean. Serial correlation can still bias a variance
+  estimate. Jensen's inequality implies that taking the square root of an unbiased
+  variance estimate generally understates volatility on average.
+- A late-starting factor has fewer joint observations with the other factors.
+  Its estimated correlations can be attenuated even when its variance is well estimated.
+- The residual divisor allows for all active loadings. A penalty can reduce the
+  effective degrees of freedom and increase squared errors relative to least squares
+  on the same design. The resulting residual variance can err high.
 - An asset filled with zeros through `assets` looks riskless; eligibility and warm-up policy are
   separate from assembly. The rolling wrapper raises when a bucket has fewer rows than the model's
   `warmup_period` at a fit date, which checks the bucket, not each asset.

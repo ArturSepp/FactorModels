@@ -6,12 +6,29 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
-## [Unreleased]
+## [0.10.0] - 2026-12-28
+
+Factor and residual variance estimates rise under the
+[exponentially weighted variance convention](docs/factor_covariance_hcgl.md).
+At span 36 the long-run factor covariance multiplier is 1.087 on a
+complete grid. The residual adjustment depends on the span and active
+loadings. Pin `factormodels==0.9.*` to reproduce earlier estimates.
 
 With monthly or quarterly factor sampling, the covariance at a period end
 without a quote now includes the period that just closed if the last close
 was one to four calendar days earlier. Weekly sampling changes only when
 the cutoff falls on the sampling day and has no quote.
+
+### Changed
+
+- FactorModels requires `qis>=6.6.0` and `factorlasso>=2.1.0` for the variance estimates.
+- Factor and centred equity/FX covariance use weighted means at the cutoff.
+  Fitted snapshots record `variance_convention="ew_reference"`.
+- The annual response and residual variances in `fit_statistics` use
+  FactorLasso's variance estimates. In-sample R-squared keeps its definition.
+- Before a factor's first observed return, its loadings and its estimated
+  covariance row and column are zero on their respective sampling grids.
+  A supplied factor covariance retains its values.
 
 ### Fixed
 

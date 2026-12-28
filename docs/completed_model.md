@@ -64,6 +64,17 @@ or before the cutoff, not an observation on the exact cutoff date.
 | `snapshot.residual_cluster_targets`, `.residual_target_source_assets` | Full-fit block correlations on the current asset axis, and the original target universe when known |
 | `snapshot.cutoff`, `snapshot.provenance` | Information cutoff, latest observations, conventions and producer settings; retain caller-specific recipe, currency, units and source evidence separately |
 
+A current or rolling fit records `snapshot.provenance["variance_convention"]`
+as `"ew_reference"`. The [variance convention](factor_covariance_hcgl.md)
+applies to estimated moments. A supplied factor covariance keeps its declared
+values. `snapshot_from_moments` does not infer a convention from the inputs.
+
+In `fit_statistics`, `ewma_var` and `residual_var` are the annualised
+response and residual variances from FactorLasso. The latter precedes any
+residual policy weight. The `r2` column retains FactorLasso's in-sample fit
+statistic with the existing zero floor. Its loss uses different divisors,
+so subtracting the ratio of these two variances from one need not recover it.
+
 Factor and asset labels and their ordering are substantive. Monthly covariance is
 annualised with 12 observations per year; each supported cadence uses the existing
 QIS/FL annualisation. Annual covariance contains variance units, not percent

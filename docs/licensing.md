@@ -19,8 +19,8 @@ first-party source under MIT, with original notices retained. See the
 
 ## FactorLasso minimum
 
-The base dependency is `factorlasso>=1.0.4.post1`. That
-[published release](https://pypi.org/project/factorlasso/1.0.4.post1/) contains the
+FactorModels requires `factorlasso>=2.1.0` for its variance estimates.
+[FactorLasso 1.0.4.post1](https://pypi.org/project/factorlasso/1.0.4.post1/) was the first release with the
 verified MIT licence and retained notices. The requirement excludes the earlier
 GPL release series; those historical artifacts retain their original terms.
 FactorLasso's estimation code and API are unchanged by that licence-only release.

@@ -216,11 +216,11 @@ def _moments(panel: pd.DataFrame, spec: EquityFxRiskSpec) -> pd.DataFrame:
     if spec.estimator == "sample":
         result = qis.compute_masked_covar_corr(panel, is_covar=True, bias=False)
     else:
-        data = panel
-        if spec.mean_adjustment == "ewma":
-            data = (data - qis.compute_ewm(data, span=spec.span)).iloc[1:]
+        adjustment = qis.MeanAdjType.EWMA if spec.mean_adjustment == "ewma" else qis.MeanAdjType.NONE
         result = pd.DataFrame(
-            qis.compute_ewm_covar(data.to_numpy(), span=spec.span), index=panel.columns, columns=panel.columns
+            qis.compute_ewm_covar(panel.to_numpy(), span=spec.span, mean_adj_type=adjustment),
+            index=panel.columns,
+            columns=panel.columns,
         )
     return result * qis.get_annualization_factor(spec.frequency)
 

@@ -32,7 +32,26 @@ supplies general risk and reporting interfaces. Software citation:
 
 Old OP exports are removed; there are no forwarding modules or compatibility extras. Update active callers and their tests. Historical experiments keep their recorded prior source/dependency environment and unchanged evidence files.
 
-## Unreleased factor covariance at a cutoff without a quote
+## 0.10.0 variance estimates
+
+For a fit with centred exponentially weighted returns, compare the
+[variance estimates](factor_covariance_hcgl.md) before comparing risk
+budgets. On a complete grid, the long-run multiplier for the factor
+covariance at span $s$ is $s(s+1)/(s-1)^2$. It is 1.060 at span 52,
+1.087 at span 36 and 1.012 at span 260. Short histories and gaps can
+give different ratios. Residual variances can rise by more, especially
+at short spans with several active loadings.
+
+Before a factor has any observed returns on a regression grid, its
+loadings are zero. On the covariance grid its estimated row and column
+are zero until the first return. A single return still cannot support
+a centred covariance. Other loadings, clusters, residual correlations
+and in-sample `r2` keep their earlier definitions. Supplied moments
+keep their values.
+Use `factormodels==0.9.*` to reproduce earlier estimates. New fits
+record `variance_convention="ew_reference"` in their provenance.
+
+### Factor covariance at a cutoff without a quote
 
 When comparing historical fits, check dates where the last factor quote
 preceded the cutoff by one to four calendar days. For example, at a Saturday

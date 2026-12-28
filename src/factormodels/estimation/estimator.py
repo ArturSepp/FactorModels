@@ -86,7 +86,10 @@ class FactorCovarEstimator:
         asset_return_type: Log returns by default; simple_payoff accepts prepared arithmetic
             increments on one common cadence without NAV construction or log conversion.
 
-    Internal factor covariance is demeaned using the existing QIS EWMA contract.
+    QIS centres ordinary factor covariance at the cutoff. The volatility-normalised
+    kernel operates on observed returns. Before a factor has any returns on a
+    given grid, its estimated covariance row and column or its regression loadings
+    on that grid are zero. A single return cannot supply a centred covariance.
     Regression demeaning remains a separate LassoModel choice. Asset return
     observations are supplied in the declared coordinate. SIMPLE payoff fitting is restricted
     to one common factor/response/residual cadence; it does not compound signed payoffs.
@@ -179,7 +182,8 @@ class FactorCovarEstimator:
             "factor_returns_freq": self.factor_returns_freq if estimated else None,
             "factor_covar_span": self.factor_covar_span if estimated else None,
             "factor_covariance_units": "annual_native_coordinates",
-            "factor_covariance_demean": True if estimated else None,
+            "variance_convention": "ew_reference",
+            "factor_covariance_demean": (not self.is_apply_vol_normalised_returns) if estimated else None,
             "factor_covariance_vol_normalised": (self.is_apply_vol_normalised_returns if estimated else None),
             "asset_return_type": self.asset_return_type,
             "reg_lambda": self.lasso_model.reg_lambda,

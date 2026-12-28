@@ -108,7 +108,7 @@ using the same loadings. Each fit records its cutoff and provenance.
 python -m pip install factormodels
 ```
 
-The current source requires Python ≥ 3.11.5, `factorlasso` ≥ 1.0.4.post1 (MIT), `qis` ≥ 6.4.1, and
+The current source requires Python ≥ 3.11.5, `factorlasso` ≥ 2.1.0 (MIT), `qis` ≥ 6.6.0, and
 numpy / pandas / scipy / matplotlib. For a source checkout, use `python -m pip install .`.
 Dependency licences are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the
 [dependency licensing notes](docs/licensing.md).
@@ -225,9 +225,9 @@ Stocks      0.87   0.11
 Bonds       0.16   0.82
 Balanced    0.52   0.32
           Stocks   Bonds  Balanced
-Stocks    0.0105  0.0057    0.0071
-Bonds     0.0057  0.0122    0.0067
-Balanced  0.0071  0.0067    0.0071
+Stocks    0.0115  0.0062    0.0077
+Bonds     0.0062  0.0133    0.0073
+Balanced  0.0077  0.0073    0.0079
 ```
 
 The synthetic Equity and Rates loadings are (0.9, 0.1) for Stocks, (0.1, 0.8)
@@ -413,13 +413,13 @@ Asset B   0.082  0.829
 Asset C   0.526  0.390
 Asset D   0.343 -0.000
           Equity     Rates
-Equity  0.014735  0.000077
-Rates   0.000077  0.004587
+Equity  0.016038  0.000088
+Rates   0.000088  0.004992
           Asset A   Asset B   Asset C   Asset D
-Asset A  0.014411  0.001822  0.007512  0.004682
-Asset B  0.001822  0.005197  0.002156  0.000435
-Asset C  0.007512  0.002156  0.006363  0.002665
-Asset D  0.004682  0.000435  0.002665  0.003494
+Asset A  0.015784  0.001986  0.008178  0.005096
+Asset B  0.001986  0.005774  0.002348  0.000475
+Asset C  0.008178  0.002348  0.007021  0.002901
+Asset D  0.005096  0.000475  0.002901  0.003909
 ```
 
 Returns are decimal log returns, covariances are annualised with 12 periods a year, and the
@@ -662,7 +662,7 @@ the model and its applications, and the estimator it builds on:
   author  = {Sepp, Artur},
   title   = {factormodels: Factor construction, GLS premia, capital market assumptions and factor covariance estimation},
   year    = {2026},
-  version = {0.9.0},
+  version = {0.10.0},
   url     = {https://github.com/ArturSepp/FactorModels},
 }
 
@@ -726,7 +726,7 @@ This package is part of an open-source Python stack for quantitative finance. Th
 MIT, see [`LICENSE`](LICENSE). Dependencies and bundled libraries retain their own
 licences, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the
 [dependency licensing notes](docs/licensing.md). `factorlasso` is MIT from
-`1.0.4.post1`, which is the declared floor.
+`1.0.4.post1`. FactorModels requires `2.1.0` or later for the variance estimates.
 
 ## Disclaimer
 

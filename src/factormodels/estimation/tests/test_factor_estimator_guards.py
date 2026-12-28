@@ -214,11 +214,11 @@ def test_fixed_frequency_helper_matches_direct_lasso_fit() -> None:
     pd.testing.assert_frame_equal(actual.betas, reference_model.estimated_betas)
     pd.testing.assert_series_equal(
         actual.ewma_variances,
-        pd.Series(reference.ss_total, index=asset_returns.columns),
+        pd.Series(reference.response_var, index=asset_returns.columns),
     )
     pd.testing.assert_series_equal(
         actual.residual_variances,
-        pd.Series(reference.ss_res, index=asset_returns.columns),
+        pd.Series(reference.residual_var, index=asset_returns.columns),
     )
     pd.testing.assert_series_equal(
         actual.alphas,
