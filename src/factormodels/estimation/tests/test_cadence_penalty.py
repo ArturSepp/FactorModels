@@ -6,7 +6,7 @@ import qis
 
 from factorlasso import LassoModel, LassoModelType
 from factormodels.estimation import FactorCovarEstimator
-from factormodels.estimation._pipeline import _estimate_factor_covar_data
+from factormodels.estimation._pipeline import _fit_at_cutoff
 from factormodels.estimation._frequency import _fit_lasso_frequency
 
 
@@ -38,7 +38,7 @@ def test_cadence_penalties_match_independent_fits_and_preserve_configuration():
     for freq, panel in panels.items():
         reference = _model()
         reference.reg_lambda = penalties[freq]
-        separate = _estimate_factor_covar_data(prices, {freq: panel}, reference)
+        separate = _fit_at_cutoff(prices, {freq: panel}, reference, estimation_date=panel.index[-1])
         np.testing.assert_allclose(result.loadings.loc[panel.columns], separate.y_betas,
                                    rtol=1e-7, atol=1e-9)
     assert model.reg_lambda == 1e-5
@@ -51,16 +51,14 @@ def test_invalid_penalties_rejected(penalties):
     """Invalid fixed penalties cannot reach a solver."""
     prices, panels = _inputs()
     with pytest.raises(ValueError, match='finite and nonnegative'):
-        _estimate_factor_covar_data(prices, panels, _model(),
-                                        reg_lambda_freq_dict=penalties)
+        _fit_at_cutoff(prices, panels, _model(), estimation_date=prices.index[-1], reg_lambda_freq_dict=penalties)
 
 
 def test_missing_cadence_rejected():
     """A configured map must cover every fitted cadence rather than fall back silently."""
     prices, panels = _inputs()
     with pytest.raises(KeyError, match='QE'):
-        _estimate_factor_covar_data(prices, panels, _model(),
-                                        reg_lambda_freq_dict={'ME': .0001})
+        _fit_at_cutoff(prices, panels, _model(), estimation_date=prices.index[-1], reg_lambda_freq_dict={'ME': .0001})
 
 
 def test_solver_failure_restores_scalar_penalty(monkeypatch):
@@ -93,8 +91,8 @@ def test_rolling_fits_keep_fixed_cadence_penalties_on_each_history():
         for freq, panel in panels.items():
             model = _model()
             model.reg_lambda = penalties[freq]
-            reference = _estimate_factor_covar_data(
-                prices.loc[:date], {freq: panel.loc[:date]}, model)
+            reference = _fit_at_cutoff(
+                prices.loc[:date], {freq: panel.loc[:date]}, model, estimation_date=date)
             np.testing.assert_allclose(result.loadings.loc[panel.columns], reference.y_betas,
                                        rtol=1e-7, atol=1e-9)
 

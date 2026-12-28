@@ -101,9 +101,12 @@ Export-only initializers and tests are exempt; the path resolver and version loo
 have named infrastructure exemptions. Every numerical implementation module complies;
 new modules must comply immediately. Keep controlled-defect tests for the guards.
 
-Estimation orchestration lives in `_pipeline`, with cadence fitting in `_frequency`,
-cluster schedules in `_clustering` and residual preparation/reuse in `_residuals`.
-These private stages preserve the estimator's operation order and FL/QIS ownership.
+For current and rolling fits, `FactorCovarEstimator._inputs` limits every history
+to the cutoff. The estimator prepares cluster schedules with `_clustering` and
+passes the observed panels to `_pipeline._fit_at_cutoff`. Its three stages obtain
+annual factor covariance from QIS or supplied moments, fit each cadence through
+`_frequency` and FactorLasso, then annualise and merge the fitted components.
+`_residuals` prepares and reuses residual correlations between observations.
 Both CMA renderers use `reports._pdf` for atomic export, figure closure and failure
 cleanup; `utils.local_path` remains responsible only for settings and path resolution.
 

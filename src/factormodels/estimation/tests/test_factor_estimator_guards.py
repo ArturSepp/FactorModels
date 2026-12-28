@@ -21,7 +21,7 @@ import qis
 from factorlasso import ClusterSmootherType, LassoModel, LassoModelType
 
 from factormodels import FactorCovarEstimator
-from factormodels.estimation._pipeline import _estimate_factor_covar_data
+from factormodels.estimation._pipeline import _fit_at_cutoff
 from factormodels.estimation._frequency import _fit_lasso_frequency, _model_for_frequency
 
 
@@ -151,7 +151,8 @@ def test_missing_cadence_span_is_refused_inside_the_estimation_routine() -> None
     factors, returns = _inputs()
 
     with pytest.raises(KeyError, match="no span for freq=ME"):
-        _estimate_factor_covar_data(
+        _fit_at_cutoff(
+            estimation_date=factors.index[-1],
             risk_factor_prices=factors,
             asset_returns_dict=returns,
             lasso_model=_model(span_freq_dict={"QE": 6}),
@@ -163,7 +164,8 @@ def test_configured_cadence_span_is_used_by_the_estimation_routine() -> None:
     """A cadence present in ``span_freq_dict`` estimates rather than raising."""
     factors, returns = _inputs()
 
-    covar_data = _estimate_factor_covar_data(
+    covar_data = _fit_at_cutoff(
+        estimation_date=factors.index[-1],
         risk_factor_prices=factors,
         asset_returns_dict=returns,
         lasso_model=_model(span_freq_dict={"ME": 18}),
@@ -292,7 +294,8 @@ def test_partial_precomputed_cluster_inputs_are_refused(supplied: set) -> None:
     kwargs = {name: value for name, value in placeholder.items() if name in supplied}
 
     with pytest.raises(ValueError, match="must all be provided together"):
-        _estimate_factor_covar_data(
+        _fit_at_cutoff(
+            estimation_date=factors.index[-1],
             risk_factor_prices=factors, asset_returns_dict=returns,
             lasso_model=_model(), assets=ASSETS, **kwargs,
         )
@@ -308,7 +311,8 @@ def test_external_clusters_missing_an_asset_are_refused() -> None:
     partial = pd.Series(0, index=ASSETS[:-2])
 
     with pytest.raises(ValueError, match="missing assignments") as excinfo:
-        _estimate_factor_covar_data(
+        _fit_at_cutoff(
+            estimation_date=factors.index[-1],
             risk_factor_prices=factors, asset_returns_dict=returns,
             lasso_model=_model(), assets=ASSETS,
             precomputed_clusters={"ME": partial},

@@ -22,6 +22,7 @@ the cutoff falls on the sampling day and has no quote.
 ### Changed
 
 - FactorModels requires `qis>=6.6.0` and `factorlasso>=2.1.0` for the variance estimates.
+- Current and rolling fits now share one cutoff rule and three fitting stages.
 - Factor and centred equity/FX covariance use weighted means at the cutoff.
   Fitted snapshots record `variance_convention="ew_reference"`.
 - The annual response and residual variances in `fit_statistics` use
