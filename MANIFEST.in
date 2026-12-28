@@ -1,11 +1,17 @@
 include AGENTS.md CLAUDE.md CONTRIBUTING.md CITATION.cff CHANGELOG.md uv.lock
 recursive-include docs *.md *.py
+include docs/images/analytics_manifest.json
+include docs/images/hcgl_variance_split.png
+include docs/images/snapshot_clusters.png
+include docs/images/snapshot_factor_correlations.png
+include docs/images/snapshot_loadings.png
 recursive-include examples *.py
 recursive-include tests *.py *.json
 include tests/track_record_browser.cjs
 recursive-include tools *.py
 include tools/navigation_refs.json
 include tools/architecture_debt.json
+include tools/docs_analytics/registry.json
 recursive-include src *.md
 prune agents
 prune papers

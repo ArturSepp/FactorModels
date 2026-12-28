@@ -31,6 +31,11 @@ The error identifies the failed equality and the largest absolute gap.
 - Require Docutils 0.23.1 or later to address CVE-2026-144963 and CVE-2026-144966.
   Documentation builds use Python 3.13. Runtime Python support is unchanged.
 
+### Fixed
+
+- The source distribution includes the four handbook figures, their manifest
+  and the registry used by `python -m tools.docs_analytics.run --verify`.
+
 ## [0.8.0.post2] - 2026-12-21
 
 ### Fixed
