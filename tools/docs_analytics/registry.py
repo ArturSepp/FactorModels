@@ -36,7 +36,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 REGISTRY = ROOT / "tools/docs_analytics/registry.json"
 PREVIEWS = ROOT / "docs/images"
-RAW = "https://raw.githubusercontent.com/ArturSepp/FactorModels/main/"
+RAW = "https://raw.githubusercontent.com/ArturSepp/FactorModels/c278fe6b249dc3b6e7f08e0e11f9043ba4fd7e72/"
 
 
 def image_references(text: str) -> list[str]:
