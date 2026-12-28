@@ -47,17 +47,18 @@ contributes and [Citation](#citation) for the BibTeX entries.
 
 ## Why factormodels
 
-Multi-asset allocation needs a factor model that serves two purposes at once. The
-covariance has to price the risk of funds, indices and private-market series that
-report at different frequencies, and the expected returns have to be stated in the
-same coordinates so that an optimiser can trade one against the other. Commercial
-risk systems (MSCI Barra, Axioma, Bloomberg's multi-asset-class models) give loadings
-on vendor factors that the investor can neither hold nor forecast. Academic factor
-returns are long-short portfolios without transaction costs or volatility scaling,
-so their loadings change meaning with the volatility regime of the sample. The MATF
-model defines each premium factor as a basket the investor can hold at a target
-volatility. The loading is then an exposure ratio, the premium is a return the
-investor can earn, and observed levels such as the VIX can be added for risk only.
+Multi-asset investors need to compare the risk and expected returns of funds,
+indices and private assets that report at different frequencies. A common set of
+factor exposures lets an optimiser make that comparison on a consistent basis.
+
+Some commercial risk models include factors that an investor cannot trade
+directly or may find difficult to forecast. Academic long-short factor returns
+may be reported before trading costs or without volatility targeting. If factor
+volatility changes, the same loading can represent a different amount of risk.
+
+The MATF model defines each premium factor as a tradable basket with a target
+volatility. Each loading measures exposure to that basket. Observed levels such
+as the VIX can enter the risk model without an assigned premium.
 
 ### Key differentiators
 
@@ -241,7 +242,7 @@ for Bonds and (0.5, 0.4) for Balanced.
 | A fitted model and provider forecasts | `infer_factor_premia`, `compute_cma_diagnostics` | Factor premia with intervals, the CMA audit |
 | A fitted model and an optimiser or a risk report | `snapshot.asset_covariance`, `snapshot.to_risk_model()` | A covariance, a `qis.RiskModel` |
 
-![HCGL asset loadings and fit statistics for eight synthetic assets](https://raw.githubusercontent.com/ArturSepp/FactorModels/c278fe6b249dc3b6e7f08e0e11f9043ba4fd7e72/docs/images/snapshot_loadings.png)
+![HCGL asset loadings and fit statistics for eight synthetic assets](https://raw.githubusercontent.com/ArturSepp/FactorModels/597178f385454c97d03cbab58c2e091de762e6ed/docs/images/snapshot_loadings.png)
 
 The [mixed-frequency HCGL example](examples/methods/factor_covariance_hcgl.py)
 estimates four factor loadings for each of eight synthetic assets.
