@@ -3,7 +3,7 @@
   "dependencies": {
     "cvxpy": "1.9.3",
     "factorlasso": "1.4.2",
-    "factormodels": "0.8.0.post2",
+    "factormodels": "0.9.0",
     "matplotlib": "3.11.2",
     "numpy": "2.5.4",
     "pandas": "3.1.0",
@@ -43,12 +43,12 @@
         },
         "snapshot_factor_correlations.png": {
           "height": 1500,
-          "sha256": "75d78d93534dd749cc72fd5ae2f123d0cfa8df4d9f39774745b5587e832b5149",
+          "sha256": "71ee939d69b0cbe99fe9ffa5205419e3bf12910e7d2825cedd83cb1b97431448",
           "width": 2100
         },
         "snapshot_loadings.png": {
           "height": 1500,
-          "sha256": "2262c1556c86c696da7a41b13070a88f7ab11988a2b14bb9fa26bc667f962423",
+          "sha256": "ea98935f1009e06641836cebba134bda5fad6c905459b42a8b527c471fc9609c",
           "width": 2100
         }
       }
@@ -58,7 +58,7 @@
   "schema_version": 1,
   "source": {
     "examples/methods/factor_covariance_hcgl.py": "c65927be5cfac91793e1848424bf246dbadad78df7ab4e55f7e5490668a873ef",
-    "tools/docs_analytics/hcgl.py": "7a1e767c97a6cdbb8847e84316424e136134d5879b0e494aa7a931f5f3402c8f",
+    "tools/docs_analytics/hcgl.py": "aabf6c32d567335878cc9c7926949970c89cc13e7efb681caacac0680751dd78",
     "tools/docs_analytics/registry.json": "f11579204edd5ea68a9bd3208f353e0214041b7f8685abcc3e93a2ee14e2d110"
   }
 }
