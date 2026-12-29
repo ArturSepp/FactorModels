@@ -94,27 +94,37 @@ def ewma_second_moment(values: np.ndarray, span: float) -> np.ndarray:
 
 def factor_covar_reference(prices: pd.DataFrame, span: float,
                            periods_per_year: float) -> np.ndarray:
-    """Annual factor covariance: EWMA-demeaned log returns in an explicit weighted sum."""
-    returns = pd.DataFrame(np.diff(np.log(prices.to_numpy()), axis=0))
-    centred = (returns - returns.ewm(span=span, adjust=False).mean()).iloc[1:]
-    return periods_per_year * ewma_second_moment(centred.to_numpy(), span)
+    """Compute the annual covariance on the complete panel using cutoff means."""
+    changes = np.diff(np.log(prices.to_numpy()), axis=0)
+    weights = (1 - 2 / (span + 1)) ** np.arange(len(changes) - 1, -1, -1)
+    centred = changes - np.average(changes, weights=weights, axis=0)
+    divisor = weights.sum() - weights @ weights / weights.sum()
+    return periods_per_year * (centred.T @ (weights[:, None] * centred)) / divisor
 
 
 def residual_variance_reference(prices: pd.DataFrame, returns: pd.DataFrame,
                                 betas: pd.DataFrame, span: float,
                                 periods_per_year: float) -> pd.Series:
-    """Annual residual variance: af times the EWMA-weighted mean squared demeaned residual.
+    """Check each fitted residual variance with the trace of the weighted design.
 
-    The first factor return is missing, so its EWMA mean starts from zero, as in FactorLasso.
+    The first response has no preceding factor level on the regression grid.
+    The remaining rows are complete and each active design has full rank.
     """
-    factors = np.log(prices.reindex(returns.index, method='ffill')).diff().fillna(0.0)
-    x = (factors - factors.ewm(span=span, adjust=False).mean()).iloc[1:].to_numpy()
-    y = (returns - returns.ewm(span=span, adjust=False).mean()).iloc[1:].to_numpy()
-    decay = 1 - 2 / (span + 1)
-    weights = decay ** np.arange(len(y) - 1, -1, -1)
-    squared = (y - x @ betas.loc[returns.columns].to_numpy().T) ** 2
-    return pd.Series(periods_per_year * (weights / weights.sum()) @ squared,
-                     index=returns.columns)
+    changes = np.log(prices.reindex(returns.index, method='ffill')).diff().iloc[1:]
+    weights = (1 - 2 / (span + 1)) ** np.arange(len(changes) - 1, -1, -1)
+    variances = {}
+    for asset in returns:
+        beta = betas.loc[asset]
+        active = beta[beta != 0]
+        factors = changes[active.index]
+        errors = (returns[asset].iloc[1:] - factors @ active).to_numpy()
+        centred = errors - np.average(errors, weights=weights)
+        design = np.column_stack((np.ones(len(changes)), factors))
+        gram = design.T @ (weights[:, None] * design)
+        squared = design.T @ (weights[:, None] ** 2 * design)
+        trace = np.trace(np.linalg.solve(gram, squared))
+        variances[asset] = periods_per_year * (weights @ centred**2) / (weights.sum() - trace)
+    return pd.Series(variances)
 
 
 def residual_correlation_reference(residuals: pd.DataFrame, scale: pd.Series,

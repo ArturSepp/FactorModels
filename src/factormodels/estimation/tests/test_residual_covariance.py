@@ -6,7 +6,7 @@ import pytest
 import qis
 import factorlasso as fl
 
-import factormodels.estimation._pipeline as module
+from factormodels.estimation._pipeline import _fit_at_cutoff
 from factormodels import FactorCovarEstimator, estimate_historical_alpha
 
 
@@ -112,8 +112,7 @@ def test_invalid_selection(panels):
         estimator(residual_type="joint")
     prices, returns = panels
     with pytest.raises(ValueError, match="residual_type"):
-        module._estimate_factor_covar_data(prices, returns, fl.LassoModel(),
-                                               residual_type="joint")
+        _fit_at_cutoff(prices, returns, fl.LassoModel(), estimation_date=prices.index[-1], residual_type="joint")
 
 
 def test_retention_forwarding_and_refreshing_diagonal(panels):

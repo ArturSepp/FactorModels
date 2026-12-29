@@ -6,12 +6,69 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
-## [Unreleased]
+## [0.10.0] - 2026-12-28
+
+Factor and residual variance estimates rise under the
+[exponentially weighted variance convention](docs/factor_covariance_hcgl.md).
+At span 36 the long-run factor covariance multiplier is 1.087 on a
+complete grid. The residual adjustment depends on the span and active
+loadings. Pin `factormodels==0.9.*` to reproduce earlier estimates.
+
+With monthly or quarterly factor sampling, the covariance at a period end
+without a quote now includes the period that just closed if the last close
+was one to four calendar days earlier. Weekly sampling changes only when
+the cutoff falls on the sampling day and has no quote.
+
+### Changed
+
+- FactorModels requires `qis>=6.6.0` and `factorlasso>=2.1.0` for the variance estimates.
+- Current and rolling fits now share one cutoff rule and three fitting stages.
+- Factor and centred equity/FX covariance use weighted means at the cutoff.
+  Fitted snapshots record `variance_convention="ew_reference"`.
+- The annual response and residual variances in `fit_statistics` use
+  FactorLasso's variance estimates. In-sample R-squared keeps its definition.
+- A factor's row and column in the centred covariance estimate stay zero
+  until its second return on the covariance grid. On each regression grid,
+  its loadings stay zero until it has at least `max(2, warmup_period)`
+  returns, or two when `warmup_period` is `None`. A supplied factor
+  covariance retains its values. When no factor is active, ridge uses
+  an intercept-only fit for the residual variance.
+
+### Fixed
+
+- `FactorCovarEstimator.fit_current` and `fit_rolling` carry the last close
+  to the cutoff for factor covariance alone. Loadings, clustering inputs
+  and the recorded observation date still use the original price history.
+
+## [0.9.0] - 2026-12-27
+
+`FactorModelSnapshot(...)` now raises `ValueError` if the selected asset
+covariance, raw diagonal reference or weighted residual diagonal violates
+the [covariance identities](docs/completed_model.md#covariance-identities).
+The error identifies the failed equality and the largest absolute gap.
+
+### Added
+
+- `snapshot_from_moments` accepts the keyword arguments `fit_statistics`,
+  `clusters`, `linkages`, `cutoffs` and `residuals` for supplied fit evidence.
+- Show how to pass snapshot loadings to [PrivateAssets](docs/integration.md#privateassets) as `beta`.
+- `factormodels.api.CORE_API` groups 22 public entry points by workflow.
+- The README quickstart fits three assets and displays their loadings and annual covariance.
+- The [package map](docs/package_map.md) links each method to its implementation, guide and example.
+- Four seeded HCGL figures show variance components, clusters, loadings and factor correlations.
+  Run `python -m tools.docs_analytics.run --list` to locate their producer.
+
+### Changed
 
 - Require QIS 6.4.1 or later for skewness and kurtosis calculations with single-precision prices.
 
 - Require Docutils 0.23.1 or later to address CVE-2026-144963 and CVE-2026-144966.
   Documentation builds use Python 3.13. Runtime Python support is unchanged.
+
+### Fixed
+
+- The source distribution includes the four handbook figures, their manifest
+  and the registry used by `python -m tools.docs_analytics.run --verify`.
 
 ## [0.8.0.post2] - 2026-12-21
 

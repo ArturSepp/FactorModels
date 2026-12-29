@@ -14,6 +14,44 @@ myst:
 Implemented in [FactorModels](https://github.com/ArturSepp/FactorModels).
 Software citation: [CITATION.cff](https://github.com/ArturSepp/FactorModels/blob/main/CITATION.cff).
 
+## Core API
+
+From 0.9.0, use `from factormodels.api import CORE_API` to look up entry points
+by workflow. Each group contains the names you can import from `factormodels`.
+The last group covers factor premia and capital market assumptions (CMA).
+
+- **Factor definitions and construction** includes `Factor`, `FactorFamily`, `VolTargetPolicy`,
+  `RiskFactors`, `FactorModelSpec`, `assemble_factor_model`, `build_factor_panel`,
+  `compute_beta_loading_signs`.
+- **Estimation** includes `FactorCovarEstimator`, `DatedFactorCovariance`.
+- **Fitted model** includes `FactorModelSnapshot`, `RollingFactorModel`,
+  `snapshot_from_moments`, `prepare_snapshot_diagnostics`, `estimate_historical_alpha`,
+  `build_risk_model`, `write_model_archive`, `read_model_archive`.
+- **Factor premia and CMA audit** includes `infer_factor_premia`, `annual_arithmetic_from_log`,
+  `CmaDiagnosticInputs`, `compute_cma_diagnostics`.
+
+## Research API
+
+These root exports accompany research in progress. A methodology article
+and a runnable example will follow when the paper has a venue. The owning
+modules group the functions and result types by question.
+
+- `gls_diagnostic.sharpe_accounting` includes `CompletionResult`, `CompletionStatus`,
+  `achievable_sharpe2`, `ceiling_premium_correlation_split`, `completion_sharpe2`,
+  `factor_ceiling`, `fixed_exposure_fpir`, `fpir`, `holdings_decomposition`, `hurdle_premia`,
+  `ir_bound`, `overlay_value`, `partial_overlay_value`, `tangency_access_split`.
+- `gls_diagnostic.universe_diagnostics` includes `subset_dispersion`,
+  `dispersion_concentration`, `removal_diagnostics`, `bundle_removal_diagnostics`,
+  `compare_universe_dispersion`, `sample_universe_dispersion`.
+- `gls_diagnostic.opportunity` includes `FactorOpportunityModel`, `alpha_dispersion`,
+  `factor_access_metrics`, `candidate_access_gain`, `portfolio_opportunity_metrics`.
+- `gls_diagnostic.alpha_uncertainty` includes `alpha_uncertainty_metrics`,
+  `removal_uncertainty`, `fixed_portfolio_alpha_interval`.
+- `gls_diagnostic.residual_opportunity` includes `ResidualOpportunity`,
+  `compute_residual_opportunity`.
+
+## Fit a model from synthetic data
+
 From a [source checkout](https://github.com/ArturSepp/FactorModels), fit a model
 to two synthetic factor histories and four asset price series. The example
 calls `FactorCovarEstimator.fit_current` and returns a `FactorModelSnapshot`.

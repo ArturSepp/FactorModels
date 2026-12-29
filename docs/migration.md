@@ -32,6 +32,58 @@ supplies general risk and reporting interfaces. Software citation:
 
 Old OP exports are removed; there are no forwarding modules or compatibility extras. Update active callers and their tests. Historical experiments keep their recorded prior source/dependency environment and unchanged evidence files.
 
+## 0.10.0 variance estimates
+
+For a fit with centred exponentially weighted returns, compare the
+[variance estimates](factor_covariance_hcgl.md) before comparing risk
+budgets. On a complete grid, the long-run multiplier for the factor
+covariance at span $s$ is $s(s+1)/(s-1)^2$. It is 1.060 at span 52,
+1.087 at span 36 and 1.012 at span 260. Short histories and gaps can
+give different ratios. Residual variances can rise by more, especially
+at short spans with several active loadings.
+
+At each cutoff, a factor's row and column in the centred covariance
+estimate stay zero until its second return on the covariance grid.
+On each regression grid, its loadings stay zero until it has at least
+`max(2, warmup_period)` returns. A `LassoModel.warmup_period` of `None`
+requires two returns. When no factor is active, ridge uses an intercept-only
+fit for the residual variance. These rules also apply when you supply
+the factor covariance. Supplied moments keep their values. Clusters,
+residual correlations and in-sample `r2` keep their earlier definitions.
+
+Use `factormodels==0.9.*` to reproduce earlier estimates. New fits
+record `variance_convention="ew_reference"` in their provenance.
+
+### Factor covariance at a cutoff without a quote
+
+When comparing historical fits, check dates where the last factor quote
+preceded the cutoff by one to four calendar days. For example, at a Saturday
+month end, `fit_current` and `fit_rolling` now include Friday's close in the
+monthly factor covariance. Earlier fits omitted that month. With the default
+`W-WED` sampling, check Wednesdays without a quote.
+
+The loading regression and clustering still use the observed prices.
+The recorded `factor_observation_date` remains the last quote date. See
+the “What moves” table in [Factor covariance with HCGL](factor_covariance_hcgl.md)
+for the effect at each frequency.
+
+## 0.9.0 supplied moments and snapshot validation
+
+`FactorModelSnapshot(**state)` now raises `ValueError` when the selected asset
+covariance, raw diagonal reference or residual diagonal violates a
+[covariance identity](completed_model.md).
+
+If you previously patched `model_to_payload(model)["state"]` before calling
+the constructor, pass `fit_statistics`, `clusters`, `linkages`, `cutoffs` and
+`residuals` as keyword arguments to `snapshot_from_moments`. Keep the original
+residual policy and weights. Supply the fit table in loading row order and
+use its unweighted `residual_var` column for `residual_variances`.
+
+The adapter derives the same views as a fit. With `clusters`, the fit table
+gains a `cluster` column and `clusters_by_frequency` groups the memberships by
+cadence. A table containing both `r2` and `insample_alpha` also populates
+`fit_diagnostics`. A patched payload may lack these derived fields.
+
 ## Removing the input bundle API
 
 The current 0.3.0 interface has no `factormodels.bundle`, `BundleSettings`,
@@ -61,6 +113,10 @@ them as a native model or invent missing cutoff, units or clustering evidence.
 <a id="unreleased-0-3-0-completed-result-migration"></a>
 
 ## 0.3.0 completed-result migration
+
+The completed-result interfaces require FactorModels 0.3.0 or later.
+When upgrading from 0.2.0, replace retired deep imports and direct access
+to `.data` with the public interfaces below.
 
 | Previous call | Replacement |
 |---|---|

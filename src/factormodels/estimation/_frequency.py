@@ -14,7 +14,7 @@ from typing import Dict, Optional
 import numpy as np
 import pandas as pd
 import qis
-from factorlasso import LassoModel
+from factorlasso import LassoModel, LassoModelType
 
 __all__: list[str] = []
 
@@ -81,6 +81,17 @@ class _FrequencyFitResult:
     cutoff: Optional[float]
     residuals: pd.DataFrame
     derived_signs: Optional[pd.DataFrame]
+
+
+def _inception_exclusions(model: LassoModel, assets: pd.Index, inactive: pd.Index) -> dict:
+    """Add inactive factors to each asset's exclusions without editing the caller's mapping."""
+    exclusions = {} if model.excluded_factors is None else dict(model.excluded_factors.items())
+    for asset in assets:
+        labels = exclusions.get(asset, ())
+        if not isinstance(labels, (list, tuple)):
+            labels = () if pd.isna(labels) else (labels,)
+        exclusions[asset] = tuple(labels) + tuple(name for name in inactive if name not in labels)
+    return exclusions
 
 
 def _fit_lasso_frequency(
@@ -155,15 +166,41 @@ def _fit_lasso_frequency(
     # numerical and behavioural change, even though clustering schedules use that pattern safely.
     fit_model = lasso_model
     cluster_span_kwargs = {'cluster_correlation_span': cluster_correlation_span}
+    # FactorLasso needs exact zeros before computing its active-design residual variance.
+    minimum = max(2, fit_model.warmup_period or 0)
+    inactive = factor_returns.columns[factor_returns.count() < minimum]
+    intercept_only = fit_model.model_type == LassoModelType.RIDGE and len(inactive) == len(factor_returns.columns)
+    design = factor_returns
+    original_exclusions = fit_model.excluded_factors
+    exclusions = original_exclusions
+    if intercept_only:
+        # FactorLasso's ridge limit fixes every loading at zero. Keep all response
+        # intervals eligible for the intercept, even before the first factor quote.
+        reg_lambda = np.inf
+        factor_returns.iloc[1:] = 0.0
+    elif len(inactive):
+        if fit_model.model_type in (
+            LassoModelType.LASSO, LassoModelType.GROUP_LASSO,
+            LassoModelType.HIERARCHICAL_CLUSTER_GROUP_LASSO, LassoModelType.FACTOR_CLUSTER_GROUP_LASSO,
+        ):
+            exclusions = _inception_exclusions(fit_model, asset_returns.columns, inactive)
+        else:
+            # Solvers without hard exclusions fit only the active columns.
+            design = factor_returns.drop(columns=inactive)
+
     original_lambda = fit_model.reg_lambda
+    original_demean = fit_model.demean
     original_prior_hac_lags = fit_model.expert_prior_hac_lags
     if original_prior_hac_lags is not None:
         fit_model.expert_prior_hac_lags = frequency_model.expert_prior_hac_lags
     if reg_lambda is not None:
         fit_model.reg_lambda = reg_lambda
     try:
+        if intercept_only:
+            fit_model.demean = True
+        fit_model.excluded_factors = exclusions
         fit_model.fit(
-            x=factor_returns,
+            x=design,
             y=asset_returns,
             verbose=verbose,
             span=span,
@@ -173,7 +210,9 @@ def _fit_lasso_frequency(
             **cluster_span_kwargs,
         )
     finally:
+        fit_model.excluded_factors = original_exclusions
         fit_model.reg_lambda = original_lambda
+        fit_model.demean = original_demean
         if original_prior_hac_lags is not None:
             fit_model.expert_prior_hac_lags = original_prior_hac_lags
 
@@ -181,16 +220,19 @@ def _fit_lasso_frequency(
     # factor contribution. A late-starting factor must not propagate NaN through
     # every response, including those with zero exposure to that factor. Keep
     # wholly unavailable factor rows and missing asset observations unavailable.
-    factor_contribution = factor_returns.fillna(0.0) @ fit_model.estimated_betas.T
+    betas = fit_model.estimated_betas
+    if design is not factor_returns:
+        betas = betas.reindex(columns=factor_returns.columns, fill_value=0.0)
+    factor_contribution = factor_returns.fillna(0.0) @ betas.T
     factor_contribution.loc[factor_returns.isna().all(axis=1), :] = np.nan
 
     estimation_result = fit_model.estimation_result_
     linkage = precomputed_linkages[freq] if use_precomputed else fit_model.linkage
     cutoff = precomputed_cutoffs[freq] if use_precomputed else fit_model.cutoff
     return _FrequencyFitResult(
-        betas=fit_model.estimated_betas,
-        ewma_variances=pd.Series(estimation_result.ss_total, index=asset_returns.columns),
-        residual_variances=pd.Series(estimation_result.ss_res, index=asset_returns.columns),
+        betas=betas,
+        ewma_variances=pd.Series(estimation_result.response_var, index=asset_returns.columns),
+        residual_variances=pd.Series(estimation_result.residual_var, index=asset_returns.columns),
         alphas=pd.Series(estimation_result.alpha, index=asset_returns.columns),
         r2=pd.Series(estimation_result.r2, index=asset_returns.columns),
         clusters=fit_model.clusters,

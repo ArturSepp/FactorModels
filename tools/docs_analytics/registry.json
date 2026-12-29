@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "adapted_from": "https://github.com/ArturSepp/FactorLasso/tree/main/tools/docs_analytics",
+  "producers": {
+    "hcgl": {
+      "fixture_files": [
+        "examples/methods/factor_covariance_hcgl.py"
+      ],
+      "configuration": {
+        "seed": 5,
+        "cutoff": "2023-12-31",
+        "factor_returns_freq": "ME",
+        "factor_covar_span": 36,
+        "residual_type": "empirical",
+        "alpha_span": 36
+      }
+    }
+  },
+  "assets": [
+    {
+      "id": "hcgl_variance_split",
+      "kind": "synthetic",
+      "path": "docs/images/hcgl_variance_split.png",
+      "producer": "hcgl",
+      "documents": [
+        "docs/factor_covariance_hcgl.md"
+      ]
+    },
+    {
+      "id": "snapshot_factor_correlations",
+      "kind": "synthetic",
+      "path": "docs/images/snapshot_factor_correlations.png",
+      "producer": "hcgl",
+      "documents": [
+        "docs/completed_model.md"
+      ]
+    },
+    {
+      "id": "snapshot_clusters",
+      "kind": "synthetic",
+      "path": "docs/images/snapshot_clusters.png",
+      "producer": "hcgl",
+      "documents": [
+        "docs/factor_covariance_hcgl.md"
+      ]
+    },
+    {
+      "id": "snapshot_loadings",
+      "kind": "synthetic",
+      "path": "docs/images/snapshot_loadings.png",
+      "producer": "hcgl",
+      "documents": [
+        "docs/completed_model.md",
+        "README.md"
+      ]
+    }
+  ],
+  "non_analytics": [
+    {
+      "document": "README.md",
+      "url": "https://img.shields.io/pypi/v/factormodels?style=flat-square",
+      "reason": "badge"
+    },
+    {
+      "document": "README.md",
+      "url": "https://img.shields.io/pypi/pyversions/factormodels?style=flat-square",
+      "reason": "badge"
+    },
+    {
+      "document": "README.md",
+      "url": "https://github.com/ArturSepp/FactorModels/actions/workflows/ci.yml/badge.svg?branch=main",
+      "reason": "badge"
+    },
+    {
+      "document": "README.md",
+      "url": "https://readthedocs.org/projects/factormodels/badge/?version=latest",
+      "reason": "badge"
+    },
+    {
+      "document": "README.md",
+      "url": "https://img.shields.io/github/license/ArturSepp/FactorModels.svg?style=flat-square",
+      "reason": "badge"
+    },
+    {
+      "document": "README.md",
+      "url": "https://static.pepy.tech/badge/factormodels",
+      "reason": "badge"
+    },
+    {
+      "document": "README.md",
+      "url": "https://static.pepy.tech/badge/factormodels/month",
+      "reason": "badge"
+    }
+  ]
+}

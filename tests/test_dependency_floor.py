@@ -15,15 +15,15 @@ def test_base_requirement_excludes_pre_mit_factorlasso():
     requirement = factorlasso[0]
     assert requirement.marker is None
     assert not requirement.extras
-    assert requirement.specifier.contains("1.0.4.post1")
-    for old_release in ("0.1.0", "1.0.0", "1.0.3", "1.0.4"):
+    assert requirement.specifier.contains("2.1.0")
+    for old_release in ("0.1.0", "1.0.0", "1.0.3", "1.0.4", "1.0.4.post1", "2.0.0"):
         assert not requirement.specifier.contains(old_release), old_release
 
 
 def test_installed_factorlasso_uses_the_verified_mit_floor():
     """The resolved estimator has the required version and MIT distribution metadata."""
     distribution = metadata.distribution("factorlasso")
-    assert Version(distribution.version) >= Version("1.0.4.post1")
+    assert Version(distribution.version) >= Version("2.1.0")
     assert distribution.metadata["License-Expression"] == "MIT"
 
 

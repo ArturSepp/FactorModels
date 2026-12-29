@@ -142,13 +142,19 @@ def snapshot_from_moments(
     residual_corr_weight: float = 1., residual_shrinkage: float | None = None,
     factor_return_types: dict | None = None,
     factor_groups: dict | None = None, provenance: dict | None = None,
+    fit_statistics: pd.DataFrame | None = None,
+    clusters: pd.Series | None = None,
+    linkages: pd.DataFrame | None = None,
+    cutoffs: pd.Series | None = None,
+    residuals: pd.DataFrame | None = None,
 ) -> FactorModelSnapshot:
     """Prepare supplied annual moments using FL's canonical risk assembly.
 
     Minimal inputs do not invent histories, fit R-squared or in-sample alpha.
     Optional prepared FL residual dependence is consumed here and stored as plain
     fields with separate observation and estimation dates. Select its policy
-    explicitly. Cluster policies require the fuller raw-FL adapter instead.
+    explicitly. Supplying r2 and insample_alpha enables the same span-free
+    diagnostic table as a fit. Cluster memberships populate the per-frequency views.
 
     Args:
         betas: Asset-by-factor loadings in the declared native factor coordinates.
@@ -156,13 +162,20 @@ def snapshot_from_moments(
         residual_variances: Raw annual variances aligned to the loading rows.
         date: Information cutoff for these supplied moments.
         residual_correlation: Optional prepared FL correlation with availability metadata.
-        residual_type: Orthogonal, empirical or shrinkage residual policy.
+        residual_type: Orthogonal, empirical, shrinkage or cluster residual policy.
         residual_var_weight: Nonnegative multiplier on the selected residual block.
         residual_corr_weight: Correlation retention for empirical residual risk.
         residual_shrinkage: Fraction moved to the diagonal for shrinkage, default 0.5.
         factor_return_types: Exact factor coordinate map; omitted means LOG.
         factor_groups: Optional provider-neutral factor groups.
         provenance: Plain caller-supplied units, dates and source metadata.
+        fit_statistics: Optional table in loading row order with residual_var equal
+            to residual_variances and any additional fit statistics.
+        clusters: Optional asset-indexed memberships with frequency prefixes.
+        linkages: Optional linkage rows indexed by frequency and merge step.
+        cutoffs: Optional cluster cut distances indexed by frequency.
+        residuals: Optional dated residual history in loading row order by column,
+            ending no later than date.
 
     Returns:
         FactorModelSnapshot: Completed annual moments with no invented fit history.
@@ -170,9 +183,19 @@ def snapshot_from_moments(
     Raises:
         ValueError: If labels, moments, dates or covariance policy are inconsistent.
     """
+    if fit_statistics is None:
+        fit_statistics = residual_variances.rename('residual_var').to_frame()
+    elif (
+        not isinstance(fit_statistics, pd.DataFrame)
+        or not fit_statistics.index.equals(betas.index)
+        or list(fit_statistics.columns).count('residual_var') != 1
+        or not residual_variances.index.equals(betas.index)
+        or not np.array_equal(fit_statistics['residual_var'].to_numpy(), residual_variances.to_numpy())
+    ):
+        raise ValueError('fit_statistics must match loading rows and its residual_var must equal residual_variances')
     data = CurrentFactorCovarData(
         x_covar=factor_covariance, y_betas=betas,
-        y_variances=residual_variances.rename('residual_var').to_frame(),
+        y_variances=fit_statistics, clusters=clusters, linkages=linkages, cutoffs=cutoffs, residuals=residuals,
         estimation_date=pd.Timestamp(date), residual_correlation=residual_correlation,
     )
     return _materialize(data, cutoff=date, residual_type=residual_type,

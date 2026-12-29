@@ -23,6 +23,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ANN = ("ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204")
 INTERNAL = {
+    "api": set(),
     "analytics": {"analytics", "utils"},
     "estimation": {"estimation", "analytics", "utils"},
     "gls_diagnostic": {"gls_diagnostic", "analytics", "utils"},
@@ -30,6 +31,7 @@ INTERNAL = {
     "utils": {"utils"},
 }
 EXTERNAL = {
+    "api": set(),
     "analytics": {"numpy", "pandas", "qis"},
     "estimation": {"numpy", "pandas", "qis", "factorlasso"},
     "gls_diagnostic": {"numpy", "pandas", "scipy", "qis"},

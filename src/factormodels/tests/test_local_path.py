@@ -116,7 +116,7 @@ def test_shipped_yaml_and_public_module_paths():
 
     package = Path(fm.__file__).parent
     assert (package / "settings.yaml").is_file()
-    assert sorted(p.name for p in package.glob("*.py")) == ["__init__.py"]
+    assert sorted(p.name for p in package.glob("*.py")) == ["__init__.py", "api.py"]
     for name in (
         "analytics.construction",
         "analytics.beta_constraints",

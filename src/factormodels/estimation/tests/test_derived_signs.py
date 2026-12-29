@@ -1,6 +1,6 @@
 """Tests for the LASSO sign-constraint layer reported as ``derived_signs``.
 
-``_estimate_factor_covar_data`` collects ``LassoModel.derived_signs_`` per frequency,
+``_merge_cadences`` collects the sign constraints from each fitted cadence,
 concatenates across frequencies and reindexes onto the target asset universe, then attaches the
 result to ``CurrentFactorCovarData``. The whole path was previously uncovered, and its central
 invariant is stated only in a comment: the reindex must **not** fill NaN, because NaN means

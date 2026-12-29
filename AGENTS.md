@@ -146,6 +146,11 @@ frozen historical environment and use a separate environment for candidate work.
 
 ## Public API and tests
 
+Export new research features from their subpackage only. A proposal for a root
+export must name a call site in a consumer or a paper workspace. Add a name to
+`factormodels.api.CORE_API` only if its docstring has an `Args:` or `Attributes:`
+block.
+
 Use Google-style docstrings, explicit module exports and root `__all__`. The root
 public export list is the canonical package application programming interface
 (API). Test canonical objects and their contracts. Keep deterministic synthetic
@@ -167,7 +172,10 @@ shown in `docs/api.md`. Preserve and explain verified earlier sources for transf
 new uncommitted pages keep an author-only byline until commit evidence exists. Maintain `LICENSE`,
 supplemental notices, `CITATION.cff`, the README citation and `CHANGELOG.md`.
 Version metadata must agree. Keep generated analyses and private inputs out of
-source distributions and the public repository.
+source distributions and the public repository. The exception for Git is a
+figure registered in `tools/docs_analytics/registry.json` and generated from
+seeded synthetic inputs by a named producer. Commit it under `docs/images/`
+with `analytics_manifest.json`.
 
 ## Paper and project workspaces
 
@@ -189,12 +197,26 @@ which files and public-interface changes are in scope.
 <!-- ===== SHARED AGENT CORE (consumer variant) — begin =====
      Generated from SHARED_AGENT_CORE.md in the maintainer's project knowledge. Do not hand-edit
      between these markers — propose the change to the maintainer instead. Variants: builder
-     (qis) / consumer / standalone. Last synced 2026-10-20, agent core v1.6; scoped FactorModels amendment -->
+     (qis) / consumer / standalone. Centred EW variance from agent core v1.9.
+     Last synced 2026-12-29, agent core v1.8; scoped FactorModels amendment -->
 
 ## Domain invariants
 
 Not inferable from any single file, and the source of numerically wrong code that runs clean:
 
+- **EW variances follow one convention.** Centre on the weighted mean at the estimation
+  date, normalise the weights by their actual sum and divide the weighted sum of squares
+  by `W - Q / W`. The rule covers a variance, a covariance and the residual variance that
+  enters a covariance `B F B' + D` built with the same fitted loadings: the loadings
+  already carry the noise that the fit absorbed, so a deduction for fitted slopes counts
+  it twice. A divisor `W - h` with the weighted hat trace, or an effective-dof divisor,
+  estimates the error variance for standard errors and GLS weights only. The centred
+  estimate equals `pandas.ewm().var()` and `.cov()`. Subtracting `qis.compute_ewm(x)` from
+  `x` and then taking a second moment understates a variance by `(N-1)^2 / (N (N+1))` and
+  is not used. Betas and correlations do not depend on the level.
+- For demeaned EW estimates in QIS use `qis.compute_ewm_covar_tensor` or
+  `qis.compute_ewm_vol` with `mean_adj_type=qis.MeanAdjType.EWMA`, or
+  `qis.estimate_rolling_ewma_covar(demean=True)`.
 - **No look-ahead, anywhere in a backtest path.** A weight decided at *t* is applied over
   *[t, t+1]*. Estimation is point-in-time: `MeanAdjType.INSAMPLE` subtracts a full-sample mean
   and is therefore forward-looking — correct for a descriptive exhibit, wrong inside a backtest.
@@ -231,11 +253,12 @@ benchmark beta, marginal contribution, risk contribution.
   `qis.RiskModel(covar={date: covariance})`. Realised ex-post TE is
   `qis.compute_ewma_realised_tracking_error` (EWMA series), and whole-sample TE/IR scalars are
   `qis.compute_te_ir_errors`.
-- **Never invent a symbol.** If a function, class, or keyword argument is not in the export
-  list, it does not exist. Check in one line —
-  `python -c "import qis; print([n for n in dir(qis) if 'unsmooth' in n.lower()])"`;
-  `qis.api.CORE_API` is the documented core and `help(qis.<symbol>)` gives the arguments. Say a
-  symbol is missing rather than producing code that calls it.
+- **Never invent a symbol.** Set `$py` to the repository’s Python executable.
+  List all declared exports, including names loaded on demand, with
+  `& $py -c "import factormodels; print(factormodels.__all__)"`.
+  For QIS, use `& $py -c "import qis; print(qis.__all__)"`.
+  `qis.api.CORE_API` documents the core subset. Check keywords with `help(qis.<symbol>)`.
+  Report missing symbols before writing code that depends on them.
 - **If you genuinely must reimplement**, name the rejected stack symbol and why, in a comment on
   the line above the definition — that turns a silent divergence into a reviewable decision.
 - Never introduce `quantstats`, `pyfolio`, `empyrical`, `ffn`, `bt`, or an ad-hoc statistics

@@ -120,6 +120,8 @@ jobs:
       run: |
         uv run --no-project python - <<'PY'
         import glob
+        import json
+        from pathlib import Path
         import tarfile
         import zipfile
 
@@ -138,6 +140,11 @@ jobs:
         assert not any(name.endswith("_test.py") for name in wheel_names)
         assert any(name.endswith("/src/factormodels/__init__.py") for name in sdist_names)
         assert any(name.endswith("/tools/architecture_debt.json") for name in sdist_names)
+        registry = Path("tools/docs_analytics/registry.json")
+        figures = {item["path"] for item in json.loads(registry.read_text(encoding="utf-8"))["assets"]}
+        required = figures | {registry.as_posix(), "docs/images/analytics_manifest.json"}
+        packaged = {name.partition("/")[2] for name in sdist_names}
+        assert required <= packaged, sorted(required - packaged)
         # Examples and private working records stay outside the installed library.
         assert not any(name.startswith(("examples/", "docs/", "agents/")) for name in wheel_names), wheel_names
         forbidden = {"run_local", "agents", "papers", "projects", "__pycache__", "examples"}

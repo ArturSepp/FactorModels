@@ -15,10 +15,12 @@ def test_factor_covariance_sampling_and_annualisation_match_explicit_weights():
     fitted = estimator().fit_current(factors, returns, cutoff=factors.index[-1])
     sampled = factors.resample("ME").last()
     log_returns = np.log(sampled).diff().iloc[1:]
-    deviations = (log_returns - log_returns.ewm(span=36, adjust=False).mean()).iloc[1:]
     decay = 1. - 2. / 37.
-    weights = (1. - decay) * decay ** np.arange(len(deviations) - 1, -1, -1)
-    reference = 12. * np.einsum("t,ti,tj->ij", weights, deviations, deviations)
+    weights = decay ** np.arange(len(log_returns) - 1, -1, -1)
+    weights /= weights.sum()
+    changes = log_returns.to_numpy()
+    deviations = changes - weights @ changes
+    reference = 12. * np.einsum("t,ti,tj->ij", weights, deviations, deviations) / (1. - weights @ weights)
     np.testing.assert_allclose(fitted.factor_covariance, reference, rtol=1e-12, atol=1e-14)
 
 
