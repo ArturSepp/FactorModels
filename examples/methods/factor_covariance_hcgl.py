@@ -105,13 +105,14 @@ def factor_covar_reference(prices: pd.DataFrame, span: float,
 def residual_variance_reference(prices: pd.DataFrame, returns: pd.DataFrame,
                                 betas: pd.DataFrame, span: float,
                                 periods_per_year: float) -> pd.Series:
-    """Check each fitted residual variance with the trace of the weighted design.
+    """Reconstruct the centred residual moment on each response grid.
 
     The first response has no preceding factor level on the regression grid.
-    The remaining rows are complete and each active design has full rank.
+    The remaining rows are complete and share a weighted-mean divisor.
     """
     changes = np.log(prices.reindex(returns.index, method='ffill')).diff().iloc[1:]
     weights = (1 - 2 / (span + 1)) ** np.arange(len(changes) - 1, -1, -1)
+    divisor = weights.sum() - weights @ weights / weights.sum()
     variances = {}
     for asset in returns:
         beta = betas.loc[asset]
@@ -119,11 +120,7 @@ def residual_variance_reference(prices: pd.DataFrame, returns: pd.DataFrame,
         factors = changes[active.index]
         errors = (returns[asset].iloc[1:] - factors @ active).to_numpy()
         centred = errors - np.average(errors, weights=weights)
-        design = np.column_stack((np.ones(len(changes)), factors))
-        gram = design.T @ (weights[:, None] * design)
-        squared = design.T @ (weights[:, None] ** 2 * design)
-        trace = np.trace(np.linalg.solve(gram, squared))
-        variances[asset] = periods_per_year * (weights @ centred**2) / (weights.sum() - trace)
+        variances[asset] = periods_per_year * (weights @ centred**2) / divisor
     return pd.Series(variances)
 
 
