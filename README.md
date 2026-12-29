@@ -242,7 +242,7 @@ for Bonds and (0.5, 0.4) for Balanced.
 | A fitted model and provider forecasts | `infer_factor_premia`, `compute_cma_diagnostics` | Factor premia with intervals, the CMA audit |
 | A fitted model and an optimiser or a risk report | `snapshot.asset_covariance`, `snapshot.to_risk_model()` | A covariance, a `qis.RiskModel` |
 
-![HCGL asset loadings and fit statistics for eight synthetic assets](https://raw.githubusercontent.com/ArturSepp/FactorModels/597178f385454c97d03cbab58c2e091de762e6ed/docs/images/snapshot_loadings.png)
+![HCGL asset loadings and fit statistics for eight synthetic assets](https://raw.githubusercontent.com/ArturSepp/FactorModels/dc56e5083295f04f864234439184572f88a6d211/docs/images/snapshot_loadings.png)
 
 The [mixed-frequency HCGL example](examples/methods/factor_covariance_hcgl.py)
 estimates four factor loadings for each of eight synthetic assets.
