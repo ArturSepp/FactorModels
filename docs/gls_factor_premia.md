@@ -442,8 +442,8 @@ where the supplied factor span cannot identify one.
 
 ## References
 
-- Sepp, A., Hansen, E. and Kastenholz, M. (2026). *Capital Market Assumptions and Strategic Asset
-  Allocation Using Multi-Asset Tradable Factors*. [*The Journal of Portfolio Management*](https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108).
+- Sepp, A., Hansen, E. H. and Kastenholz, M. (2027). *Capital Market Assumptions and Strategic Asset
+  Allocation Using Multi-Asset Tradable Factors*. [*The Journal of Portfolio Management*](https://doi.org/10.3905/jpm.2026.108), forthcoming.
   [SSRN supplement 6785958][paper], Appendix B.
 - Aitken, A. C. (1935). On Least Squares and Linear Combination of Observations.
   *Proceedings of the Royal Society of Edinburgh*, 55, 42-48.
