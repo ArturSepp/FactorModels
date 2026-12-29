@@ -53,7 +53,22 @@ def produce(directory: Path, configuration: dict) -> dict[str, bool]:
             matches = [fig for fig in figures if title in fig.get_suptitle()]
             if len(matches) != 1:
                 raise ValueError(f"Expected one report figure for {title!r}, found {len(matches)}")
-            matches[0].savefig(directory / f"{name}.png", dpi=150)
+            figure = matches[0]
+            # Format the handbook copy only. Keep the report data and its field names intact.
+            if name == "snapshot_loadings":
+                stats = figure.axes[1]
+                labels = {
+                    "r2": "R²",
+                    "total_vol": "Total volatility",
+                    "resid_vol": "Residual volatility",
+                    "stat_alpha": "Statistical alpha",
+                }
+                stats.set_xticks(stats.get_xticks(), [labels[tick.get_text()] for tick in stats.get_xticklabels()])
+            elif name == "snapshot_factor_correlations":
+                for cell in figure.axes[0].texts:
+                    if cell.get_text() == "-0.00":
+                        cell.set_text("0.00")
+            figure.savefig(directory / f"{name}.png", dpi=150)
     finally:
         for figure in figures:
             plt.close(figure)

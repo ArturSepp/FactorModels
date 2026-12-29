@@ -43,12 +43,12 @@
         },
         "snapshot_factor_correlations.png": {
           "height": 1500,
-          "sha256": "0d1f4501b73dbef2c727a0b11a85fac43afe50eb4779d41b57d55cda274b9452",
+          "sha256": "64b91faab2d0f4f1f372f2ad0c3a23aa98c63d6d1a4e7c1c7591ca597e0c1153",
           "width": 2100
         },
         "snapshot_loadings.png": {
           "height": 1500,
-          "sha256": "f3e3fddb765bdbc9a73d0baf5d3cc2578c7fd78ff2e77c9ae82a0b95a1080502",
+          "sha256": "ad4eb6b4c868c843851040ad1936c475d5af61256105362c43afd32dfce34425",
           "width": 2100
         }
       }
@@ -58,7 +58,7 @@
   "schema_version": 1,
   "source": {
     "examples/methods/factor_covariance_hcgl.py": "d797d952cd103a4bbcaa3064c6c2fbafa3e681ed08592f781cf564ff88420061",
-    "tools/docs_analytics/hcgl.py": "7a1e767c97a6cdbb8847e84316424e136134d5879b0e494aa7a931f5f3402c8f",
+    "tools/docs_analytics/hcgl.py": "aabf6c32d567335878cc9c7926949970c89cc13e7efb681caacac0680751dd78",
     "tools/docs_analytics/registry.json": "f11579204edd5ea68a9bd3208f353e0214041b7f8685abcc3e93a2ee14e2d110"
   }
 }
