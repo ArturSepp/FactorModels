@@ -109,7 +109,7 @@ using the same loadings. Each fit records its cutoff and provenance.
 python -m pip install factormodels
 ```
 
-The current source requires Python ≥ 3.11.5, `factorlasso` ≥ 2.1.0 (MIT), `qis` ≥ 6.6.0, and
+The current source requires Python ≥ 3.11.5, `factorlasso` ≥ 2.2.0 (MIT), `qis` ≥ 6.6.0, and
 numpy / pandas / scipy / matplotlib. For a source checkout, use `python -m pip install .`.
 Dependency licences are listed in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the
 [dependency licensing notes](docs/licensing.md).
@@ -226,9 +226,9 @@ Stocks      0.87   0.11
 Bonds       0.16   0.82
 Balanced    0.52   0.32
           Stocks   Bonds  Balanced
-Stocks    0.0115  0.0062    0.0077
-Bonds     0.0062  0.0133    0.0073
-Balanced  0.0077  0.0073    0.0079
+Stocks    0.0114  0.0062    0.0077
+Bonds     0.0062  0.0132    0.0073
+Balanced  0.0077  0.0073    0.0078
 ```
 
 The synthetic Equity and Rates loadings are (0.9, 0.1) for Stocks, (0.1, 0.8)
@@ -242,7 +242,7 @@ for Bonds and (0.5, 0.4) for Balanced.
 | A fitted model and provider forecasts | `infer_factor_premia`, `compute_cma_diagnostics` | Factor premia with intervals, the CMA audit |
 | A fitted model and an optimiser or a risk report | `snapshot.asset_covariance`, `snapshot.to_risk_model()` | A covariance, a `qis.RiskModel` |
 
-![HCGL asset loadings and fit statistics for eight synthetic assets](https://raw.githubusercontent.com/ArturSepp/FactorModels/dc56e5083295f04f864234439184572f88a6d211/docs/images/snapshot_loadings.png)
+![HCGL asset loadings and fit statistics for eight synthetic assets](https://raw.githubusercontent.com/ArturSepp/FactorModels/57c886292e6c7abfdd5ddd0966a3de4f0073170c/docs/images/snapshot_loadings.png)
 
 The [mixed-frequency HCGL example](examples/methods/factor_covariance_hcgl.py)
 estimates four factor loadings for each of eight synthetic assets.
@@ -417,10 +417,10 @@ Asset D   0.343 -0.000
 Equity  0.016038  0.000088
 Rates   0.000088  0.004992
           Asset A   Asset B   Asset C   Asset D
-Asset A  0.015784  0.001986  0.008178  0.005096
-Asset B  0.001986  0.005774  0.002348  0.000475
-Asset C  0.008178  0.002348  0.007021  0.002901
-Asset D  0.005096  0.000475  0.002901  0.003909
+Asset A  0.015685  0.001986  0.008178  0.005096
+Asset B  0.001986  0.005655  0.002348  0.000475
+Asset C  0.008178  0.002348  0.006925  0.002901
+Asset D  0.005096  0.000475  0.002901  0.003801
 ```
 
 Returns are decimal log returns, covariances are annualised with 12 periods a year, and the
@@ -718,7 +718,7 @@ This package is part of an open-source Python stack for quantitative finance. Th
 MIT, see [`LICENSE`](LICENSE). Dependencies and bundled libraries retain their own
 licences, see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and the
 [dependency licensing notes](docs/licensing.md). `factorlasso` is MIT from
-`1.0.4.post1`. FactorModels requires `2.1.0` or later for the variance estimates.
+`1.0.4.post1`. FactorModels requires `2.2.0` or later for centred residual variances.
 
 ## Disclaimer
 

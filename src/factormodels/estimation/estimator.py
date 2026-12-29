@@ -20,7 +20,7 @@ from typing import Any, Literal
 import numpy as np
 import pandas as pd
 import qis
-from factorlasso import CurrentFactorCovarData, LassoModel, LassoModelType
+from factorlasso import CurrentFactorCovarData, LassoModel, LassoModelType, ResidualVarianceEstimator
 
 from factormodels.estimation._clustering import _current_cluster_inputs, _rolling_cluster_paths
 from factormodels.estimation._pipeline import _fit_at_cutoff
@@ -61,6 +61,9 @@ class FactorCovarEstimator:
         residual_corr_weight: Correlation retention for empirical and cluster targets.
         residual_shrinkage: Fraction moved to the diagonal for shrinkage, default 0.5.
         residual_var_weight: Multiplier on the complete selected residual block.
+        residual_variance_estimator: FactorLasso residual policy. The default
+            centred corrects only for a fitted mean. This overrides the copied
+            model's policy while retaining its edf_draws and edf_seed.
         reg_lambda_freq_dict: Optional fixed regression penalty per response cadence.
         factor_return_types: Exact factor coordinate map; None means LOG.
         factor_groups: Optional provider-neutral QIS factor groups.
@@ -96,11 +99,17 @@ class FactorCovarEstimator:
     factor_groups: dict | None = None
     asset_return_type: Literal["log", "simple_payoff"] = "log"
     residual_shrinkage: float | None = None
+    residual_variance_estimator: str = "centred"
 
     def __post_init__(self) -> None:
         """Validate configuration before a numerical fit is attempted."""
         if not isinstance(self.lasso_model, LassoModel):
             raise TypeError("lasso_model must be a FactorLasso LassoModel configuration")
+        if not isinstance(self.residual_variance_estimator, str) or self.residual_variance_estimator not in tuple(
+            ResidualVarianceEstimator
+        ):
+            choices = ", ".join(item.value for item in ResidualVarianceEstimator)
+            raise ValueError(f"residual_variance_estimator must be one of {choices}")
         if not np.isfinite(self.residual_var_weight) or self.residual_var_weight < 0:
             raise ValueError("residual_var_weight must be finite and nonnegative")
         if self.asset_return_type not in ("log", "simple_payoff"):
@@ -124,6 +133,12 @@ class FactorCovarEstimator:
             LassoModelType.FACTOR_CLUSTER_GROUP_LASSO,
         ):
             raise ValueError("factor clustering references require HCGL or FCGL")
+
+    def _working_model(self) -> LassoModel:
+        """Copy the full regression configuration and select the snapshot residual policy."""
+        params = deepcopy(self.lasso_model.get_params())
+        params["residual_variance_estimator"] = self.residual_variance_estimator
+        return LassoModel(**params)
 
     def _fit_residual_type(self) -> str:
         """Select the residual history required for the configured assembly policy."""
@@ -223,6 +238,7 @@ class FactorCovarEstimator:
             "factor_covar_span": self.factor_covar_span if estimated else None,
             "factor_covariance_units": "annual_native_coordinates",
             "variance_convention": "ew_reference",
+            "residual_variance_estimator": ResidualVarianceEstimator(self.residual_variance_estimator).value,
             "factor_covariance_demean": (not self.is_apply_vol_normalised_returns) if estimated else None,
             "factor_covariance_vol_normalised": (self.is_apply_vol_normalised_returns if estimated else None),
             "asset_return_type": self.asset_return_type,
@@ -312,7 +328,7 @@ class FactorCovarEstimator:
             if pd.Timestamp(precomputed_asof) > cutoff:
                 raise ValueError("external clustering is not available at cutoff")
             provenance["clustering_available_date"] = pd.Timestamp(precomputed_asof)
-        model = LassoModel(**deepcopy(self.lasso_model.get_params()))
+        model = self._working_model()
         _, clusters, linkages, cutoffs = _current_cluster_inputs(
             factors, returns, model, cutoff, self.rebalancing_freq,
             self.include_factors_in_clustering, self._use_factor_references,
@@ -359,7 +375,7 @@ class FactorCovarEstimator:
         """
         _, factors, returns = self._inputs(risk_factor_prices, asset_returns_dict, time_period.end)
         _return_types(factors.columns, self.factor_return_types)
-        model = LassoModel(**deepcopy(self.lasso_model.get_params()))
+        model = self._working_model()
         frequency = rebalancing_freq or self.rebalancing_freq
         schedule = qis.generate_dates_schedule(
             time_period=time_period, freq=frequency, include_start_date=False, include_end_date=False

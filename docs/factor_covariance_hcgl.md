@@ -125,6 +125,18 @@ The package estimates each term in annual units:
 - $v_i$ is the annual residual variance from FactorLasso for asset $i$.
   Each cadence uses its own decay $\lambda=1-2/(s+1)$ for span $s$.
 
+### EW variance convention
+
+Every exponentially weighted variance and covariance is centred on the weighted mean
+at the cutoff and divided by W − Q/W, where W and Q sum the weights and their squares.
+The factor covariance F and the residual variances D of a covariance B F B′ + D follow
+the same rule. D uses the fitted errors about their weighted mean with no deduction
+for fitted loadings, because B F B′ with fitted loadings already contains the noise
+that the fit absorbed. A hat-trace or effective-dof divisor estimates the error variance
+for standard errors and GLS weights and does not enter a covariance. Against the former
+running-mean convention a variance on a complete history rises by N(N+1)/(N−1)²:
+1.060 at span 52, 1.087 at span 36 and 1.289 at span 12.
+
 At cutoff $T$, let $w_t=\lambda^{T-t}$, $W=\sum_t w_t$ and $Q=\sum_t w_t^2$
 on the observed rows. Each factor uses its own weighted mean and divisor
 $W-Q/W$. For two factors, sum the weighted products of centred returns
@@ -152,20 +164,21 @@ before the first factor quote. Once a factor is active, ridge again uses
 the configured penalty and demeaning.
 
 For a regression, use rows with the response and all active factors observed.
-Let $X$ contain the active factor columns and the intercept when fitted,
-and let $A=\operatorname{diag}(w_t)$. Subtract the fitted factor contribution
+Subtract the fitted factor contribution
 from the response. For a fit with an intercept, centre those differences
-on their weighted mean to obtain $e_t$. With a full-rank design,
+on their weighted mean to obtain $e_t$. The annual residual variance is
 
 $$
-h=\operatorname{tr}\left[(X^\top A X)^{-1}X^\top A^2 X\right],
-\qquad
-v_i=\mathrm{af}_c\,\frac{\sum_t w_t e_t^2}{W-h}.
+v_i=\mathrm{af}_c\,\frac{\sum_t w_t e_t^2}{W-Q/W}.
 $$
 
-With only an intercept, $h=Q/W$. FactorLasso uses the estimable column
-space for a rank-deficient design and floors the divisor at one average
-observation weight. The selected residual weight applies after this step.
+Use $W$ and uncentred errors for a fit without an intercept. The selected
+residual weight applies after annualisation. `FactorCovarEstimator` selects
+`residual_variance_estimator="centred"` on a copy of the supplied model
+and records the method alongside `variance_convention="ew_reference"`.
+For historical replication use `"in_sample_mse"`. The error variance options
+`"weighted_hat_trace"` and `"effective_dof"` remain available for explicit
+comparisons. The model supplies `edf_draws` and `edf_seed` for the latter.
 
 ### Factor covariance at a cutoff without a quote
 
@@ -327,7 +340,7 @@ not perform an implicit as-of lookup or supply a fit before the first key.
 The [offline script](../examples/methods/factor_covariance_hcgl.py) uses the original
 fixed-seed synthetic panel: four factors, five monthly assets and three quarterly
 assets. To reproduce these variance estimates, use the FactorModels 0.10.0
-checkout with qis 6.6.0 and FactorLasso 2.1.0 and run
+checkout with qis 6.6.0 and FactorLasso 2.2.0 and run
 
 ```console
 python -m examples.methods.factor_covariance_hcgl
@@ -514,9 +527,9 @@ risk and optimisation should use the completed object's selected covariance.
   variance estimate generally understates volatility on average.
 - A late-starting factor has fewer joint observations with the other factors.
   Its estimated correlations can be attenuated even when its variance is well estimated.
-- The residual divisor allows for all active loadings. A penalty can reduce the
-  effective degrees of freedom and increase squared errors relative to least squares
-  on the same design. The resulting residual variance can err high.
+- Penalties can leave the fitted contribution correlated with its residual.
+  In that case the two cross terms in Proposition 1 need not vanish, even
+  with identical spans and return grids.
 - An asset filled with zeros through `assets` looks riskless; eligibility and warm-up policy are
   separate from assembly. The rolling wrapper raises when a bucket has fewer rows than the model's
   `warmup_period` at a fit date, which checks the bucket, not each asset.

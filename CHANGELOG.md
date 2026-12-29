@@ -8,11 +8,18 @@ change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
 ## [0.10.0] - 2026-12-28
 
-Factor and residual variance estimates rise under the
-[exponentially weighted variance convention](docs/factor_covariance_hcgl.md).
-At span 36 the long-run factor covariance multiplier is 1.087 on a
-complete grid. The residual adjustment depends on the span and active
-loadings. Pin `factormodels==0.9.*` to reproduce earlier estimates.
+Current and rolling fits use the [centred convention](docs/factor_covariance_hcgl.md)
+for factor covariance and residual variances by default.
+
+Every exponentially weighted variance and covariance is centred on the weighted mean
+at the cutoff and divided by W − Q/W, where W and Q sum the weights and their squares.
+The factor covariance F and the residual variances D of a covariance B F B′ + D follow
+the same rule. D uses the fitted errors about their weighted mean with no deduction
+for fitted loadings, because B F B′ with fitted loadings already contains the noise
+that the fit absorbed. A hat-trace or effective-dof divisor estimates the error variance
+for standard errors and GLS weights and does not enter a covariance. Against the former
+running-mean convention a variance on a complete history rises by N(N+1)/(N−1)²:
+1.060 at span 52, 1.087 at span 36 and 1.289 at span 12.
 
 With monthly or quarterly factor sampling, the covariance at a period end
 without a quote now includes the period that just closed if the last close
@@ -21,7 +28,10 @@ the cutoff falls on the sampling day and has no quote.
 
 ### Changed
 
-- FactorModels requires `qis>=6.6.0` and `factorlasso>=2.1.0` for the variance estimates.
+- FactorModels requires `qis>=6.6.0` and `factorlasso>=2.2.0` for the variance estimates.
+- `FactorCovarEstimator.residual_variance_estimator` defaults to `"centred"` and
+  overrides the copied regression model. Each fit records its choice in provenance.
+  Select `"in_sample_mse"` to recover the earlier residual mean square.
 - Current and rolling fits now share one cutoff rule and three fitting stages.
 - Factor and centred equity/FX covariance use weighted means at the cutoff.
   Fitted snapshots record `variance_convention="ew_reference"`.
