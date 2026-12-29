@@ -42,12 +42,15 @@ covariance at span $s$ is $s(s+1)/(s-1)^2$. It is 1.060 at span 52,
 give different ratios. Residual variances can rise by more, especially
 at short spans with several active loadings.
 
-Before a factor has any observed returns on a regression grid, its
-loadings are zero. On the covariance grid its estimated row and column
-are zero until the first return. A single return still cannot support
-a centred covariance. Other loadings, clusters, residual correlations
-and in-sample `r2` keep their earlier definitions. Supplied moments
-keep their values.
+At each cutoff, a factor's row and column in the centred covariance
+estimate stay zero until its second return on the covariance grid.
+On each regression grid, its loadings stay zero until it has at least
+`max(2, warmup_period)` returns. A `LassoModel.warmup_period` of `None`
+requires two returns. When no factor is active, ridge uses an intercept-only
+fit for the residual variance. These rules also apply when you supply
+the factor covariance. Supplied moments keep their values. Clusters,
+residual correlations and in-sample `r2` keep their earlier definitions.
+
 Use `factormodels==0.9.*` to reproduce earlier estimates. New fits
 record `variance_convention="ew_reference"` in their provenance.
 

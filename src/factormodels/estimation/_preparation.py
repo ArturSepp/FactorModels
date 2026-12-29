@@ -74,8 +74,8 @@ def estimate_factor_covariance(prices: pd.DataFrame,
     directly to QIS. The centred estimate uses each column's observed weights
     and its weighted mean at the cutoff. Missing observations still age the
     earlier returns. On a common grid this agrees with pandas ewm().cov().
-    A factor with no sampled return has a zero row and column until inception.
-    One return is insufficient for a centred covariance and remains undefined.
+    In the centred estimate, a factor keeps a zero row and column until its
+    second sampled return. The estimate then uses all observed returns.
 
     This is a full-panel current fit. Slice prices first for a historical cutoff.
     For covariance alone, current and rolling fits repeat the last close at the
@@ -116,8 +116,9 @@ def estimate_factor_covariance(prices: pd.DataFrame,
             a=x, span=span, mean_adj_type=qis.MeanAdjType.EWMA if demean else qis.MeanAdjType.NONE,
             nan_backfill=qis.NanBackfill.ZERO_FILL)
 
-    # Preserve the declared axes without turning gaps or a single return into zero risk.
-    inactive = returns.isna().all().to_numpy()
+    # Only the centred estimate needs two observations for its divisor.
+    minimum = 2 if demean and not is_apply_vol_normalised_returns else 1
+    inactive = (returns.count() < minimum).to_numpy()
     if inactive.any():
         covar_t[inactive, :] = 0.0
         covar_t[:, inactive] = 0.0

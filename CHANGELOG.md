@@ -27,9 +27,12 @@ the cutoff falls on the sampling day and has no quote.
   Fitted snapshots record `variance_convention="ew_reference"`.
 - The annual response and residual variances in `fit_statistics` use
   FactorLasso's variance estimates. In-sample R-squared keeps its definition.
-- Before a factor's first observed return, its loadings and its estimated
-  covariance row and column are zero on their respective sampling grids.
-  A supplied factor covariance retains its values.
+- A factor's row and column in the centred covariance estimate stay zero
+  until its second return on the covariance grid. On each regression grid,
+  its loadings stay zero until it has at least `max(2, warmup_period)`
+  returns, or two when `warmup_period` is `None`. A supplied factor
+  covariance retains its values. When no factor is active, ridge uses
+  an intercept-only fit for the residual variance.
 
 ### Fixed
 

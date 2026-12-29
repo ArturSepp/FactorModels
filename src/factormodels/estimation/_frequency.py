@@ -84,7 +84,7 @@ class _FrequencyFitResult:
 
 
 def _inception_exclusions(model: LassoModel, assets: pd.Index, inactive: pd.Index) -> dict:
-    """Add unobserved factors to each asset's exclusions without editing the caller's mapping."""
+    """Add inactive factors to each asset's exclusions without editing the caller's mapping."""
     exclusions = {} if model.excluded_factors is None else dict(model.excluded_factors.items())
     for asset in assets:
         labels = exclusions.get(asset, ())
@@ -166,29 +166,38 @@ def _fit_lasso_frequency(
     # numerical and behavioural change, even though clustering schedules use that pattern safely.
     fit_model = lasso_model
     cluster_span_kwargs = {'cluster_correlation_span': cluster_correlation_span}
-    # Exclude only factors with no returns on this cadence at this cutoff. FactorLasso
-    # needs exact zeros before computing its active-design residual variance.
-    inactive = factor_returns.columns[factor_returns.isna().all()]
+    # FactorLasso needs exact zeros before computing its active-design residual variance.
+    minimum = max(2, fit_model.warmup_period or 0)
+    inactive = factor_returns.columns[factor_returns.count() < minimum]
+    intercept_only = fit_model.model_type == LassoModelType.RIDGE and len(inactive) == len(factor_returns.columns)
     design = factor_returns
     original_exclusions = fit_model.excluded_factors
     exclusions = original_exclusions
-    if len(inactive):
+    if intercept_only:
+        # FactorLasso's ridge limit fixes every loading at zero. Keep all response
+        # intervals eligible for the intercept, even before the first factor quote.
+        reg_lambda = np.inf
+        factor_returns.iloc[1:] = 0.0
+    elif len(inactive):
         if fit_model.model_type in (
             LassoModelType.LASSO, LassoModelType.GROUP_LASSO,
             LassoModelType.HIERARCHICAL_CLUSTER_GROUP_LASSO, LassoModelType.FACTOR_CLUSTER_GROUP_LASSO,
         ):
             exclusions = _inception_exclusions(fit_model, asset_returns.columns, inactive)
         else:
-            # Solvers without hard exclusions fit only the observed columns.
+            # Solvers without hard exclusions fit only the active columns.
             design = factor_returns.drop(columns=inactive)
 
     original_lambda = fit_model.reg_lambda
+    original_demean = fit_model.demean
     original_prior_hac_lags = fit_model.expert_prior_hac_lags
     if original_prior_hac_lags is not None:
         fit_model.expert_prior_hac_lags = frequency_model.expert_prior_hac_lags
     if reg_lambda is not None:
         fit_model.reg_lambda = reg_lambda
     try:
+        if intercept_only:
+            fit_model.demean = True
         fit_model.excluded_factors = exclusions
         fit_model.fit(
             x=design,
@@ -203,6 +212,7 @@ def _fit_lasso_frequency(
     finally:
         fit_model.excluded_factors = original_exclusions
         fit_model.reg_lambda = original_lambda
+        fit_model.demean = original_demean
         if original_prior_hac_lags is not None:
             fit_model.expert_prior_hac_lags = original_prior_hac_lags
 

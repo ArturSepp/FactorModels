@@ -131,15 +131,25 @@ $W-Q/W$. For two factors, sum the weighted products of centred returns
 where both are observed and divide by the geometric mean of their divisors.
 This gives the pandas exponentially weighted covariance on a complete panel.
 
-At each cutoff, a factor with no observed returns on the covariance grid
-keeps its label and has a zero row and column in the estimated matrix.
-One observed return ends this exception. A centred covariance still needs
-at least two returns, so a fit with only one cannot use that estimate.
+At each cutoff, a factor keeps its label and a zero row and column in the
+centred covariance estimate until it has two returns on the covariance grid.
+From the second return, the estimate uses all observed returns through the
+cutoff. A supplied factor covariance retains its values.
 
-Each regression uses its own observation grid. A factor with no observed
-returns on that grid has zero loading and contributes no column to the
-residual variance calculation. A gap after inception leaves the available
-history in use. Each rolling fit checks the history again at its own cutoff.
+Each regression counts returns on its own grid. The factor has zero loadings
+and contributes no column to the residual variance calculation until it has
+at least `max(2, warmup_period)` returns. The threshold is two when
+`LassoModel.warmup_period` is `None`. For example, with monthly sampling
+and a warm-up of twelve, the factor variance enters the estimate at the
+second return and the regression can use the factor at the twelfth.
+A gap leaves earlier observations in the history. Each rolling fit repeats
+both counts at its own cutoff.
+
+When no factor is active on a regression grid, ridge gives every factor
+zero loading. The residual variance then comes from an intercept-only fit
+to the observed asset returns after the first grid date. This also applies
+before the first factor quote. Once a factor is active, ridge again uses
+the configured penalty and demeaning.
 
 For a regression, use rows with the response and all active factors observed.
 Let $X$ contain the active factor columns and the intercept when fitted,

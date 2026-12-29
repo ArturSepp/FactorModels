@@ -68,10 +68,13 @@ class FactorCovarEstimator:
             increments on one common cadence without NAV construction or log conversion.
 
     QIS centres ordinary factor covariance at the cutoff. The volatility-normalised
-    kernel operates on observed returns. Before a factor has any returns on a
-    given grid, its estimated covariance row and column or its regression loadings
-    on that grid are zero. A single return cannot supply a centred covariance.
-    Regression demeaning remains a separate LassoModel choice. Asset return
+    kernel operates on observed returns. In the centred estimate, a factor's row
+    and column stay zero until its second return on the covariance grid. A supplied
+    covariance retains its values. On each regression grid, loadings stay zero
+    until the factor has at least max(2, warmup_period) returns. A warmup_period
+    of None requires two returns. Each cutoff uses only the history to that date.
+    If no factor is active, ridge fits only an intercept for the residual
+    variance. Once a factor is active, the configured demeaning applies. Asset return
     observations are supplied in the declared coordinate. SIMPLE payoff fitting is restricted
     to one common factor/response/residual cadence; it does not compound signed payoffs.
     """
@@ -371,7 +374,7 @@ class FactorCovarEstimator:
         for scheduled_date in schedule:
             cutoff, prices, panels = self._inputs(factors, returns, scheduled_date)
             for freq, panel in panels.items():
-                if len(panel) < model.warmup_period:
+                if model.warmup_period is not None and len(panel) < model.warmup_period:
                     raise ValueError(
                         f"too early time_period.start={time_period.start} "
                         f"for return {returns[freq].index}: increase start"
