@@ -35,7 +35,7 @@ fitted covariance and is not required to complete a fit.
 
 **Papers:** Sepp, A., Ossa, I. and Kastenholz, M. (2026), *Robust Optimization of Strategic and
 Tactical Asset Allocation for Multi-Asset Portfolios*, The Journal of Portfolio Management 52(4) ·
-Sepp, A., Hansen, E. and Kastenholz, M. (2027), *Capital Market Assumptions and Strategic Asset
+Sepp, A., Hansen, E. and Kastenholz, M. (2026), *Capital Market Assumptions and Strategic Asset
 Allocation Using Multi-Asset Tradable Factors* · **Estimator:** Sepp, A. and Kastenholz, M.
 (2026), *factorlasso*. See [Statement of need](#statement-of-need) for what each paper
 contributes and [Citation](#citation) for the BibTeX entries.
@@ -206,7 +206,7 @@ and scenario analysis using macro data.
 | Paper or software | Implemented analytics | Where |
 |---|---|---|
 | Sepp, A., Ossa, I. and Kastenholz, M. (2026), *Robust Optimization of Strategic and Tactical Asset Allocation for Multi-Asset Portfolios*, [The Journal of Portfolio Management, 52(4), 86–120](https://www.pm-research.com/content/iijpormgmt/52/4/86) | Tradable-factor construction as volatility-targeted baskets, sign-constrained loadings and the factor covariance that feed the ROSAA risk model | [factor construction](docs/construction.md), [factor covariance](docs/factor_covariance_hcgl.md) |
-| Sepp, A., Hansen, E. and Kastenholz, M. (2027), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [SSRN 6785958](https://ssrn.com/abstract=6785958) | Factor premia inferred from provider forecasts by GLS on the fitted loadings, the arithmetic/log bridge `annual_arithmetic_from_log`, and the CMA audit of the Sharpe ratio the forecasts imply under the fitted covariance | [GLS factor premia](docs/gls_factor_premia.md), [CMA diagnostics](docs/cma_diagnostics.md) |
+| Sepp, A., Hansen, E. and Kastenholz, M. (2026), *Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors*, [*The Journal of Portfolio Management*](https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108). [SSRN supplement 6785958](https://ssrn.com/abstract=6785958) | Factor premia inferred from provider forecasts by GLS on the fitted loadings, the arithmetic/log bridge `annual_arithmetic_from_log`, and the CMA audit of the Sharpe ratio the forecasts imply under the fitted covariance | [GLS factor premia](docs/gls_factor_premia.md), [CMA diagnostics](docs/cma_diagnostics.md) |
 | `factorlasso` software | Estimates factor loadings with sign constraints, priors and cluster penalties. | [Software citation](https://github.com/ArturSepp/factorlasso#citation) |
 
 The [research papers guide](papers/README.md) describes the
@@ -674,13 +674,13 @@ estimator, use the [citation for the installed version of `factorlasso`](https:/
 }
 
 @article{SeppHansenKastenholz2027MATF,
-  author  = {Sepp, Artur and Hansen, Emilie H. and Kastenholz, Mika},
-  title   = {Capital Market Assumptions and Strategic Asset Allocation Using
-             Multi-Asset Tradable Factors},
+  author  = {Sepp, Artur and Hansen, Emilie and Kastenholz, Mika},
+  title   = {Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors},
   journal = {The Journal of Portfolio Management},
-  year    = {2027},
-  note    = {Forthcoming. Supplement DOI 10.2139/ssrn.6785958},
-  url     = {https://ssrn.com/abstract=6785958}
+  year    = {2026},
+  doi     = {10.3905/jpm.2026.108},
+  note    = {Published online 24 December 2026. Supplement DOI 10.2139/ssrn.6785958},
+  url     = {https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108}
 }
 ```
 

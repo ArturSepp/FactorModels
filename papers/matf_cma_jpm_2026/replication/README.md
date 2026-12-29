@@ -6,7 +6,7 @@
 
 **Capital Market Assumptions and Strategic Asset Allocation Using Multi-Asset Tradable Factors**
 
-Artur Sepp, Emilie Hansen and Mika Kastenholz · Forthcoming in *The Journal of Portfolio Management*, March 2027 · [Online supplement on SSRN](https://ssrn.com/abstract=6785958)
+Artur Sepp, Emilie Hansen and Mika Kastenholz · [*The Journal of Portfolio Management*](https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108), published online 24 December 2026 · [Online supplement on SSRN](https://ssrn.com/abstract=6785958)
 
 How much does a forecast change an investable portfolio? For the Balanced with Alternatives mandate, Exhibit 1 reports **8.70%** expected annual USD total return under MATF and **8.12%** under Consensus. Each portfolio is evaluated under its own forecast. Applying the illustrative alpha budget and sleeve limits reduces the MATF estimate to **8.59%** in Exhibit 6. These are arithmetic forecasts as of 30 September 2026.
 

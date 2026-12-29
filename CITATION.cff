@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the forthcoming journal article for the MATF methodology and this software metadata for the implementation."
+message: "Please cite the journal article for the MATF methodology and this software metadata for the implementation."
 type: software
 repository-code: "https://github.com/ArturSepp/FactorModels"
 url: "https://github.com/ArturSepp/FactorModels"
@@ -27,10 +27,11 @@ preferred-citation:
       given-names: Artur
       orcid: "https://orcid.org/0000-0002-7038-1748"
     - family-names: Hansen
-      given-names: Emilie H.
+      given-names: Emilie
     - family-names: Kastenholz
       given-names: Mika
-  year: 2027
+  year: 2026
   journal: "The Journal of Portfolio Management"
-  url: "https://ssrn.com/abstract=6785958"
-  notes: "Forthcoming. Supplement DOI 10.2139/ssrn.6785958."
+  doi: "10.3905/jpm.2026.108"
+  url: "https://www.pm-research.com/content/iijpormgmt/early/2026/12/24/jpm2026108"
+  notes: "Published online 24 December 2026. Supplement DOI 10.2139/ssrn.6785958."
