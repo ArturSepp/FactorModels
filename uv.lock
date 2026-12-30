@@ -830,7 +830,7 @@ wheels = [
 
 [[package]]
 name = "factorlasso"
-version = "2.1.0"
+version = "2.2.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cvxpy" },
@@ -841,9 +841,9 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/70/c7/1ce84e0511ea8fce2619f6661ca0086b7ece159d3c457da01db03d009dcf/factorlasso-2.1.0.tar.gz", hash = "sha256:fb753e4fc636120a0031ba9686ffc71995ded29cd922d4e1754d29bcdf50d546", size = 515554, upload-time = "2026-12-28T09:24:56.506Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/29/b1/3ae77ee7adf846b75b6b3d6648bf8b1c2ae7bbff1ff5a8ec3daf55771c03/factorlasso-2.2.0.tar.gz", hash = "sha256:0f2b171e32af6f31edb07c9f34c1603d91581af740aec96b993459704e4cbc94", size = 521051, upload-time = "2026-12-30T05:18:48.555Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6d/29/f3f8b90a18b78a28f2dc548ce6a9b146c32973c924865695579fd1d7e804/factorlasso-2.1.0-py3-none-any.whl", hash = "sha256:84b3a170f53d4f0def2b85df4882b702e33b96116829e0be6b77dea9e37dd8f4", size = 316922, upload-time = "2026-12-28T09:24:54.717Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/c3/c76f13f24c38ba8cf8bce034e4a21ebbc06c2780ace41406bdbc8973a84c/factorlasso-2.2.0-py3-none-any.whl", hash = "sha256:2f07e274995aba05348b4ccb9d09111c7b7120ef3f69ec0a55b8e492280ac26b", size = 320045, upload-time = "2026-12-30T05:18:46.798Z" },
 ]
 
 [[package]]
@@ -890,7 +890,7 @@ test = [
 [package.metadata]
 requires-dist = [
     { name = "docutils", marker = "python_full_version >= '3.13' and extra == 'docs'", specifier = ">=0.23.1" },
-    { name = "factorlasso", specifier = ">=2.1.0" },
+    { name = "factorlasso", specifier = ">=2.2.0" },
     { name = "furo", marker = "python_full_version >= '3.13' and extra == 'docs'", specifier = ">=2024.1.29" },
     { name = "matplotlib", specifier = ">=3.8" },
     { name = "myst-parser", marker = "python_full_version >= '3.13' and extra == 'docs'", specifier = ">=5.2.1" },
