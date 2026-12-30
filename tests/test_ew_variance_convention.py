@@ -1,5 +1,7 @@
 """Cross-check fitted EW variances against pandas, FactorLasso and a weighted design."""
 
+from dataclasses import replace
+
 import factorlasso as fl
 import numpy as np
 import pandas as pd
@@ -56,9 +58,52 @@ def test_late_start_and_gap_match_both_covariance_kernels(panel):
     np.testing.assert_allclose(fitted.factor_covariance / 12, expected, rtol=0, atol=1e-12)
 
 
+@pytest.mark.parametrize("method", ["centred", "in_sample_mse"])
+def test_snapshot_residual_policy_and_annualisation(panel, method):
+    """FM selects the policy on a copy and annualises the native FL moment once."""
+    prices, returns, estimator = panel
+    if method != "centred":
+        estimator = replace(estimator, residual_variance_estimator=method)
+    fitted = estimator.fit_current(prices, {"ME": returns}, cutoff=prices.index[-1])
+    assert fitted.provenance["residual_variance_estimator"] == method
+    assert fitted.provenance["variance_convention"] == "ew_reference"
+    assert estimator.lasso_model.residual_variance_estimator == "weighted_hat_trace"
+    x = qis.to_factor_returns(prices=prices.loc[returns.index], is_first_zero=False, drop_first=False, freq=None)
+    model = estimator.lasso_model.copy(kwargs={"residual_variance_estimator": method})
+    native = model.fit(x, returns).estimation_result_
+    np.testing.assert_allclose(fitted.fit_statistics["residual_var"], 12 * native.residual_var, rtol=1e-10)
+
+
+def test_centred_variance_reconstruction_on_common_grid(panel):
+    """Compare fitted and observed annual variances with matching monthly spans and dates."""
+    prices, _, estimator = panel
+    rng = np.random.default_rng(411)
+    changes = np.log(prices).diff().iloc[1:]
+    returns = pd.DataFrame(
+        changes.to_numpy() @ rng.normal(size=(3, 21)) + rng.normal(0, 0.03, (len(changes), 21)),
+        index=changes.index, columns=[f"fund{i}" for i in range(21)],
+    )
+    model = fl.LassoModel(model_type=fl.LassoModelType.RIDGE, reg_lambda=0, span=SPAN, demean=True)
+    estimator = replace(estimator, lasso_model=model)
+    prices = prices.loc[returns.index]
+
+    def median_ratio(config):
+        snapshot = config.fit_current(prices, {"ME": returns}, cutoff=prices.index[-1])
+        beta = snapshot.loadings.to_numpy()
+        systematic = np.diag(beta @ snapshot.factor_covariance.to_numpy() @ beta.T)
+        stats = snapshot.fit_statistics
+        return np.median((systematic + stats["residual_var"]) / stats["ewma_var"])
+
+    centred = median_ratio(estimator)
+    hat = median_ratio(replace(estimator, residual_variance_estimator="weighted_hat_trace"))
+    assert abs(centred - 1) < 0.05
+    assert centred < hat
+
+
 def test_fit_variances_use_weighted_design(panel):
     """Reconstruct the divisor with a linear solve on the active design and intercept."""
     prices, returns, estimator = panel
+    estimator = replace(estimator, residual_variance_estimator="weighted_hat_trace")
     fitted = estimator.fit_current(prices, {"ME": returns}, cutoff=prices.index[-1])
     beta = fitted.loadings.loc["Fund"]
     active = beta[beta != 0]

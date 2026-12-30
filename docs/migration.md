@@ -34,13 +34,13 @@ Old OP exports are removed; there are no forwarding modules or compatibility ext
 
 ## 0.10.0 variance estimates
 
-For a fit with centred exponentially weighted returns, compare the
-[variance estimates](factor_covariance_hcgl.md) before comparing risk
-budgets. On a complete grid, the long-run multiplier for the factor
-covariance at span $s$ is $s(s+1)/(s-1)^2$. It is 1.060 at span 52,
-1.087 at span 36 and 1.012 at span 260. Short histories and gaps can
-give different ratios. Residual variances can rise by more, especially
-at short spans with several active loadings.
+The [centred convention](factor_covariance_hcgl.md) applies to both the
+factor covariance and the fitted residual variances. Against a running mean,
+the complete-history variance multiplier $N(N+1)/(N-1)^2$ is 1.060 at span 52,
+1.087 at span 36 and 1.289 at span 12. Short histories and gaps can give
+different ratios. Set `FactorCovarEstimator(residual_variance_estimator="in_sample_mse", ...)`
+to restore the former residual mean square while retaining the centred factor
+covariance. The default `"centred"` deducts only the fitted mean.
 
 At each cutoff, a factor's row and column in the centred covariance
 estimate stay zero until its second return on the covariance grid.
@@ -52,7 +52,8 @@ the factor covariance. Supplied moments keep their values. Clusters,
 residual correlations and in-sample `r2` keep their earlier definitions.
 
 Use `factormodels==0.9.*` to reproduce earlier estimates. New fits
-record `variance_convention="ew_reference"` in their provenance.
+record `variance_convention="ew_reference"` and the selected
+`residual_variance_estimator` in their provenance.
 
 ### Factor covariance at a cutoff without a quote
 

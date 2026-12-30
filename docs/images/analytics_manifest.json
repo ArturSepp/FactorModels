@@ -2,12 +2,12 @@
   "data_kind": "Seeded synthetic HCGL panel",
   "dependencies": {
     "cvxpy": "1.9.3",
-    "factorlasso": "2.1.0",
-    "factormodels": "0.10.0",
+    "factorlasso": "2.0.0",
+    "factormodels": "0.3.0",
     "matplotlib": "3.11.2",
     "numpy": "2.5.4",
     "pandas": "3.1.0",
-    "qis": "6.6.0",
+    "qis": "5.45.0",
     "scipy": "1.18.1"
   },
   "producers": {
@@ -33,7 +33,7 @@
       "images": {
         "hcgl_variance_split.png": {
           "height": 660,
-          "sha256": "cd7d111e792ccd70f1d0ffd404008a4fbe5be1d2f54c630f791fea02b113df84",
+          "sha256": "5768376c5e0d21cfd6aea771373d5dab83b5679e3fa4a267f2e919180394190a",
           "width": 1500
         },
         "snapshot_clusters.png": {
@@ -48,7 +48,7 @@
         },
         "snapshot_loadings.png": {
           "height": 1500,
-          "sha256": "ad4eb6b4c868c843851040ad1936c475d5af61256105362c43afd32dfce34425",
+          "sha256": "17dc7a480f59f50b30f886ba1951a098a49dad75bb803a785bb976ef65afb456",
           "width": 2100
         }
       }
@@ -57,7 +57,7 @@
   "python": "3.12.10",
   "schema_version": 1,
   "source": {
-    "examples/methods/factor_covariance_hcgl.py": "d797d952cd103a4bbcaa3064c6c2fbafa3e681ed08592f781cf564ff88420061",
+    "examples/methods/factor_covariance_hcgl.py": "848db3f7da46b7b2c1875bece2ff8106eafdefc42820f0d44e3e4a4a2da7c99b",
     "tools/docs_analytics/hcgl.py": "aabf6c32d567335878cc9c7926949970c89cc13e7efb681caacac0680751dd78",
     "tools/docs_analytics/registry.json": "f11579204edd5ea68a9bd3208f353e0214041b7f8685abcc3e93a2ee14e2d110"
   }

@@ -414,10 +414,9 @@ assumptions are in [GLS inference](gls_factor_premia.md).
 
 ## References
 
-- Sepp, A., Hansen, E. H. and Kastenholz, M. (2027). *Capital Market Assumptions and
-  Strategic Asset Allocation Using Multi-Asset Tradable Factors*. Forthcoming in
-  *The Journal of Portfolio Management*;
-  [SSRN 6785958](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6785958).
+- Sepp, A., Hansen, E. H. and Kastenholz, M. (2027). *Capital Market Assumptions and Strategic Asset
+  Allocation Using Multi-Asset Tradable Factors*. [*The Journal of Portfolio Management*](https://doi.org/10.3905/jpm.2026.108), forthcoming.
+  [SSRN supplement 6785958](https://ssrn.com/abstract=6785958).
 - [Conventions](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/conventions.md) and [portfolio risk analytics](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/portfolio_risk_analytics.md).
 - [Statsmodels linear-restriction F tests](https://www.statsmodels.org/stable/generated/statsmodels.regression.linear_model.RegressionResults.f_test.html)
   and [the two-one-sided-test equivalence principle](https://www.statsmodels.org/stable/generated/statsmodels.stats.weightstats.ttost_ind.html).
