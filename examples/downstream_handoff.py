@@ -22,8 +22,8 @@ def run_local(local: Locals | int = Locals.SYNTHETIC) -> dict:
     local = Locals(local)
     if local != Locals.SYNTHETIC:
         raise ValueError("Only the synthetic composed case 1 is available")
-    from optimalportfolios.optimization.opportunity import OpportunityModel, solve_opportunity
-    from optimalportfolios.optimization.portfolio_result import PortfolioOptimisationResult
+    from optimalportfolios.optimization.opportunity import OpportunityModel, solve_opportunity  # noqa: TID251
+    from optimalportfolios.optimization.portfolio_result import PortfolioOptimisationResult  # noqa: TID251
 
     snapshot = fit_example()["snapshot"]
     assets = snapshot.asset_covariance.index

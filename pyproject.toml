@@ -33,7 +33,7 @@ dependencies = [
     "scipy>=1.12",
     "pyyaml>=6.0",
     "matplotlib>=3.8",
-    # Pillow 13 fixes the image-processing advisories affecting earlier releases.
+    # Pillow 13.0.0 fixes earlier advisories and still needs the ImageMath guard below.
     "pillow>=13.0.0",
     "qis>=6.6.0",
     "factorlasso>=2.2.0",
@@ -82,13 +82,14 @@ select = ["E", "W", "F", "TID251", "TID253", "ICN", "ANN001", "ANN002", "ANN003"
 
 [tool.ruff.lint.per-file-ignores]
 "__init__.py" = ["F401", "F403"]
-"examples/downstream_handoff.py" = ["TID251"]
 
 # Tests/examples/tooling retain correctness/import checks; only ANN is exempt.
 "**/tests/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204"]
 "examples/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204"]
 "tools/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204"]
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
+"PIL.ImageMath" = {msg = "Avoid Pillow ImageMath while 13.0.0 is supported (CVE-2026-137940)."}
+"PIL._imagingmath" = {msg = "Avoid the native ImageMath operators affected by CVE-2026-137940."}
 "optimalportfolios" = {msg = "FactorModels supplies risk inputs to optimisers; it does not import them."}
 "ramen" = {msg = "Application-specific bindings remain in downstream consumers."}
 "privateassets" = {msg = "PrivateAssets consumes statistical outputs independently."}

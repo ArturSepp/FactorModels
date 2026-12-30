@@ -34,6 +34,8 @@ jobs:
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.12"
+      - name: Check that the code avoids the affected Pillow ImageMath APIs
+        run: uv run --locked --only-group lint ruff check --select TID251 src tests tools examples
       - name: Check the temporary Pillow exception boundaries
         run: uv run --locked --only-group audit python .github/scripts/test_dependency_audit.py
       - name: Resolve latest and locked core trees

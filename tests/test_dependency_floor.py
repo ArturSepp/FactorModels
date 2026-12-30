@@ -40,8 +40,8 @@ def test_python_requirement_excludes_unsupported_interpreters():
     assert "Programming Language :: Python :: 3.10" not in classifiers
 
 
-def test_base_requirement_excludes_vulnerable_pillow_releases():
-    """Every supported install must require the fixed imaging dependency."""
+def test_pillow_requirement_excludes_pre_13_and_allows_imagemath_fix():
+    """Keep earlier security fixes and allow Pillow 13.1.0 for CVE-2026-137940."""
     requirements = [Requirement(item) for item in metadata.requires("factormodels")]
     pillow = [item for item in requirements if item.name == "pillow"]
     assert len(pillow) == 1
@@ -50,5 +50,7 @@ def test_base_requirement_excludes_vulnerable_pillow_releases():
     assert not requirement.extras
     for vulnerable_release in ("11.3.0", "12.2.0", "12.3.0"):
         assert not requirement.specifier.contains(vulnerable_release), vulnerable_release
-    assert requirement.specifier.contains("13.0.0")
-    assert Version(metadata.version("pillow")) >= Version("13.0.0")
+    assert requirement.specifier.contains("13.1.0")
+    installed = Version(metadata.version("pillow"))
+    assert installed >= Version("13.0.0")
+    assert installed in requirement.specifier
