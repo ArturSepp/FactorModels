@@ -830,7 +830,7 @@ wheels = [
 
 [[package]]
 name = "factorlasso"
-version = "2.2.0"
+version = "2.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cvxpy" },
@@ -841,9 +841,9 @@ dependencies = [
     { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/29/b1/3ae77ee7adf846b75b6b3d6648bf8b1c2ae7bbff1ff5a8ec3daf55771c03/factorlasso-2.2.0.tar.gz", hash = "sha256:0f2b171e32af6f31edb07c9f34c1603d91581af740aec96b993459704e4cbc94", size = 521051, upload-time = "2026-12-30T05:18:48.555Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1a/51/d5ebca1bad05977b3ca2dc19aa7095ab03837c4e437c1bd636377c0b3a59/factorlasso-2.2.1.tar.gz", hash = "sha256:49b00a5ace25d82abe6a0504e073e153124955f8ac3c5db58a21e551c6950973", size = 522126, upload-time = "2026-12-31T20:29:51.001Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/3d/c3/c76f13f24c38ba8cf8bce034e4a21ebbc06c2780ace41406bdbc8973a84c/factorlasso-2.2.0-py3-none-any.whl", hash = "sha256:2f07e274995aba05348b4ccb9d09111c7b7120ef3f69ec0a55b8e492280ac26b", size = 320045, upload-time = "2026-12-30T05:18:46.798Z" },
+    { url = "https://files.pythonhosted.org/packages/92/90/c04cf812bc7b8349e5c76946e4256f248a17ad96bd1ed16649983af6c621/factorlasso-2.2.1-py3-none-any.whl", hash = "sha256:fdd2920a1d483d3fb31631c60f1adee2b3c91404b00dcecb730f6de8d1d4bf04", size = 320434, upload-time = "2026-12-31T20:29:49.509Z" },
 ]
 
 [[package]]
