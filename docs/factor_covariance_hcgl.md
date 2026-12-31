@@ -547,6 +547,7 @@ risk and optimisation should use the completed object's selected covariance.
 - [Strategic and tactical allocation with HCGL covariance (ROSAA)](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/app_rosaa_multi_asset_allocation.md)
   and [from capital market assumptions to strategic allocation](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/app_cma_strategic_allocation.md).
 - [Risk budgeting](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/risk_budgeting.md) and [conventions](https://github.com/ArturSepp/OptimalPortfolios/blob/main/docs/conventions.md).
+- [Centred EW variance in a factor covariance](https://github.com/ArturSepp/factorlasso/blob/main/docs/centred_ew_variance_in_factor_covariance.md) explains why FactorModels uses centred residual variances when assembling the covariance matrix.
 - FactorLasso: [factor covariance assembly](https://factorlasso.readthedocs.io/en/latest/factor_covariance_assembly.html),
   [group penalties, HCGL and FCGL](https://factorlasso.readthedocs.io/en/latest/group_penalties_hcgl_fcgl.html),
   [cluster discovery](https://factorlasso.readthedocs.io/en/latest/cluster_discovery.html) and
