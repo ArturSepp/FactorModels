@@ -174,8 +174,8 @@ class Factor:
             override it uniformly for the whole model.
         vol_span: EWMA span for the volatility estimate, in periods of the construction return
             frequency (weekly). 3*52 is a ~1.04-year half-life.
-        vol_warmup_period: Valid construction returns used for the initial sample covariance;
-            exposure starts after this sample is known (default 13 weekly observations).
+        vol_warmup_period: Usable returns required for the first centred EWMA risk
+            estimate used for targeting (default 13 weekly observations).
         require_all_constituents: Start only when every leg is available, rejecting later gaps.
             Used for inseparable hedged trackers; other baskets retain live-leg allocation.
         component_factors: Optional constructed factors matching the basket tickers. Their
@@ -373,7 +373,7 @@ class Factor:
                  self.rebalancing_freq,
                  f"span={self.vol_span}",
                  f"vol_warmup_period={self.vol_warmup_period}",
-                 "vol_init=warmup_sample_covariance"]
+                 "vol_init=centred_ewma" if self.resolved_vol_target is not None else "vol_init=none"]
         if self.long_only_sign is not None:
             parts.append(f"sign={self.long_only_sign:+}")
         if self.is_gated:

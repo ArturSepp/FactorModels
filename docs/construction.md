@@ -39,7 +39,10 @@ The construction panel is a complete result of this step. It does not contain fi
 
 The implementation uses [QIS](https://github.com/ArturSepp/QuantInvestStrats) for return preparation and portfolio backtesting; see its [software citation](https://github.com/ArturSepp/QuantInvestStrats/blob/main/CITATION.cff). Long legs precede short legs in the signed weight vector. Magnitudes need not sum to one. The default construction observations are weekly Wednesday log returns, with annualised decimal volatility targets and an EWMA span measured in observations.
 
-Volatility-targeted construction starts from the sample covariance of the first 13 valid return observations by default. It takes no exposure before that warm-up and updates the covariance only with subsequent observations. A weight decided at a date applies to the following interval. QIS holds units between rebalance dates, so a drifting basket is not a repeated fixed-weight average of returns.
+By default the first volatility decision requires 13 usable weekly basket returns.
+Every observation enters the centred EWMA once, including those in the warm-up.
+A weight decided at a date applies to the following interval. QIS holds units between
+rebalance dates, so the effective weights can drift as prices change.
 
 ### Basket coordinates and live constituents
 
@@ -64,18 +67,29 @@ also covers a zero-net basket, whose row sum cannot be used as a divisor.
 
 ### Causal volatility and the decision calendar
 
-For a fully observed, fixed basket, the first $m$ valid observations initialize the
-sample covariance $C_0$ with denominator $m-1$. With annualization factor $A$, span $s$
-and $\lambda=1-2/(s+1)$, subsequent QIS updates use
+FM calls `qis.compute_portfolio_vol` with `mean_adj_type=qis.MeanAdjType.EWMA` and
+`weight_lag=1`. Let $a_j=\lambda^{t-j}$ for the included return dates $j\leq t$,
+where $\lambda=1-2/(s+1)$ for span $s$. With $W=\sum_j a_j$, $Q=\sum_j a_j^2$
+and $\bar r_t=\sum_j a_j r_j/W$, the covariance and annualised volatility are
 
 $$
-C_t=\lambda C_{t-1}+(1-\lambda)r_t r_t^{\mathsf T},\qquad
+C_t=\frac{\sum_j a_j(r_j-\bar r_t)(r_j-\bar r_t)^{\mathsf T}}{W-Q/W},
+\qquad
 \widehat\sigma_{f,t}=\sqrt{A\,\widetilde w_{t-1}^{\mathsf T}C_t\widetilde w_{t-1}}.
 $$
 
-The initialization observations enter once. FM checks valid observations and held-leg
-availability before forming the seed. Unheld missing legs contribute zero; a missing
-held return cannot qualify an observation for initialization.
+QIS infers the annualisation factor $A$ from the return calendar. For a fixed, fully
+observed basket this agrees with the bias-corrected pandas EWMA variance of its log
+returns. The warm-up controls the first decision date. A row needs at least one return,
+a live basket and an observed return for every leg held over the interval. Empty leading
+dates and gaps in held returns do not advance the count. Decay follows calendar rows.
+
+Missing unheld legs contribute zero on included dates. If a constituent lists after
+the basket starts, its first price makes it eligible for allocation. The risk estimate
+at that date still uses the previous live weights. The constituent enters the risk
+calculation with its first return, without restarting the warm-up. After warm-up,
+missing returns continue to contribute zero. This convention can understate the risk
+of a newly listed leg until it has accumulated history.
 
 For target $\sigma_f^*$, decision leverage is $\ell_t=\sigma_f^*/\widehat\sigma_{f,t}$
 and target holdings are $\ell_t\widetilde w_t$. The QIS finite reciprocal gives zero
@@ -140,8 +154,8 @@ Use `FactorFamily`, `Factor` and `assemble_factor_model` to declare construction
 contains the complete synthetic inputs and assertions. Preserve the actual cadence/span
 overrides alongside saved panels for reproduction.
 
-The source-adjacent construction tests independently check sample initialization,
-the first EWMA update, held-unit accounting, rebalance timing, prehistory splicing and
+The construction tests compare centred risk with pandas from the first eligible date.
+They check late listings, gaps, held-unit accounting, rebalance timing, prehistory splicing and
 invariance to changed future prices. The period-label tests include month, quarter and
 weekly schedules and a weekend period end with an available following trading date.
 
@@ -153,9 +167,8 @@ Catalogues and aliases are supplied explicitly. `normalise_factor_labels(frame, 
 
 The subsequent flow is construction → factor estimation using FactorLasso → a completed FM fitted model → supplied covariance/alphas for optimisation or a QIS risk view for risk/stress reporting. See the [canonical API](api.md) for the fitted-result contract and the [migration guide](migration.md) for the direct import changes.
 
-Target volatility is an ex-ante estimate, not a realized-volatility guarantee. A short
-seed, changing correlations and a slower decision cadence can all produce different
-realized risk. Keep price currency, financing and total/excess-return conventions
+Realised volatility can differ from the ex-ante target because of short histories,
+changing correlations and the time between decisions. Keep price currency, financing and total/excess-return conventions
 consistent before constructing a basket. Observed native-unit levels are distinct from
 tradable NAVs even when both appear in one model panel.
 

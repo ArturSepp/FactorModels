@@ -9,9 +9,9 @@ leverage holds it at its target volatility:
     l_f(t)         = sigma*_f / sigma_hat_f(t)
     weights_f(t)   = l_f(t) · w_f,   resampled to the rebalancing anchor and held between dates
 
-Before targeting, the first 13 valid weekly observations initialize a sample covariance.
-No exposure is taken during this warm-up. The subsequent EWMA updates use only later
-observations, with no full-sample seed and no double counting of the initialization sample.
+Targeting uses QIS covariance centred on the current exponentially weighted mean.
+The first 13 usable weekly returns enter the estimate once. They determine when risk
+can first be used for a decision. No exposure is taken before that date.
 
 The levered weights are then run through ``qis.backtest_model_portfolio``, which holds UNITS
 between rebalancings — the drift adjustment that separates a backtest from a weighted average of
@@ -34,7 +34,7 @@ Purpose: Construct factor NAV histories from declared baskets and volatility pol
 Inputs: FactorModelSpec, constituent price histories and explicit construction overrides.
 Outputs: build_factor_panel and compute_factor_nav produce dated NAV and portfolio histories.
 Units: NAVs are price-like levels; volatility targets are annual decimals and weights dimensionless.
-Conditioning: Leverage = target volatility / lagged EWMA volatility; QIS holds units between rebalance dates.
+Conditioning: The latest centred volatility uses the strategic weights held over the last return.
 Ownership: FM defines baskets and construction order; QIS owns returns, volatility and backtesting kernels.
 """
 from __future__ import annotations
@@ -46,7 +46,6 @@ from typing import Mapping, Optional
 from numbers import Integral
 # qis / project
 import qis as qis
-from qis import compute_portfolio_var_np
 from factormodels.analytics.definitions import (
     DEFAULT_VOL_WARMUP_PERIOD, Factor, FactorModelSpec,
 )
@@ -264,7 +263,7 @@ def compute_risk_factor_portfolio(prices: pd.DataFrame,
         vol_span: EWMA span for the vol estimate, in periods of ``returns_freq``.
         returns_freq: Frequency the vol estimate is computed at.
         ticker: Name of the resulting portfolio.
-        vol_warmup_period: Initial valid returns used for the sample covariance; ignored
+        vol_warmup_period: Minimum usable returns before taking exposure, ignored
             when targeting is disabled. The default is 13 weekly observations.
 
     Returns:
@@ -366,8 +365,8 @@ def compute_volatility_targeted_portfolio(prices: pd.DataFrame,
         vol_span: EWMA span in periods of ``returns_freq``.
         portfolio_vol_target: Annualised decimal vol target.
         rebalancing_freq: Anchor the levered weights are resampled to.
-        vol_warmup_period: Minimum valid construction returns. Their sample covariance
-            initializes volatility; subsequent observations update the EWMA once each.
+        vol_warmup_period: Minimum usable returns before applying the centred EWMA
+            estimate. The warm-up observations enter with their usual decay weights.
 
     Returns:
         pd.DataFrame: Levered weights at rebalancing labels within the price history.
@@ -398,38 +397,34 @@ def _compute_warmup_portfolio_vol(returns: pd.DataFrame,
                                   vol_span: int,
                                   vol_warmup_period: int,
                                   ) -> pd.Series:
-    """Seed risk from the first usable sample, then continue the existing qis recursion.
+    """Return annualised, centred QIS volatility after the basket's causal warm-up.
 
-    The sample covariance (ddof=1) is known only at the last warm-up observation.
-    It is published there once; the next return is the first EWMA update. Missing
-    unheld legs contribute zero to the seed, as in the existing portfolio-risk
-    recursion. No exposure is permitted before the sample is available.
+    Unavailable legs contribute zero on usable basket dates, so a late listing can
+    enter without restarting the basket or invalidating its risk at the first return.
+    A missing held return cannot count towards warm-up. After warm-up the existing
+    zero-return convention applies to gaps. QIS uses the prior row's live weights.
     """
     if (isinstance(vol_warmup_period, bool)
             or not isinstance(vol_warmup_period, Integral)
             or vol_warmup_period < 2):
         raise ValueError('vol_warmup_period must be an integer of at least 2')
-    portfolio_vol = pd.Series(np.nan, index=returns.index, dtype=float)
     held_weights = weights.shift(1).fillna(0.0)
     valid = (returns.notna().any(axis=1)
              & weights.abs().sum(axis=1).gt(0.0)
              & (returns.notna() | held_weights.eq(0.0)).all(axis=1))
-    usable = np.flatnonzero(valid.to_numpy())
-    if len(usable) < vol_warmup_period:
-        return portfolio_vol
+    ready = valid.cumsum().ge(vol_warmup_period)
+    if not ready.any():
+        return pd.Series(np.nan, index=returns.index, dtype=float)
 
-    sample_positions = usable[:vol_warmup_period]
-    start = int(sample_positions[-1])
-    seed = returns.iloc[sample_positions].fillna(0.0).cov().to_numpy()
-    annualization = qis.infer_annualisation_factor_from_df(returns)
-    portfolio_vol.iloc[start] = np.sqrt(annualization) * np.sum(
-        qis.compute_portfolio_risk_contributions(
-            w=held_weights.iloc[start].to_numpy(), covar=seed))
-    if start + 1 < len(returns):
-        variance = compute_portfolio_var_np(
-            returns=returns.iloc[start + 1:].fillna(0.0).to_numpy(),
-            weights=held_weights.iloc[start + 1:].to_numpy(),
-            span=vol_span,
-            covar0=seed)
-        portfolio_vol.iloc[start + 1:] = np.sqrt(annualization * np.maximum(variance, 0.0))
-    return portfolio_vol
+    # Keep the original calendar for decay and annualisation. Hide entire ineligible
+    # warm-up rows so leading empty dates never become artificial zero observations.
+    risk_returns = returns.fillna(0.0).where(valid | ready, axis=0)
+    portfolio_vol = qis.compute_portfolio_vol(
+        returns=risk_returns,
+        weights=weights,
+        span=vol_span,
+        mean_adj_type=qis.MeanAdjType.EWMA,
+        weight_lag=1,
+        annualize=True,
+    )
+    return portfolio_vol.where(ready)

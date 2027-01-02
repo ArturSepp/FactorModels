@@ -6,6 +6,18 @@ The first public release is 0.1.0; earlier entries record unpublished developmen
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/): a behaviour
 change leads each release, then `Added`, `Changed`, `Fixed`, `Removed`.
 
+## [Unreleased]
+
+### Changed
+
+- Volatility targeting uses QIS centred, bias-corrected EWMA covariance from the
+  first usable return. This replaces the sample seed and subsequent uncentred
+  second moments. The default minimum remains 13 usable weekly basket returns.
+  Late listings retain the existing basket history and enter risk with lagged
+  live weights. Rebuilding targeted factors and their composites changes their
+  historical NAVs. Factor descriptions now record `vol_init=centred_ewma` for
+  targeted baskets and `vol_init=none` for baskets without a target.
+
 ## [0.10.0] - 2026-12-28
 
 Current and rolling fits use the [centred convention](docs/factor_covariance_hcgl.md)

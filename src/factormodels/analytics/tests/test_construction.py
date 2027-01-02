@@ -139,24 +139,56 @@ def _target_weights(prices, **kwargs):
         portfolio_vol_target=.15, vol_span=156, **kwargs)
 
 
-def test_thirteen_return_sample_seed_and_single_next_update():
-    """Signed portfolio sample variance includes cross-covariance and uses ddof=1."""
+@pytest.mark.parametrize("warmup", [13, 8])
+def test_centred_basket_risk_from_first_eligible_week(warmup):
+    """Pandas on a signed basket independently checks centring, scaling and warm-up."""
     prices = _weekly_prices()
-    weights = _target_weights(prices).reindex(prices.index).fillna(0.)
-    basket = np.log(prices).diff().dropna() @ np.array([1., -.4])
-    sample = basket.iloc[:13].to_numpy()
-    initial_variance = sum((sample - sample.mean()) ** 2) / 12
-    leverage = .15 / np.sqrt(52 * initial_variance)
+    weights = _target_weights(prices, vol_warmup_period=warmup)
+    basket = np.log(prices).diff() @ np.array([1., -.4])
+    risk = basket.ewm(span=156, adjust=True, min_periods=warmup).std(bias=False) * np.sqrt(52)
+    expected = (.15 / risk).fillna(0.).to_numpy()[:, None] * np.array([1., -.4])
+    assert weights.iloc[:warmup].eq(0.).all().all()
+    assert weights.iloc[warmup, 0] > 0.
+    np.testing.assert_allclose(weights, expected, rtol=1e-12, atol=1e-12)
+
+
+@pytest.mark.parametrize("entry", [6, 25])
+def test_late_leg_uses_existing_basket_history_and_lagged_live_weights(entry):
+    """A new leg has no pre-listing exposure and cannot flatten the basket at its first return."""
+    prices = _weekly_prices()
+    prices.iloc[:entry, 1] = np.nan
+    weights = compute_volatility_targeted_portfolio(
+        prices, np.array([.6, .4]), rebalancing_freq="W-WED", portfolio_vol_target=.15,
+    )
+    returns = np.log(prices).diff().iloc[1:]
+    incumbent = returns.A.ewm(span=156, min_periods=13).std()
+    combined = (.6 * returns.A + .4 * returns.B.fillna(0.)).ewm(span=156, min_periods=13).std()
+    risk = incumbent.where(returns.index <= prices.index[entry], combined) * np.sqrt(52)
+    scale = (.15 / risk).reindex(prices.index).fillna(0.)
+    expected = pd.DataFrame({"A": .6 * scale, "B": .4 * scale})
+    expected.iloc[:entry, 0] = scale.iloc[:entry]
+    expected.iloc[:entry, 1] = 0.
     assert weights.iloc[:13].eq(0.).all().all()
-    np.testing.assert_allclose(weights.iloc[13], leverage * np.array([1., -.4]), rtol=1e-12)
-    decay = 1 - 2 / 157
-    next_variance = decay * initial_variance + (1 - decay) * basket.iloc[13] ** 2
-    np.testing.assert_allclose(weights.iloc[14],
-                               .15 / np.sqrt(52 * next_variance) * np.array([1., -.4]), rtol=1e-12)
+    assert weights.iloc[13:].sum(axis=1).gt(0.).all()
+    np.testing.assert_allclose(weights, expected, rtol=1e-12, atol=1e-12)
+
+
+def test_held_gap_delays_warmup_and_preserves_the_weekly_clock():
+    """A missing held return cannot count as zero risk towards the initial 13 returns."""
+    from factormodels.analytics.construction import _compute_warmup_portfolio_vol
+
+    returns = np.log(_weekly_prices(20)).diff()
+    returns.iloc[6, 1] = np.nan
+    weights = pd.DataFrame({"A": .6, "B": .4}, index=returns.index)
+    vol = _compute_warmup_portfolio_vol(returns, weights, vol_span=156, vol_warmup_period=13)
+    basket = .6 * returns.A + .4 * returns.B
+    expected = basket.ewm(span=156, min_periods=13, ignore_na=False).std() * np.sqrt(52)
+    assert vol.first_valid_index() == returns.index[14]
+    np.testing.assert_allclose(vol, expected, rtol=1e-12, atol=1e-12, equal_nan=True)
 
 
 def test_future_prices_cannot_change_past_weights_or_nav():
-    """Extreme future observations cannot contaminate the sample seed or EWMA history."""
+    """Extreme future observations cannot contaminate earlier estimates or holdings."""
     prices = _weekly_prices(90)
     cutoff = prices.index[37]
     changed = prices.copy()
@@ -183,7 +215,7 @@ def test_late_start_counts_observations_instead_of_empty_calendar_rows():
 
 @pytest.mark.parametrize("warmup", [0, 1, -1, 3.5, True])
 def test_invalid_sample_length_fails_in_spec_and_direct_constructor(warmup):
-    """A covariance seed requires an integer sample length of at least two."""
+    """The centred estimate requires at least two observations."""
     with pytest.raises(ValueError, match="vol_warmup_period"):
         Factor("basket", FactorFamily("family", .15), ("A",), (1.,), vol_warmup_period=warmup)
     with pytest.raises(ValueError, match="vol_warmup_period"):
@@ -199,7 +231,7 @@ def test_short_or_zero_risk_histories_hold_zero_exposure():
 
 
 def test_explicit_warmup_override_controls_first_traded_return():
-    """The configured seed length affects actual holdings and is recorded in the recipe."""
+    """The configured warm-up affects actual holdings and is recorded in the recipe."""
     prices = _weekly_prices()
     factor = Factor("basket", FactorFamily("family", .15), ("A",), (1.,),
                     rebalancing_freq="W-WED", vol_warmup_period=8)
@@ -209,7 +241,7 @@ def test_explicit_warmup_override_controls_first_traded_return():
     assert actual.loc[prices.index[9]] != pytest.approx(actual.iloc[0])
     assert delayed.loc[:prices.index[13]].eq(delayed.iloc[0]).all()
     assert "vol_warmup_period=8" in factor.to_text()
-    assert "vol_init=warmup_sample_covariance" in factor.to_text()
+    assert "vol_init=centred_ewma" in factor.to_text()
 
 
 def test_liveness_preserves_each_declared_side_and_empty_side_zero():
@@ -384,6 +416,7 @@ def test_factor_configuration_controls_volatility_target(policy, target, expecte
     assert original.resolved_vol_target == .15
     if policy is VolTargetPolicy.NONE:
         assert configured.initial_volatility == .15
+        assert "vol_init=none" in configured.to_text()
         reference = _held_unit_nav(prices, np.array([1., -.4]), set(prices.index))
         np.testing.assert_allclose(actual / actual.iloc[0], reference, rtol=1e-12, atol=1e-12)
     elif expected_target == .15:
