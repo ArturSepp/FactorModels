@@ -662,8 +662,8 @@ estimator, use the [citation for the installed version of `factorlasso`](https:/
 @software{factormodels,
   author  = {Sepp, Artur},
   title   = {factormodels: Factor construction, GLS premia, capital market assumptions and factor covariance estimation},
-  year    = {2026},
-  version = {0.10.0},
+  year    = {2027},
+  version = {0.11.0},
   url     = {https://github.com/ArturSepp/FactorModels},
 }
 
