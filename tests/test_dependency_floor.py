@@ -40,17 +40,17 @@ def test_python_requirement_excludes_unsupported_interpreters():
     assert "Programming Language :: Python :: 3.10" not in classifiers
 
 
-def test_pillow_requirement_excludes_pre_13_and_allows_imagemath_fix():
-    """Keep earlier security fixes and allow Pillow 13.1.0 for CVE-2026-137940."""
+def test_pillow_requirement_enforces_imagemath_fix():
+    """Require the fix for CVE-2026-137940 in both metadata and the installed Pillow."""
     requirements = [Requirement(item) for item in metadata.requires("factormodels")]
     pillow = [item for item in requirements if item.name == "pillow"]
     assert len(pillow) == 1
     requirement = pillow[0]
     assert requirement.marker is None
     assert not requirement.extras
-    for vulnerable_release in ("11.3.0", "12.2.0", "12.3.0"):
+    for vulnerable_release in ("11.3.0", "12.2.0", "12.3.0", "13.0.0"):
         assert not requirement.specifier.contains(vulnerable_release), vulnerable_release
     assert requirement.specifier.contains("13.1.0")
     installed = Version(metadata.version("pillow"))
-    assert installed >= Version("13.0.0")
+    assert installed >= Version("13.1.0")
     assert installed in requirement.specifier

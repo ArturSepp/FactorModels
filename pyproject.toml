@@ -33,8 +33,7 @@ dependencies = [
     "scipy>=1.12",
     "pyyaml>=6.0",
     "matplotlib>=3.8",
-    # Pillow 13.0.0 fixes earlier advisories and still needs the ImageMath guard below.
-    "pillow>=13.0.0",
+    "pillow>=13.1.0",
     "qis>=6.6.0",
     "factorlasso>=2.2.0",
 ]
@@ -89,8 +88,6 @@ select = ["E", "W", "F", "TID251", "TID253", "ICN", "ANN001", "ANN002", "ANN003"
 "tools/**" = ["ANN001", "ANN002", "ANN003", "ANN201", "ANN202", "ANN204"]
 [tool.ruff.lint.flake8-tidy-imports.banned-api]
 "vol_trading_strats".msg = "Run option strategy backtests in VolTradingStrats or in a downstream application."
-"PIL.ImageMath" = {msg = "Avoid Pillow ImageMath while 13.0.0 is supported (CVE-2026-137940)."}
-"PIL._imagingmath" = {msg = "Avoid the native ImageMath operators affected by CVE-2026-137940."}
 "optimalportfolios" = {msg = "FactorModels supplies risk inputs to optimisers; it does not import them."}
 "ramen" = {msg = "Application-specific bindings remain in downstream consumers."}
 "privateassets" = {msg = "PrivateAssets consumes statistical outputs independently."}
