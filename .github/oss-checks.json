@@ -99,7 +99,7 @@
       "module": "optimalportfolios",
       "extra": "riskbudget",
       "sdk": false,
-      "commit": "8e52ddc39f8be65b49fc2da51b4a10a22ec678f2"
+      "commit": "b8dc76fe3c098718134248fed8c04ef1c02d8c09"
     }
   ]
 }
